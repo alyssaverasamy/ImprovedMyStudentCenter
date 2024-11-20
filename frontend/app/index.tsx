@@ -1,16 +1,29 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Button, Pressable } from 'react-native';
 import { Link } from 'expo-router';
+import Axios from "axios";
 
 export default function HomeScreen() {
+  const [data,setData] = useState("");
+
+  const getData = async()=>{
+    const response = await Axios.get("http://localhost:5050/getData");
+    setData(response.data);
+  }
+
+  useEffect(()=>{
+    getData()
+  }, []);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Sheridan thing</Text>
       <Link href="/dashboard" asChild>
-      <Pressable style={styles.button}>
-        <Text style={styles.buttonText}>Log In</Text>
-      </Pressable>
-    </Link>
+        <Pressable style={styles.button}>
+          <Text style={styles.buttonText}>Log In</Text>
+        </Pressable>
+      </Link>
+      <Text>{data}</Text>
     </View>
   );
 }
