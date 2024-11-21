@@ -25,11 +25,10 @@ app.get("/getData", async (req, res) => {
             .select(`
                 *,
                 personal_data (
-                    id,
+                    std_id,
                     birth_date,
                     gender,
-                    email,
-                    std_id
+                    email
                 )
             `);
 

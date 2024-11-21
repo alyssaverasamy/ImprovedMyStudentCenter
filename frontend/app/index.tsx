@@ -26,20 +26,20 @@ export default function HomeScreen() {
       <Text>First Name: {item.first_name || "N/A"}</Text>
       <Text>Last Name: {item.last_name || "N/A"}</Text>
       <Text>Created At: {item.created_at ? new Date(item.created_at).toLocaleString() : "N/A"}</Text>
-      {item.personal_data && item.personal_data.length > 0 ? (
-        item.personal_data.map((pd) => (
-          <View key={pd.id}>
-            <Text>Personal Data ID: {pd.id}</Text>
-            <Text>Birth Date: {pd.birth_date || "N/A"}</Text>
-            <Text>Gender: {pd.gender || "N/A"}</Text>
-            <Text>Email: {pd.email || "N/A"}</Text>
-          </View>
-        ))
+  
+      {/* Render personal_data if it exists */}
+      {item.personal_data ? (
+        <View style={styles.personalDataItem}>
+          <Text>Birth Date: {item.personal_data.birth_date || "N/A"}</Text>
+          <Text>Gender: {item.personal_data.gender || "N/A"}</Text>
+          <Text>Email: {item.personal_data.email || "N/A"}</Text>
+        </View>
       ) : (
         <Text>No Personal Data Available</Text>
       )}
     </View>
   );
+  
 
   return (
     <View style={styles.container}>
@@ -75,6 +75,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 5,
+  },
+  personalDataItem: {
+    marginTop: 10,
+    paddingLeft: 10,
+    borderLeftWidth: 2,
+    borderLeftColor: '#ccc',
   },
   button: {
     alignItems: 'center',
