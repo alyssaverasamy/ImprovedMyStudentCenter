@@ -9,7 +9,8 @@ export default function HomeScreen() {
   const getData = async () => {
     try {
       const response = await Axios.get("http://localhost:5050/getData");
-      setData(response.data); // Set the fetched data
+      console.log("Fetched Data:", response.data); // Debugging data
+      setData(response.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -21,10 +22,22 @@ export default function HomeScreen() {
 
   const renderStudent = ({ item }) => (
     <View style={styles.studentItem}>
-      <Text>ID: {item.std_id}</Text>
-      <Text>First Name: {item.first_name}</Text>
-      <Text>Last Name: {item.last_name}</Text>
-      <Text>Created At: {new Date(item.created_at).toLocaleString()}</Text>
+      <Text>Student ID: {item.id?.toString() || "N/A"}</Text>
+      <Text>First Name: {item.first_name || "N/A"}</Text>
+      <Text>Last Name: {item.last_name || "N/A"}</Text>
+      <Text>Created At: {item.created_at ? new Date(item.created_at).toLocaleString() : "N/A"}</Text>
+      {item.personal_data && item.personal_data.length > 0 ? (
+        item.personal_data.map((pd) => (
+          <View key={pd.id}>
+            <Text>Personal Data ID: {pd.id}</Text>
+            <Text>Birth Date: {pd.birth_date || "N/A"}</Text>
+            <Text>Gender: {pd.gender || "N/A"}</Text>
+            <Text>Email: {pd.email || "N/A"}</Text>
+          </View>
+        ))
+      ) : (
+        <Text>No Personal Data Available</Text>
+      )}
     </View>
   );
 
@@ -36,11 +49,10 @@ export default function HomeScreen() {
           <Text style={styles.buttonText}>Log In</Text>
         </Pressable>
       </Link>
-      {/* Render the data using FlatList */}
       <FlatList
-        data={data} // Pass the fetched data
-        keyExtractor={(item) => item.std_id.toString()} // Use std_id as the unique key
-        renderItem={renderStudent} // Render each student
+        data={data}
+        keyExtractor={(item, index) => item.std_id?.toString() || index.toString()}
+        renderItem={renderStudent}
       />
     </View>
   );

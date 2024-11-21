@@ -19,20 +19,33 @@ app.use(cors());
 // Route to fetch data from Supabase
 app.get("/getData", async (req, res) => {
     try {
-        const { data, error } = await supabase.from("student").select("*");
+        // Fetch data from both tables using a related query
+        const { data, error } = await supabase
+            .from("student")
+            .select(`
+                *,
+                personal_data (
+                    id,
+                    birth_date,
+                    gender,
+                    email,
+                    std_id
+                )
+            `);
 
         if (error) {
             console.error("Error fetching data:", error.message);
             return res.status(500).send("Error fetching data from Supabase.");
         }
 
-        console.log("Fetched data:", data); // Log data to the console
-        res.status(200).json(data); // Send data as JSON response
+        console.log("Fetched data:", data); // Log the combined data to the console
+        res.status(200).json(data); // Send the combined data as JSON response
     } catch (err) {
         console.error("Unexpected error:", err);
         res.status(500).send("Unexpected server error.");
     }
 });
+
 
 
 app.listen(5050, ()=>console.log("app is running"));
