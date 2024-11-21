@@ -45,6 +45,42 @@ app.get("/getData", async (req, res) => {
     }
 });
 
-
+app.get("/getClassHistory", async (req, res) => {
+    try {
+      // Fetch data from course_history with related tables
+      const { data, error } = await supabase
+        .from("course_history")
+        .select(`
+          *,
+          student (
+            first_name,
+            last_name
+          ),
+          course (
+            name,
+            desc,
+            credit_hours,
+            weekly_hours
+          ),
+          term (
+            desc,
+            start_date,
+            end_date
+          )
+        `);
+  
+      if (error) {
+        console.error("Error fetching class history data:", error.message);
+        return res.status(500).send("Error fetching class history data from Supabase.");
+      }
+  
+      console.log("Fetched Class History Data:", data);
+      res.status(200).json(data); // Send data as JSON response
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      res.status(500).send("Unexpected server error.");
+    }
+  });
+  
 
 app.listen(5050, ()=>console.log("app is running"));

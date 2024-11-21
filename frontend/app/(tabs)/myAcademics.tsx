@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
 
 export default function MyAcademicsScreen() {
   return (
@@ -18,15 +19,9 @@ export default function MyAcademicsScreen() {
       <View style={styles.divider} />
       <Text style={styles.item}>Program Requirements</Text>
       <View style={styles.divider} />
-      <Text style={styles.item}>Course History</Text>
-      <View style={styles.divider} />
-      <Text style={styles.item}>View Grades</Text>
-      <View style={styles.divider} />
-      <Text style={styles.item}>GPA Calculator</Text>
-      <View style={styles.divider} />
-      <Text style={styles.item}>Request Official Transcript</Text>
-      <View style={styles.divider} />
-      <Text style={styles.item}>Credit Transfer History</Text>
+      <Link href="/myAcademics-tabs/ClassHistoryScreen">
+        <Text style={[styles.item, { color: 'blue' }]}>Class History</Text>
+      </Link>
     </View>
   );
 }
