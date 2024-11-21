@@ -16,12 +16,10 @@ app.use(cors());
 //     res.send("first backend message sent to frontend!!!");
 // });
 
-
-
 // Route to fetch data from Supabase
 app.get("/getData", async (req, res) => {
     try {
-        const { data, error } = await supabase.from("Student").select("*");
+        const { data, error } = await supabase.from("student").select("*");
 
         if (error) {
             console.error("Error fetching data:", error.message);
