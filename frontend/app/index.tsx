@@ -4,42 +4,6 @@ import { Link } from 'expo-router';
 import Axios from "axios";
 
 export default function HomeScreen() {
-  const [data, setData] = useState([]);
-
-  const getData = async () => {
-    try {
-      const response = await Axios.get("http://localhost:5050/getData");
-      console.log("Fetched Data:", response.data); // Debugging data
-      setData(response.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  };
-
-  useEffect(() => {
-    getData();
-  }, []);
-
-  const renderStudent = ({ item }) => (
-    <View style={styles.studentItem}>
-      <Text>Student ID: {item.id?.toString() || "N/A"}</Text>
-      <Text>First Name: {item.first_name || "N/A"}</Text>
-      <Text>Last Name: {item.last_name || "N/A"}</Text>
-      <Text>Created At: {item.created_at ? new Date(item.created_at).toLocaleString() : "N/A"}</Text>
-  
-      {/* Render personal_data if it exists */}
-      {item.personal_data ? (
-        <View style={styles.personalDataItem}>
-          <Text>Birth Date: {item.personal_data.birth_date || "N/A"}</Text>
-          <Text>Gender: {item.personal_data.gender || "N/A"}</Text>
-          <Text>Email: {item.personal_data.email || "N/A"}</Text>
-        </View>
-      ) : (
-        <Text>No Personal Data Available</Text>
-      )}
-    </View>
-  );
-  
 
   return (
     <View style={styles.container}>
@@ -49,13 +13,9 @@ export default function HomeScreen() {
           <Text style={styles.buttonText}>Log In</Text>
         </Pressable>
       </Link>
-      <FlatList
-        data={data}
-        keyExtractor={(item, index) => item.std_id?.toString() || index.toString()}
-        renderItem={renderStudent}
-      />
     </View>
   );
+
 }
 
 const styles = StyleSheet.create({
