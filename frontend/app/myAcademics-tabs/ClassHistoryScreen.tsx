@@ -11,39 +11,53 @@ import {
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
 import { router } from "expo-router";
+import { useUser } from "../../services/UserContext";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
   title: string;
   data: (ClassHistory | { isHeader: boolean; title: string })[];
-  startDate: string;
+  startDate: string; // Used for sorting by term start date
 }
 
 export default function ClassHistoryScreen() {
+   // Get studentID from context
+  const { studentID } = useUser();
+
+  // State to hold grouped class history data
   const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
 
-  const getClassHistory = async () => {
-    try {
-      const response = await Axios.get("http://localhost:5050/getClassHistory");
-      console.log("Fetched Class History Data:", response.data);
+// Fetch class history data from the backend API
+const getClassHistory = async () => {
+  if (!studentID) {
+    console.error("Student ID is missing");
+    return;
+  }
+  try {
+    const response = await Axios.get("http://localhost:5050/getClassHistory", {
+      params: { student_id: studentID }, // Pass student_id as a query parameter
+    });
 
-      // Group courses by term
-      const grouped = groupClassesByTerm(response.data);
-      setGroupedData(grouped);
-    } catch (error) {
-      console.error("Error fetching class history data:", error);
-    }
-  };
+    console.log("Fetched Class History Data:", response.data);
 
-  // Function to group classes by term and sort by date
+    const grouped = groupClassesByTerm(response.data);
+    setGroupedData(grouped);
+  } catch (error) {
+    console.error("Error fetching class history data:", error);
+  }
+};
+
+  // Function to group classes by term and sort them in descending order by start date
   const groupClassesByTerm = (data: ClassHistory[]): GroupedData[] => {
     const grouped: { [key: string]: { title: string; data: ClassHistory[]; startDate: string } } =
       {};
 
+    // Iterate over each class history entry
     data.forEach((item) => {
-      const term = item.term.desc;
-      const startDate = item.term.start_date;
+      const term = item.term.desc; // Term description (e.g., "Fall 2023")
+      const startDate = item.term.start_date; // Start date of the term
 
+      // Initialize a term group if it doesn't already exist
       if (!grouped[term]) {
         grouped[term] = {
           title: term,
@@ -51,19 +65,19 @@ export default function ClassHistoryScreen() {
           startDate,
         };
       }
-
+      // Add the class to the appropriate term group
       grouped[term].data.push(item);
     });
 
-    // Convert the grouped courses into an array and sort by term startDate
+    // Convert grouped data into an array, sort by start date, and add a header for each term
     return Object.values(grouped)
       .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
       .map((group) => ({
-        title: group.title,
-        startDate: group.startDate,
+        title: group.title, // Term title
+        startDate: group.startDate, // Term start date
         data: [
           { isHeader: true, title: group.title }, // Adds the header object to the data (the term)
-          ...group.data,
+          ...group.data, // Append the classes for the term
         ],
       }));
   };
@@ -72,14 +86,15 @@ export default function ClassHistoryScreen() {
     getClassHistory();
   }, []);
 
+  
   const renderClassItem = ({
     item,
   }: {
     item: ClassHistory | { isHeader: boolean; title: string };
   }) => {
     if ("isHeader" in item) {
-      // If the item is a header
-      return <Text style={styles.termHeader}>{item.title}</Text>;
+    // If the item is a header, display the term name
+    return <Text style={styles.termHeader}>{item.title}</Text>;
     }
   
     // If the item is a ClassHistory object
@@ -89,10 +104,10 @@ export default function ClassHistoryScreen() {
     //status of course within course history displays image
     const statusImage =
       item.status === "completed"
-        ? require("../../assets/images/completed.png")
+        ? require("../../assets/images/completed.png") // Image for completed courses
         : item.status === "in progress"
-        ? require("../../assets/images/in-progress.png")
-        : null;
+        ? require("../../assets/images/in-progress.png") // Image for in-progress courses
+        : null; // No image for other statuses
   
     return (
       <View style={styles.classHistoryItem}>

@@ -1,21 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import { Link } from 'expo-router';
-import Axios from "axios";
 
 export default function HomeScreen() {
-
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Sheridan thing</Text>
-      <Link href="/dashboard" asChild>
+      <Link href="/login" asChild>
         <Pressable style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
         </Pressable>
       </Link>
     </View>
   );
-
 }
 
 const styles = StyleSheet.create({

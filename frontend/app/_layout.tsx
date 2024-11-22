@@ -2,6 +2,7 @@ import { ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { UserProvider } from '../services/UserContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,18 +28,20 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <ThemeProvider value={someTheme}>
-      <Stack
-        screenOptions={{
-          headerShown: false, // Disable default header globally
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="myAcademics-tabs/ClassHistoryScreen"
-          options={{ headerShown: false }}
-        />
-      </Stack>
-    </ThemeProvider>
+    <UserProvider>
+      <ThemeProvider value={someTheme}>
+        <Stack
+          screenOptions={{
+            headerShown: false, // Disable default header globally
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="myAcademics-tabs/ClassHistoryScreen"
+            options={{ headerShown: false }}
+          />
+        </Stack>
+      </ThemeProvider>
+    </UserProvider>
   );
 }

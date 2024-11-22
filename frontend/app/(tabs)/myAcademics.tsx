@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 40,
-    marginRight: 16, // Space between the icon and the text
+    marginRight: 16,
   },
   textContainer: {
     flex: 1,
