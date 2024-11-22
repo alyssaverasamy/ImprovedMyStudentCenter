@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MyAcademicsScreen() {
   const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
-    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#0068ff', icon: '📘' },
+    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/CourseEnrollmentScreen', color: '#0068ff', icon: '📘' },
     { title: 'Intent to Register', description: 'Plan your upcoming term', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#d075ff', icon: '📋' },
     { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#fbdb3a', icon: '📊' },
     { title: 'Class History', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ec7070', icon: '📜' },
