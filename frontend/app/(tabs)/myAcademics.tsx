@@ -1,68 +1,98 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Link } from 'expo-router';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Link, Href } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MyAcademicsScreen() {
+  const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
+    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#0068ff', icon: '📘' },
+    { title: 'Intent to Register', description: 'Plan your upcoming term', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#d075ff', icon: '📋' },
+    { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#fbdb3a', icon: '📊' },
+    { title: 'Class History', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ec7070', icon: '📜' },
+  ];
+
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>myAcademics</Text>
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.header}>myAcademics</Text>
+      <View style={styles.cardsContainer}>
+        {cards.map((card, index) => (
+          <Link href={card.link} asChild key={index}>
+            <TouchableOpacity style={{ ...styles.card, backgroundColor: card.color }}>
+              <View style={styles.cardContent}>
+                <Text style={styles.icon}>{card.icon}</Text>
+                <View style={styles.textContainer}>
+                  <Text
+                    style={{
+                      ...styles.cardTitle,
+                      color: card.color === '#fbdb3a' ? '#333' : '#FFF', // Dark text for yellow, white for others
+                    }}
+                  >
+                    {card.title}
+                  </Text>
+                  <Text
+                    style={{
+                      ...styles.cardDescription,
+                      color: card.color === '#fbdb3a' ? '#555' : '#EEE', // Adjust description text color
+                    }}
+                  >
+                    {card.description}
+                  </Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          </Link>
+        ))}
       </View>
-      <View style={styles.subtitleContainer}>
-        <Text style={styles.subtitle}>Enrollment</Text>
-        <View style={styles.subtitleLine} />
-      </View>
-      <View style={styles.divider} />
-      <Text style={styles.item}>Course Enrollment</Text>
-      <View style={styles.divider} />
-      <Text style={styles.item}>Intent to Register</Text>
-      <View style={styles.divider} />
-      <Text style={styles.item}>Program Requirements</Text>
-      <View style={styles.divider} />
-      <Link href="/myAcademics-tabs/ClassHistoryScreen">
-        <Text style={[styles.item, { color: 'blue' }]}>Class History</Text>
-      </Link>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#f3f6ff',
+    padding: 16,
+    marginHorizontal: 12,
   },
   header: {
-    paddingVertical: 48,
-    alignItems: 'flex-start',
-  },
-  title: {
     fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 0,
+    fontWeight: '500',
+    marginBottom: 24,
+    color: '#333',
+    marginHorizontal: 12,
   },
-  subtitleContainer: {
+  cardsContainer: {
+    flex: 1,
+    marginHorizontal: 8,
+  },
+  card: {
+    borderRadius: 18,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
+    paddingVertical: 30,
+    paddingHorizontal: 16,
+  },
+  cardContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
   },
-  subtitle: {
-    fontSize: 18,
-    paddingRight: 10,
+  icon: {
+    fontSize: 40,
+    marginRight: 16, // Space between the icon and the text
   },
-  subtitleLine: {
+  textContainer: {
     flex: 1,
-    height: 1,
-    backgroundColor: '#d3d3d3',
   },
-  item: {
-    fontSize: 18,
-    paddingVertical: 6,
-    textAlign: 'left',
+  cardTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
   },
-  divider: {
-    height: 1,
-    backgroundColor: '#d3d3d3',
-    marginVertical: 8,
+  cardDescription: {
+    marginTop: 8,
+    fontSize: 14,
   },
 });

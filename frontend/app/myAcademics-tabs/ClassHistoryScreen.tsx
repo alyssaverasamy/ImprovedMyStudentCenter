@@ -83,7 +83,10 @@ export default function ClassHistoryScreen() {
     }
   
     // If the item is a ClassHistory object
+    // decided that grade percentage of 200 is equal to S (pass/fail course)
     const displayGrade = item.grade === 200 ? "S" : item.grade;
+    
+    //status of course within course history displays image
     const statusImage =
       item.status === "completed"
         ? require("../../assets/images/completed.png")
@@ -149,13 +152,13 @@ const styles = StyleSheet.create({
   },
   chevron: {
     fontSize: 20,
-    color: "#007AFF", // iOS-style blue color for back button
+    color: "#007AFF",
     marginRight: 5,
     marginLeft: 15,
   },
   backText: {
     fontSize: 16,
-    color: "#007AFF", // iOS-style blue color
+    color: "#007AFF",
   },
   title: {
     fontSize: 24,
