@@ -1,4 +1,3 @@
-
 export interface Student {
     student_id: number;
     first_name: string;
@@ -7,7 +6,7 @@ export interface Student {
 }
 
 export interface PersonalData {
-    birth_date: Date;
+    birth_date: string;
     gender: string;
     email: string;
 }
