@@ -1,15 +1,5 @@
-export interface Term {
-    desc: string;
-    end_date: string;
-    start_date: string;
-}
-  
-export interface Course {
-    credit_hours: number;
-    desc: string | null;
-    name: string;
-    weekly_hours: number;
-}
+import { Course } from "./Course.interface";
+import { Term } from "./Term.interface";
 
 export interface ClassHistory {
     course: Course;
