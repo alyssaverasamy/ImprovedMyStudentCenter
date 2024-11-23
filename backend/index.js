@@ -101,6 +101,43 @@ app.get("/getClassHistory", async (req, res) => {
   }
 });
 
+app.get("/getCurrentEnrollments", async (req, res) => {
+  const { student_id } = req.query;
+
+  if (!student_id) {
+    return res.status(400).send("Student ID is required.");
+  }
+
+  try {
+    // Fetch data filtered by student_id
+    const { data, error } = await supabase
+      .from("student_enrollments")
+      .select(`
+        *,
+        class (
+          *,
+          course (
+            name
+          )
+        ),
+        term (
+          *
+        )
+      `)
+      .eq("student_id", parseInt(student_id, 10)); // ensures integer for the id
+
+    if (error) {
+      console.error("Error fetching current enrollment data:", error.message);
+      return res.status(500).send("Error fetching current enrollment data.");
+    }
+
+    console.log("Fetched current enrollment Data:", data);
+    res.status(200).json(data);
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    res.status(500).send("Unexpected server error.");
+  }
+});
 
 
 //login screen functionality
@@ -141,4 +178,4 @@ app.post("/students/login", async (req, res) => {
   }
 });
 
-app.listen(5050, () => console.log(`[${new Date().toISOString()}] App is running on port 5050`));
+app.listen(5001, () => console.log(`[${new Date().toISOString()}] App is running on port 5050`));
