@@ -12,6 +12,7 @@ import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
+import { api } from "../../constants/apiLinks";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -34,7 +35,7 @@ const getClassHistory = async () => {
     return;
   }
   try {
-    const response = await Axios.get("http://localhost:5050/getClassHistory", {
+    const response = await Axios.get(`${api}/getClassHistory`, {
       params: { student_id: studentID }, // Pass student_id as a query parameter
     });
 

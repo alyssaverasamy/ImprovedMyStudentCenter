@@ -1,8 +1,9 @@
+import { api } from '@/constants/apiLinks';
 import Axios from 'axios';
 
 export const login = async (studentID: string, password: string) => {
   try {
-    const response = await Axios.post('http://localhost:5050/students/login', {
+    const response = await Axios.post(`${api}/students/login`, {
       student_id: studentID,
       password: password,
     });
