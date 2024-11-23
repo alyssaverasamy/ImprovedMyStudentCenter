@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function CourseEnrollmentScreen() {
   const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
     { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff', icon: '📘' },
-    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#d075ff', icon: '📋' },
+    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: '#d075ff', icon: '📋' },
     { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#fbdb3a', icon: '📊' },
     { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ec7070', icon: '📜' },
   ];

@@ -139,6 +139,43 @@ app.get("/getCurrentEnrollments", async (req, res) => {
   }
 });
 
+app.get("/getEnrollmentCart", async (req, res) => {
+  const { student_id } = req.query;
+
+  if (!student_id) {
+    return res.status(400).send("Student ID is required.");
+  }
+
+  try {
+    // Fetch data filtered by student_id
+    const { data, error } = await supabase
+      .from("enrollment_cart")
+      .select(`
+        *,
+        class (
+          *,
+          course (
+            name
+          )
+        ),
+        term (
+          *
+        )
+      `)
+      .eq("student_id", parseInt(student_id, 10)); // ensures integer for the id
+
+    if (error) {
+      console.error("Error fetching enrollment cart data:", error.message);
+      return res.status(500).send("Error fetching enrollment cart data.");
+    }
+
+    console.log("Fetched enrollment cart Data:", data);
+    res.status(200).json(data);
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    res.status(500).send("Unexpected server error.");
+  }
+});
 
 //login screen functionality
 app.post("/students/login", async (req, res) => {
