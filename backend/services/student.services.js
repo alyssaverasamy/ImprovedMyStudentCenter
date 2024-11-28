@@ -1,0 +1,97 @@
+import { supabase } from '../supabase/client.js';
+
+export const getClassHistoryData = async (student_id) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .select(`
+            *,
+            student (
+            first_name,
+            last_name
+            ),
+            class (
+                course (
+                    name,
+                    credit_hours,
+                    weekly_hours
+                ),
+                term (
+                    id,
+                    start_date,
+                    end_date
+                )
+            )
+        `)
+        .eq("student_id", parseInt(student_id, 10));
+
+    return { data, error }
+}
+
+export const getCurrentEnrollmentsData = async (student_id) => {
+    let { data, error } = await supabase
+        .from("student_enrollment")
+        .select(`
+            section (
+                id,
+                class (
+                    id, 
+                    course (id)
+                )
+            )
+        `)
+        .eq("student_id", parseInt(student_id, 10));
+    return { data, error };
+}
+
+
+
+export const getStudentProgramData = async (student_id) => {
+    let { data, error } = await supabase
+        .from("student")
+        .select(`
+            program_id
+          `)
+        .eq("id", parseInt(student_id, 10)) // ensures integer for the id
+        .single();
+    return { data, error };
+}
+
+export const addClassToHistoryData = async (student_id, class_id, grade, status) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .insert(
+            {
+                student_id: student_id,
+                class_id: class_id,
+                grade: grade,
+                status: status
+            }
+        )
+        .select();
+    return { data, error };
+}
+
+export const addStudentEnrollmentData = async (student_id, class_id, section_id) => {
+    let { data, error } = await supabase
+        .from("student_enrollment")
+        .insert(
+            {
+                student_id: student_id,
+                class_id: class_id,
+                section_id: section_id
+            }
+        )
+        .select();
+    return { data, error };
+}
+
+export const loginData = async (student_id, password) => {
+    let { data, error } = await supabase
+        .from("student")
+        .select("id, password")
+        .eq("id", student_id)
+        .eq("password", password)
+        .single();
+    return { data, error };
+}
+

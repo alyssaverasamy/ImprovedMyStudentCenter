@@ -1,6 +1,8 @@
 import express from "express";
 import { getProgramRequirements } from "../controllers/program.controllers.js";
-export const programRouter = express.Router(); 
 
-programRouter.get('/requirements', getProgramRequirements);
+const router = express.Router(); 
 
+router.get('/requirements', getProgramRequirements);
+
+export { router as programRouter };

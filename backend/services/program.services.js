@@ -1,7 +1,5 @@
 import { supabase } from '../supabase/client.js';
 
-
-
 export const getProgramRequirementsData = async (program_id) => {
     let { data, error } = await supabase
         .from("program_requirement")
