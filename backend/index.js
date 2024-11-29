@@ -6,7 +6,6 @@ import dotenv from 'dotenv';
 
 import { studentRouter } from "./routes/student.routes.js";
 import { programRouter } from "./routes/program.routes.js";
-import { enrollmentCartRouter } from "./routes/enrollmentcart.routes.js";
 
 dotenv.config();
 
@@ -29,7 +28,6 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 app.use('/student', studentRouter);
 app.use('/program', programRouter);
-app.use('/cart', enrollmentCartRouter);
 
 
 app.listen(5001, () => console.log(`[${new Date().toISOString()}] App is running on port 5001`));

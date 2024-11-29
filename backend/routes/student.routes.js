@@ -1,13 +1,15 @@
 import express from "express";
-import { addClassToHistory, addStudentEnrollment, getClassHistory, getCurrentEnrollments, getStudentProgram, login } from "../controllers/student.controllers.js";
+import { addClassToHistory, addSectionToCart, addStudentEnrollment, getClassHistory, getCurrentEnrollments, getEnrollmentCart, getStudentProgram, login } from "../controllers/student.controllers.js";
 
 const router = express.Router();
 
-router.get('/classHistory', getClassHistory);
-router.get('/currentEnrollments', getCurrentEnrollments);
-router.get('/program', getStudentProgram);
-router.post('/addClassHistory', addClassToHistory);
-router.post('/addEnrollment', addStudentEnrollment);
+router.get('/:id/history', getClassHistory);
+router.get('/:id/enrollments', getCurrentEnrollments);
+router.get('/:id/program', getStudentProgram);
+router.get('/:id/cart', getEnrollmentCart);
+router.post('/:id/cart/add', addSectionToCart);
+router.post('/:id/history', addClassToHistory);
+router.post('/:id/enrollment', addStudentEnrollment);
 router.post('/login', login);
 
 export { router as studentRouter };
