@@ -12,16 +12,17 @@ import {
 export const getClassHistory = async (req, res) => {
     const student_id = req.params.id;
 
-    const class_history = await getClassHistoryData(student_id);
+    const { data, error } = await getClassHistoryData(student_id);
 
-    if (class_history) {
-        console.log("class history:", class_history)
+    if (data) {
+        console.log("class history: ", data);
         return res.status(200).json({
             message: "Found",
-            class_history,
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
@@ -31,15 +32,17 @@ export const getClassHistory = async (req, res) => {
 export const getCurrentEnrollments = async (req, res) => {
     const student_id = req.params.id;
 
-    const enrollments = await getCurrentEnrollmentsData(student_id);
-    if (enrollments) {
-        console.log("enrollments:", enrollments)
+    const { data, error } = await getCurrentEnrollmentsData(student_id);
+    
+    if (data) {
+        console.log("enrollments: ", data);
         return res.status(200).json({
             message: "Found",
-            enrollments,
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
@@ -50,19 +53,20 @@ export const getCurrentEnrollments = async (req, res) => {
 
 export const getStudentProgram = async (req, res) => {
     const student_id = req.params.id;
-    const program_id = await getStudentProgramData(student_id);
-    if (program_id) {
-        console.log("program:", program_id)
+    const { data, error } = await getStudentProgramData(student_id);
+
+    if (data) {
+        console.log("program: ", data);
         return res.status(200).json({
             message: "Found",
-            program_id,
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
-
     }
 };
 
@@ -70,20 +74,20 @@ export const addClassToHistory = async (req, res) => {
     const student_id = req.params.id;
     const { class_id, grade, status } = req.body;
 
-    const class_history = await addClassToHistoryData(student_id, class_id, grade, status);
+    const { data, error } = await addClassToHistoryData(student_id, class_id, grade, status);
 
-    if (class_history) {
-        console.log("class_history", class_history)
+    if (data) {
+        console.log("class history: ", data);
         return res.status(200).json({
             message: "Found",
-            class_history
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
-
     }
 };
 
@@ -91,35 +95,36 @@ export const addStudentEnrollment = async (req, res) => {
     const student_id = req.params.id;
     const { class_id, section_id } = req.body;
 
-    const student_enrollment = await addStudentEnrollmentData(student_id, class_id, section_id);
+    const { data, error } = await addStudentEnrollmentData(student_id, class_id, section_id);
 
-    if (student_enrollment) {
-        console.log("student enrollment", student_enrollment)
+    if (data) {
+        console.log("enrollment: ", data);
         return res.status(200).json({
             message: "Found",
-            student_enrollment
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
-
     }
 };
 
 export const login = async (req, res) => {
     const { student_id, password } = req.body;
 
-    const login_data = await loginData(student_id, password);
+    const { data, error } = await loginData(student_id, password);
 
-    if (login_data) {
+    if (data) {
         console.log("student successfully logged in");
         return res.status(200).json({
             message: "student successfully logged in"
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
@@ -130,15 +135,16 @@ export const login = async (req, res) => {
 export const getEnrollmentCart = async (req, res) => {
     const student_id = req.params.id
 
-    const enrollment_cart = await getEnrollmentCartData(student_id);
-    if (enrollment_cart) {
-        console.log("enrollment cart:", enrollment_cart)
+    const { data, error } = await getEnrollmentCartData(student_id);
+    if (data) {
+        console.log("cart: ", data);
         return res.status(200).json({
             message: "Found",
-            enrollment_cart,
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })
@@ -149,15 +155,17 @@ export const addSectionToCart = async (req, res) => {
     const student_id = req.params.id;
     const { section_id, class_id } = req.body;
 
-    const enrollment_cart = await addSectionToCartData(student_id, section_id, class_id);
-    if (enrollment_cart) {
-        console.log("enrollment cart:", enrollment_cart)
+    const { data, error } = await addSectionToCartData(student_id, section_id, class_id);
+
+    if (data) {
+        console.log("cart: ", data);
         return res.status(200).json({
             message: "Found",
-            enrollment_cart,
+            data,
         })
     }
     else {
+        console.log("error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })

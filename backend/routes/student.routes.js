@@ -1,5 +1,14 @@
 import express from "express";
-import { addClassToHistory, addSectionToCart, addStudentEnrollment, getClassHistory, getCurrentEnrollments, getEnrollmentCart, getStudentProgram, login } from "../controllers/student.controllers.js";
+import {
+    addClassToHistory,
+    addSectionToCart,
+    addStudentEnrollment,
+    getClassHistory,
+    getCurrentEnrollments,
+    getEnrollmentCart,
+    getStudentProgram,
+    login
+} from "../controllers/student.controllers.js";
 
 const router = express.Router();
 
