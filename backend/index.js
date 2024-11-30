@@ -30,7 +30,7 @@ app.use('/student', studentRouter);
 app.use('/program', programRouter);
 
 
-app.listen(5001, () => console.log(`[${new Date().toISOString()}] App is running on port 5001`));
+app.listen(5050, () => console.log(`[${new Date().toISOString()}] App is running on port 5050`));
 
 
 // // Route to fetch data from Supabase

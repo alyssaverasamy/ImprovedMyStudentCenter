@@ -35,8 +35,8 @@ const getClassHistory = async () => {
     return;
   }
   try {
-    const response = await Axios.get(`${api}/getClassHistory`, {
-      params: { student_id: studentID }, // Pass student_id as a query parameter
+    const response = await Axios.get(`${api}/student/${studentID}/history`, {
+      //params: { student_id: studentID }, // Pass student_id as a query parameter
     });
 
     console.log("Fetched Class History Data:", response.data);

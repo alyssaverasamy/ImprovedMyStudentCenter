@@ -3,7 +3,7 @@ import Axios from 'axios';
 
 export const login = async (studentID: string, password: string) => {
   try {
-    const response = await Axios.post(`${api}/students/login`, {
+    const response = await Axios.post(`${api}/student/login`, {
       student_id: studentID,
       password: password,
     });
