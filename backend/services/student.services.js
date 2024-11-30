@@ -6,16 +6,17 @@ export const getClassHistoryData = async (student_id) => {
         .select(`
             *,
             student (
-            first_name,
-            last_name
+                first_name,
+                last_name
             ),
             class (
-                course (
+                course:course_id (
+                    id,
                     name,
                     credit_hours,
                     weekly_hours
                 ),
-                term (
+                term:term (
                     id,
                     start_date,
                     end_date
@@ -23,9 +24,12 @@ export const getClassHistoryData = async (student_id) => {
             )
         `)
         .eq("student_id", parseInt(student_id, 10));
+        console.log("Fetched Class History Data:", JSON.stringify(data, null, 2));
+    return { data, error };
+};
 
-    return { data, error }
-}
+
+
 
 export const getCurrentEnrollmentsData = async (student_id) => {
     let { data, error } = await supabase

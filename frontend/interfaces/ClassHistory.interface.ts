@@ -2,17 +2,21 @@ import { Course } from "./Course.interface";
 import { Term } from "./Term.interface";
 
 export interface ClassHistory {
-    course: Course;
-    course_id: string;
-    created_at: string;
-    grade: number;
-    id: string;
-    status: string;
-    student: {
-        first_name: string;
-        last_name: string;
+    class_id: string; // The class ID
+    grade: number; // Grade received for the class
+    status: string; // Class status (e.g., "completed")
+    student_id: number; // ID of the student
+    class: {
+        course: {
+            id: string; // Course ID
+            name: string; // Course name
+            credit_hours: number; // Credit hours for the course
+            weekly_hours: number; // Weekly hours for the course
+        };
+        term: {
+            id: string; // Term ID (e.g., "Fall 2024")
+            start_date: string; // Start date of the term
+            end_date: string; // End date of the term
+        };
     };
-    student_id: number;
-    term: Term;
-    term_id: string;
 }

@@ -9,7 +9,7 @@ export const getProgramRequirements = async (req, res) => {
         console.log("requirements: ", data);
         return res.status(200).json({
             message: "Found",
-            data,
+            data: data || [], // Ensures we always get array returned
         })
     }
     else {

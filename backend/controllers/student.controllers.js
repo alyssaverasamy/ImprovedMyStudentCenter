@@ -120,12 +120,14 @@ export const login = async (req, res) => {
     if (data) {
         console.log("student successfully logged in");
         return res.status(200).json({
+            success: true,
             message: "student successfully logged in"
         })
     }
     else {
         console.log("error: ", error);
         return res.status(400).json({
+            success: false,
             message: "Bad request"
         })
 

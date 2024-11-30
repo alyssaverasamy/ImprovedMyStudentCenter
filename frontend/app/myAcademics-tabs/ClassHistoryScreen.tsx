@@ -35,53 +35,52 @@ const getClassHistory = async () => {
     return;
   }
   try {
-    const response = await Axios.get(`${api}/student/${studentID}/history`, {
-      //params: { student_id: studentID }, // Pass student_id as a query parameter
-    });
+    const response = await Axios.get(`${api}/student/${studentID}/history`);
 
     console.log("Fetched Class History Data:", response.data);
 
-    const grouped = groupClassesByTerm(response.data);
+    // Extract the actual data array from the response
+    const grouped = groupClassesByTerm(response.data.data);
     setGroupedData(grouped);
   } catch (error) {
     console.error("Error fetching class history data:", error);
   }
 };
 
+
   // Function to group classes by term and sort them in descending order by start date
   const groupClassesByTerm = (data: ClassHistory[]): GroupedData[] => {
-    const grouped: { [key: string]: { title: string; data: ClassHistory[]; startDate: string } } =
-      {};
+    if (!Array.isArray(data)) {
+        console.error("Invalid data format for groupClassesByTerm:", data);
+        return [];
+    }
 
-    // Iterate over each class history entry
+    const grouped: { [key: string]: { title: string; data: ClassHistory[]; startDate: string } } = {};
+
     data.forEach((item) => {
-      const term = item.term.desc; // Term description (e.g., "Fall 2023")
-      const startDate = item.term.start_date; // Start date of the term
+        const term = item.class.term?.id || "Unknown Term";
+        const startDate = item.class.term?.start_date || "1970-01-01"; // Fallback for missing start date
 
-      // Initialize a term group if it doesn't already exist
-      if (!grouped[term]) {
-        grouped[term] = {
-          title: term,
-          data: [],
-          startDate,
-        };
-      }
-      // Add the class to the appropriate term group
-      grouped[term].data.push(item);
+        if (!grouped[term]) {
+            grouped[term] = {
+                title: term,
+                data: [],
+                startDate,
+            };
+        }
+
+        grouped[term].data.push(item);
     });
 
-    // Convert grouped data into an array, sort by start date, and add a header for each term
     return Object.values(grouped)
-      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
-      .map((group) => ({
-        title: group.title, // Term title
-        startDate: group.startDate, // Term start date
-        data: [
-          { isHeader: true, title: group.title }, // Adds the header object to the data (the term)
-          ...group.data, // Append the classes for the term
-        ],
-      }));
+        .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
+        .map((group) => ({
+            title: group.title,
+            startDate: group.startDate,
+            data: [{ isHeader: true, title: group.title }, ...group.data],
+        }));
   };
+
 
   useEffect(() => {
     getClassHistory();
@@ -90,43 +89,41 @@ const getClassHistory = async () => {
   
   const renderClassItem = ({
     item,
-  }: {
+}: {
     item: ClassHistory | { isHeader: boolean; title: string };
-  }) => {
+}) => {
     if ("isHeader" in item) {
-    // If the item is a header, display the term name
-    return <Text style={styles.termHeader}>{item.title}</Text>;
+        return <Text style={styles.termHeader}>{item.title}</Text>;
     }
-  
-    // If the item is a ClassHistory object
-    // decided that grade percentage of 200 is equal to S (pass/fail course)
+
     const displayGrade = item.grade === 200 ? "S" : item.grade;
-    
-    //status of course within course history displays image
+    const courseName = item.class?.course?.name || "Unknown Course";
+    const courseId = item.class?.course?.id || "N/A";
+
     const statusImage =
-      item.status === "completed"
-        ? require("../../assets/images/completed.png") // Image for completed courses
-        : item.status === "in progress"
-        ? require("../../assets/images/in-progress.png") // Image for in-progress courses
-        : null; // No image for other statuses
-  
+        item.status === "completed"
+            ? require("../../assets/images/completed.png")
+            : item.status === "in progress"
+            ? require("../../assets/images/in-progress.png")
+            : null;
+
     return (
-      <View style={styles.classHistoryItem}>
-        <View style={styles.classContent}>
-          <View style={styles.textContainer}>
-            <Text>
-              {item.course_id || "N/A"} - {item.course.name || "N/A"}
-            </Text>
-            <Text>Grade: {displayGrade || "N/A"}</Text>
-          </View>
-          {statusImage && (
-            <Image source={statusImage} style={styles.statusImage} />
-          )}
+        <View style={styles.classHistoryItem}>
+            <View style={styles.classContent}>
+                <View style={styles.textContainer}>
+                    <Text>
+                        {courseId} - {courseName}
+                    </Text>
+                    <Text>Grade: {displayGrade || "N/A"}</Text>
+                </View>
+                {statusImage && (
+                    <Image source={statusImage} style={styles.statusImage} />
+                )}
+            </View>
         </View>
-      </View>
     );
-  };
-  
+};
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -146,7 +143,7 @@ const getClassHistory = async () => {
       <SectionList
         sections={groupedData}
         keyExtractor={(item, index) =>
-          "isHeader" in item ? `${item.title}-${index}` : item.id?.toString() || index.toString()
+          "isHeader" in item ? `${item.title}-${index}` : item.class_id?.toString() || index.toString()
         }
         renderItem={renderClassItem}
       />
