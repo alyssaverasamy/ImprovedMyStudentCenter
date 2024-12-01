@@ -28,9 +28,6 @@ export const getClassHistoryData = async (student_id) => {
     return { data, error };
 };
 
-
-
-
 export const getCurrentEnrollmentsData = async (student_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")

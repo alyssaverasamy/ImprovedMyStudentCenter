@@ -8,6 +8,56 @@ import {
     addSectionToCartData,
     loginData
 } from '../services/student.services.js';
+import { calculateTermGPA } from "../services/calculateGPA.services.js";
+
+export const calculateGPA = async (req, res) => {
+    const { id } = req.params; // Student ID
+    const { term_id } = req.query; // Term ID from query
+
+    console.log("Received request to calculate GPA:", { student_id: id, term_id });
+
+    try {
+        // Fetch all class history data
+        const { data, error } = await getClassHistoryData(parseInt(id, 10));
+
+        if (error || !data) {
+            console.error("Error fetching class history data:", error);
+            return res.status(400).json({ message: "Error fetching class history data" });
+        }
+
+        // Filter classes by the provided term_id
+        const filteredClasses = data.filter(
+            (item) => item.class?.term?.id === term_id // Match the string term ID
+        );
+
+        if (filteredClasses.length === 0) {
+            console.warn("No classes found for the specified term:", term_id);
+            return res.status(404).json({ message: "No classes found for the specified term" });
+        }
+
+        // Map filtered classes for GPA calculation
+        const courses = filteredClasses.map((item) => ({
+            class_id: item.class_id,
+            grade: item.grade,
+            weight: item.class?.course?.credit_hours || 0, // Default weight to 0 if missing
+        }));
+
+        // Calculate GPA using the mapped courses
+        const gpa = calculateTermGPA(courses);
+
+        console.log("Calculated GPA:", gpa);
+
+        res.status(200).json({
+            term_id,
+            gpa,
+            courses,
+        });
+    } catch (err) {
+        console.error("Error calculating GPA:", err);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
 
 export const getClassHistory = async (req, res) => {
     const student_id = req.params.id;
