@@ -3,37 +3,31 @@ import {
   View,
   Text,
   StyleSheet,
-  SectionList,
   SafeAreaView,
   Pressable,
+  FlatList,
 } from "react-native";
 import Axios from "axios";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
-import { GPACourse } from "@/interfaces/GPACourse.interface";
-import { GPAData } from "@/interfaces/GPAData.interface";
+import { TermGPA } from "@/interfaces/TermGPA.interface";
 
-// Component
 export default function GPATrackerScreen() {
   const { studentID } = useUser(); // Get the student ID from context
-  const [gpaData, setGPAData] = useState<GPAData | null>(null); // State for GPA data
+  const [gpaData, setGPAData] = useState<TermGPA[]>([]); // State for all terms' GPA data
   const [error, setError] = useState<string | null>(null); // State for errors
 
-  // Fetch GPA data
-  const fetchGPAData = async () => {
+  // Fetch GPA data for all terms
+  const fetchAllGPAs = async () => {
     if (!studentID) {
       console.error("Student ID is missing");
       return;
     }
 
     try {
-      const term_id = "Winter 2024";
-      const response = await Axios.get(`${api}/student/${studentID}/gpa`, {
-        params: { term_id },
-      });
-
-      console.log("Fetched GPA Data:", response.data);
+      const response = await Axios.get(`${api}/student/${studentID}/gpa/all`);
+      console.log("Fetched GPA Data for All Terms:", response.data);
       setGPAData(response.data);
       setError(null); // Clear any existing errors
     } catch (err) {
@@ -42,23 +36,26 @@ export default function GPATrackerScreen() {
     }
   };
 
-  // Effect to fetch GPA data when component mounts
   useEffect(() => {
-    fetchGPAData();
+    fetchAllGPAs();
   }, []);
 
-  // Render each course item
-  const renderCourseItem = ({ item }: { item: GPACourse }) => (
-    <View style={styles.courseItem}>
-      <Text>Class ID: {item.class_id}</Text>
-      <Text>Grade: {item.grade}</Text>
-      <Text>Weight: {item.weight}</Text>
+  const renderTermGPA = ({ item }: { item: TermGPA }) => (
+    <View style={styles.gpaItem}>
+      <Text style={styles.termText}>
+        <Text style={styles.bold}>Term:</Text> {item.term_id}
+      </Text>
+      <Text style={styles.gpaText}>
+        <Text style={styles.bold}>Term GPA:</Text> {item.term_gpa.toFixed(2)}
+      </Text>
+      <Text style={styles.gpaText}>
+        <Text style={styles.bold}>Cumulative GPA:</Text> {item.cumulative_gpa.toFixed(2)}
+      </Text>
     </View>
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Back Button */}
       <Pressable
         style={styles.backButton}
         onPress={() => {
@@ -74,28 +71,12 @@ export default function GPATrackerScreen() {
 
       {error && <Text style={styles.error}>{error}</Text>}
 
-      {gpaData ? (
-        <View>
-          <Text style={styles.details}>
-            <Text style={styles.bold}>Term ID:</Text> {gpaData.term_id}
-          </Text>
-          <Text style={styles.details}>
-            <Text style={styles.bold}>GPA:</Text> {gpaData.gpa.toFixed(2)}
-          </Text>
-          <SectionList
-            sections={[
-              {
-                title: `Term ${gpaData.term_id}`,
-                data: gpaData.courses,
-              },
-            ]}
-            keyExtractor={(item, index) => item.class_id || index.toString()}
-            renderItem={renderCourseItem}
-            renderSectionHeader={({ section: { title } }) => (
-              <Text style={styles.termHeader}>{title}</Text>
-            )}
-          />
-        </View>
+      {gpaData.length > 0 ? (
+        <FlatList
+          data={gpaData}
+          keyExtractor={(item, index) => `${item.term_id}-${index}`}
+          renderItem={renderTermGPA}
+        />
       ) : (
         <Text>Loading GPA data...</Text>
       )}
@@ -103,7 +84,6 @@ export default function GPATrackerScreen() {
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -131,9 +111,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: "center",
   },
-  details: {
-    fontSize: 16,
+  gpaItem: {
     marginBottom: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 5,
+    backgroundColor: "#fff",
+  },
+  termText: {
+    fontSize: 16,
+    marginBottom: 5,
+  },
+  gpaText: {
+    fontSize: 16,
   },
   bold: {
     fontWeight: "bold",
@@ -142,21 +133,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "red",
     marginBottom: 10,
-  },
-  termHeader: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginTop: 10,
-    marginBottom: 10,
-    backgroundColor: "#f0f0f0",
-    padding: 5,
-  },
-  courseItem: {
-    marginBottom: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 5,
-    backgroundColor: "#fff",
   },
 });

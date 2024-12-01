@@ -1,6 +1,6 @@
 import { supabase } from '../supabase/client.js';
 
-const convertToGradePoint = (numericalGrade) => {
+export const convertToGradePoint = (numericalGrade) => {
     if (numericalGrade >= 95) return 4.0;
     if (numericalGrade >= 85) return 3.8;
     if (numericalGrade >= 80) return 3.6;
@@ -29,7 +29,7 @@ export const getGPAData = async (student_id, term_id) => {
             )
         `)
         .eq('student_id', parseInt(student_id, 10))
-        .eq('class.term_id', parseInt(term_id, 10)); // Ensure we're filtering by term_id
+        .eq('class.term_id', parseInt(term_id, 10)); // Ensure we're filtering by term_id (Fall 2022, Winter 2023, etc.)
 
     if (error) {
         console.error("Error fetching GPA data from Supabase:", error);
