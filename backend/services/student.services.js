@@ -120,3 +120,30 @@ export const addSectionToCartData = async (student_id, section_id, class_id) => 
         .select();
     return { data, error };
 }
+
+export const deleteRowFromCart = async (student_id, section_id, class_id) => {
+    let { data, error } = await supabase
+        .from("enrollment_cart")
+        .delete()
+        .match({student_id: student_id, section_id: section_id, class_id: class_id})
+        .select();
+    return { data, error };
+}
+
+export const updateClassHistoryRow = async (student_id, class_id, grade, class_status) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .update({grade: grade, status: class_status})
+        .match({student_id: student_id, class_id: class_id})
+        .select();
+    return { data, error };
+}
+
+export const deleteRowFromClassHistory = async (student_id, class_id) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .delete()
+        .match({student_id: student_id, class_id: class_id})
+        .select();
+    return { data, error };
+}

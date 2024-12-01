@@ -6,7 +6,10 @@ import {
     getStudentProgramData,
     getEnrollmentCartData,
     addSectionToCartData,
-    loginData
+    loginData,
+    deleteRowFromClassHistory,
+    deleteRowFromCart,
+    updateClassHistoryRow
 } from '../services/student.services.js';
 import { calculateTermGPA } from "../services/calculateGPA.services.js";
 
@@ -185,7 +188,7 @@ export const login = async (req, res) => {
 };
 
 export const getEnrollmentCart = async (req, res) => {
-    const student_id = req.params.id
+    const student_id = req.params.id;
 
     const { data, error } = await getEnrollmentCartData(student_id);
     if (data) {
@@ -211,6 +214,70 @@ export const addSectionToCart = async (req, res) => {
 
     if (data) {
         console.log("cart: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+export const deleteSectionFromCart = async (req, res) => {
+    const student_id = req.params.id;
+    const { section_id, class_id } = req.body;
+
+    const { data, error } = await deleteRowFromCart(student_id, section_id, class_id);
+
+    if (data) {
+        console.log("cart: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+export const updateClassHistory = async (req, res) => {
+    const student_id = req.params.id;
+    const { class_id, grade, status } = req.body;
+
+    const { data, error } = await updateClassHistoryRow(student_id, class_id, grade, status);
+
+    if (data) {
+        console.log("history: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+
+export const deleteClassFromHistory = async (req, res) => {
+    const student_id = req.params.id;
+    const { class_id } = req.body;
+
+    const { data, error } = await deleteRowFromClassHistory(student_id, class_id);
+
+    if (data) {
+        console.log("history: ", data);
         return res.status(200).json({
             message: "Found",
             data,
