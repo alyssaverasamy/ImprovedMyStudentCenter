@@ -36,7 +36,7 @@ const getCurrentEnrollments = async () => {
     return;
   }
   try {
-    const response = await Axios.get(`${api}/getCurrentEnrollments`, {
+    const response = await Axios.get(`${api}/student/${studentID}/enrollment`, {
       params: { student_id: studentID }, // Pass student_id as a query parameter
     });
 

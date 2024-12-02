@@ -43,7 +43,7 @@ const getCurrentEnrollments = async () => {
     return;
   }
   try {
-    const response = await Axios.get(`${api}/getEnrollmentCart`, {
+    const response = await Axios.get(`${api}/student/${studentID}/cart`, {
       params: { student_id: studentID }, // Pass student_id as a query parameter
     });
 
@@ -111,7 +111,7 @@ const getCurrentEnrollments = async () => {
         <View style={styles.classContent}>
           <View style={styles.textContainer}>
             <Text>
-              {item.class.id || "N/A"} - {item.class.course.name || "N/A"}
+              {/* {item.class.id || "N/A"} - {item.class.course.name || "N/A"} */}
             </Text>
           </View>
         </View>

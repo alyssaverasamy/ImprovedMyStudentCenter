@@ -4,24 +4,42 @@ import {
     addSectionToCart,
     addStudentEnrollment,
     calculateGPA,
+    deleteClassFromHistory,
+    deleteSectionFromCart,
     getClassHistory,
     getCurrentEnrollments,
     getEnrollmentCart,
     getStudentProgram,
-    login
+    login,
+    updateClassHistory
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 
 const router = express.Router();
 
-router.get('/:id/gpa', calculateGPA)
-router.get('/:id/history', getClassHistory);
-router.get('/:id/enrollments', getCurrentEnrollments);
+// student info
 router.get('/:id/program', getStudentProgram);
-router.get('/:id/cart', getEnrollmentCart);
-router.post('/:id/cart/add', addSectionToCart);
+
+// gpa tracker/calculator
+router.get('/:id/gpa', calculateGPA);
+
+// class history
+router.get('/:id/history', getClassHistory);
 router.post('/:id/history', addClassToHistory);
+router.post('/:id/history/update', updateClassHistory);
+
+// enrollment
+router.get('/:id/enrollment', getCurrentEnrollments);
 router.post('/:id/enrollment', addStudentEnrollment);
+router.delete('/:id/enrollment', deleteClassFromHistory);
+
+// enrollment cart
+router.get('/:id/cart', getEnrollmentCart);
+router.post('/:id/cart', addSectionToCart);
+router.delete('/:id/cart', deleteSectionFromCart);
+
+
+// login and authentication
 router.post('/login', login);
 
 export { router as studentRouter };
