@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "download-tarball": "^2.0.0"
+  }
+}

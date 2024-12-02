@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "watch-module": ["../src/index"],
+      "watch-module/*": ["../src/*"]
+    }
+  }
+}
