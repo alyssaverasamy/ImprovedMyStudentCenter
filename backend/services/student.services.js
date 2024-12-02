@@ -1,6 +1,7 @@
 import { supabase } from '../supabase/client.js';
+import { getProgramRequirementList } from './program.services.js';
 
-export const getClassHistoryData = async (student_id) => {
+export const getClassHistoryRows = async (student_id) => {
     let { data, error } = await supabase
         .from("class_history")
         .select(`
@@ -28,7 +29,7 @@ export const getClassHistoryData = async (student_id) => {
     return { data, error };
 };
 
-export const getCurrentEnrollmentsData = async (student_id) => {
+export const getCurrentEnrollmentRows = async (student_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")
         .select(`
@@ -57,7 +58,7 @@ export const getStudentProgramData = async (student_id) => {
     return { data, error };
 }
 
-export const addClassToHistoryData = async (student_id, class_id, grade, status) => {
+export const addRowToClassHistory = async (student_id, class_id, grade, status) => {
     let { data, error } = await supabase
         .from("class_history")
         .insert(
@@ -72,7 +73,7 @@ export const addClassToHistoryData = async (student_id, class_id, grade, status)
     return { data, error };
 }
 
-export const addStudentEnrollmentData = async (student_id, class_id, section_id) => {
+export const addRowToStudentEnrollment = async (student_id, class_id, section_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")
         .insert(
@@ -97,7 +98,7 @@ export const loginData = async (student_id, password) => {
 }
 
 
-export const getEnrollmentCartData = async (student_id) => {
+export const getEnrollmentCartRows = async (student_id) => {
     let { data, error } = await supabase
         .from("enrollment_cart")
         .select(`
@@ -107,7 +108,7 @@ export const getEnrollmentCartData = async (student_id) => {
     return { data, error };
 }
 
-export const addSectionToCartData = async (student_id, section_id, class_id) => {
+export const addRowToCart = async (student_id, section_id, class_id) => {
     let { data, error } = await supabase
         .from("enrollment_cart")
         .insert(
@@ -146,4 +147,34 @@ export const deleteRowFromClassHistory = async (student_id, class_id) => {
         .match({student_id: student_id, class_id: class_id})
         .select();
     return { data, error };
+}
+
+export const getClassCompletion = async (student_id) => {
+    let { data, error } = await supabase
+    .from("class_history")
+    .select(`class ( course ( id ) ), status`)
+    .eq("student_id", parseInt(student_id, 10));
+    return data;
+}
+
+
+export const getProgramCompletionData = async (student_id, program_id) => {
+    let history = await getClassCompletion(student_id);
+    let requirements = await getProgramRequirementList(program_id);
+    let completion = [];
+    for (const requirement of requirements) {
+        let courseHistory = history.find(courseGrade => courseGrade.class.course.id == requirement.course_id);
+        if (courseHistory) {
+            completion.push({ 
+                requirement: requirement.course_id, 
+                status: courseHistory.status
+            })
+        } else {
+            completion.push({ 
+                requirement: requirement.course_id, 
+                status: "incomplete"
+            })
+        }
+    }
+    return completion;
 }

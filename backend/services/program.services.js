@@ -17,6 +17,14 @@ export const getProgramRequirementsData = async (program_id) => {
         return { data, error };
 };
 
+export const getProgramRequirementList = async (program_id) => {
+  let { data, error } = await supabase
+  .from("program_requirement")
+  .select(`course_id`)
+  .eq("program_id", program_id);
+  return data;
+}
+
 
 
 

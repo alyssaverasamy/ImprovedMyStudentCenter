@@ -1,17 +1,20 @@
 import {
-    addClassToHistoryData,
-    addStudentEnrollmentData,
-    getClassHistoryData,
-    getCurrentEnrollmentsData,
+    addRowToClassHistory,
+    addRowToStudentEnrollment,
+    getClassHistoryRows,
+    getCurrentEnrollmentRows,
     getStudentProgramData,
-    getEnrollmentCartData,
-    addSectionToCartData,
+    getEnrollmentCartRows,
+    addRowToCart,
     loginData,
     deleteRowFromClassHistory,
     deleteRowFromCart,
-    updateClassHistoryRow
+    updateClassHistoryRow,
+    getClassCompletion,
+    getProgramCompletionData
 } from '../services/student.services.js';
 import { calculateTermGPA } from "../services/calculateGPA.services.js";
+import { getProgramRequirementsData } from '../services/program.services.js';
 
 export const calculateGPA = async (req, res) => {
     const { id } = req.params; // Student ID
@@ -21,7 +24,7 @@ export const calculateGPA = async (req, res) => {
 
     try {
         // Fetch all class history data
-        const { data, error } = await getClassHistoryData(parseInt(id, 10));
+        const { data, error } = await getClassHistoryRows(parseInt(id, 10));
 
         if (error || !data) {
             console.error("Error fetching class history data:", error);
@@ -65,7 +68,7 @@ export const calculateGPA = async (req, res) => {
 export const getClassHistory = async (req, res) => {
     const student_id = req.params.id;
 
-    const { data, error } = await getClassHistoryData(student_id);
+    const { data, error } = await getClassHistoryRows(student_id);
 
     if (data) {
         console.log("class history: ", data);
@@ -85,7 +88,7 @@ export const getClassHistory = async (req, res) => {
 export const getCurrentEnrollments = async (req, res) => {
     const student_id = req.params.id;
 
-    const { data, error } = await getCurrentEnrollmentsData(student_id);
+    const { data, error } = await getCurrentEnrollmentRows(student_id);
     
     if (data) {
         console.log("enrollments: ", data);
@@ -107,12 +110,13 @@ export const getCurrentEnrollments = async (req, res) => {
 export const getStudentProgram = async (req, res) => {
     const student_id = req.params.id;
     const { data, error } = await getStudentProgramData(student_id);
+    const program_id = data.program_id;
 
     if (data) {
-        console.log("program: ", data);
+        console.log("program: ", program_id);
         return res.status(200).json({
             message: "Found",
-            data,
+            program_id,
         })
     }
     else {
@@ -127,7 +131,7 @@ export const addClassToHistory = async (req, res) => {
     const student_id = req.params.id;
     const { class_id, grade, status } = req.body;
 
-    const { data, error } = await addClassToHistoryData(student_id, class_id, grade, status);
+    const { data, error } = await addRowToClassHistory(student_id, class_id, grade, status);
 
     if (data) {
         console.log("class history: ", data);
@@ -148,7 +152,7 @@ export const addStudentEnrollment = async (req, res) => {
     const student_id = req.params.id;
     const { class_id, section_id } = req.body;
 
-    const { data, error } = await addStudentEnrollmentData(student_id, class_id, section_id);
+    const { data, error } = await addRowToStudentEnrollment(student_id, class_id, section_id);
 
     if (data) {
         console.log("enrollment: ", data);
@@ -190,7 +194,7 @@ export const login = async (req, res) => {
 export const getEnrollmentCart = async (req, res) => {
     const student_id = req.params.id;
 
-    const { data, error } = await getEnrollmentCartData(student_id);
+    const { data, error } = await getEnrollmentCartRows(student_id);
     if (data) {
         console.log("cart: ", data);
         return res.status(200).json({
@@ -210,7 +214,7 @@ export const addSectionToCart = async (req, res) => {
     const student_id = req.params.id;
     const { section_id, class_id } = req.body;
 
-    const { data, error } = await addSectionToCartData(student_id, section_id, class_id);
+    const { data, error } = await addRowToCart(student_id, section_id, class_id);
 
     if (data) {
         console.log("cart: ", data);
@@ -290,3 +294,23 @@ export const deleteClassFromHistory = async (req, res) => {
         })
     }
 };
+
+export const getProgramCompletion = async (req, res) => {
+    const student_id = req.params.id;
+
+    const completion = await getProgramCompletionData(student_id, "PBACS");
+
+    if (completion) {
+        console.log("completion: ", completion);
+        return res.status(200).json({
+            message: "Found",
+            completion,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}
