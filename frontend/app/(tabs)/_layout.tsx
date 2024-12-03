@@ -42,9 +42,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="myFinances"
+        name="myAnalytics"
         options={{
-          title: 'My Finances',
+          title: 'My Analytics',
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon name={focused ? 'pricetag' : 'pricetag-outline'} color={color} />
           ),
