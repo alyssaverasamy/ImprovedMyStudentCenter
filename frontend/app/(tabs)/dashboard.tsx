@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, FlatList, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, Href } from 'expo-router';
-import { Card } from '@/interfaces/card.interface';
+import { Card } from '@/interfaces/Card.interface';
 
 export default function DashboardScreen() {
 
