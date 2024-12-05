@@ -12,6 +12,7 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
+        tabBarStyle: { display: 'none' }, // Completely hide the tab bar globally(since we have dashboard now)
       }}
     >
       <Tabs.Screen
