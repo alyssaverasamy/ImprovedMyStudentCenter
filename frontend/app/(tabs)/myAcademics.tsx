@@ -9,7 +9,6 @@ export default function MyAcademicsScreen() {
     { title: 'Intent to Register', description: 'Plan your upcoming term', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#d075ff', icon: '📋' },
     { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#fbdb3a', icon: '📊' },
     { title: 'Class History', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ec7070', icon: '📜' },
-    { title: 'GPA Tracker', description: 'View your GPA trends', link: '/myAcademics-tabs/GPATrackerScreen', color: '#ec7010', icon: '📈' },
   ];
 
   return (

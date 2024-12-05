@@ -11,7 +11,92 @@ import {
     deleteRowFromCart,
     updateClassHistoryRow
 } from '../services/student.services.js';
-import { calculateTermGPA } from "../services/calculateGPA.services.js";
+import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
+
+export const calculateGPAForAllTerms = async (req, res) => {
+    const { id } = req.params;
+
+    console.log("Received request to calculate GPA for all terms:", { student_id: id });
+
+    try {
+        const { data, error } = await getClassHistoryData(parseInt(id, 10));
+
+        if (error || !data || data.length === 0) {
+            console.warn("No class history data found or error:", error);
+            return res.status(404).json({ message: "No class history data found" });
+        }
+
+        const currentDate = new Date();
+
+        const groupedByTerm = data.reduce((acc, item) => {
+            const term = item.class?.term;
+            if (!term || !term.id) return acc;
+
+            if (!acc[term.id]) {
+                acc[term.id] = {
+                    term_id: term.id,
+                    start_date: new Date(term.start_date),
+                    end_date: new Date(term.end_date),
+                    courses: [],
+                };
+            }
+
+            // Exclude pass/fail courses (grade = 200)
+            if (item.grade !== 200) {
+                acc[term.id].courses.push({
+                    grade: item.grade ?? 0,
+                    weight: item.class?.course?.credit_hours || 0,
+                });
+            }
+
+            return acc;
+        }, {});
+
+        const sortedTerms = Object.values(groupedByTerm)
+            .filter(
+                (term) =>
+                    currentDate < term.start_date || currentDate > term.end_date // Exclude current semester
+            )
+            .sort((a, b) => new Date(a.start_date) - new Date(b.start_date)); // Sort oldest to newest
+
+        let cumulativeGradePoints = 0;
+        let cumulativeCredits = 0;
+
+        const gpaData = sortedTerms.map((term) => {
+            const termGPA = calculateTermGPA(term.courses); // Use updated formula
+            const termCredits = term.courses.reduce((sum, course) => sum + course.weight, 0);
+
+            cumulativeGradePoints += term.courses.reduce(
+                (sum, course) => sum + convertToGradePoint(course.grade) * course.weight,
+                0
+            );
+            cumulativeCredits += termCredits;
+
+            const cumulativeGPA = cumulativeCredits
+                ? cumulativeGradePoints / cumulativeCredits
+                : 0;
+
+            // Exclude terms with 0.00 GPA
+            if (termGPA === 0) return null;
+
+            return {
+                term_id: term.term_id,
+                start_date: term.start_date,
+                term_gpa: parseFloat(termGPA.toFixed(2)),
+                cumulative_gpa: parseFloat(cumulativeGPA.toFixed(2)),
+            };
+        });
+
+        const filteredGPAData = gpaData.filter((term) => term !== null);
+
+        console.log("GPA Data with Cumulative GPA:", filteredGPAData);
+
+        res.status(200).json(filteredGPAData);
+    } catch (err) {
+        console.error("Error calculating GPA for all terms:", err);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
 
 export const calculateGPA = async (req, res) => {
     const { id } = req.params; // Student ID
@@ -20,17 +105,18 @@ export const calculateGPA = async (req, res) => {
     console.log("Received request to calculate GPA:", { student_id: id, term_id });
 
     try {
-        // Fetch all class history data
         const { data, error } = await getClassHistoryData(parseInt(id, 10));
 
-        if (error || !data) {
-            console.error("Error fetching class history data:", error);
-            return res.status(400).json({ message: "Error fetching class history data" });
+        if (error || !data || data.length === 0) {
+            console.warn("No class history data found or error:", error);
+            return res.status(404).json({ message: "No class history data found" });
         }
 
-        // Filter classes by the provided term_id
+        // Filter classes by the provided term_id and exclude pass/fail courses
         const filteredClasses = data.filter(
-            (item) => item.class?.term?.id === term_id // Match the string term ID
+            (item) =>
+                item.class?.term?.id === term_id && // Match the string term ID
+                item.grade !== 200 // Exclude pass/fail courses
         );
 
         if (filteredClasses.length === 0) {
@@ -48,7 +134,7 @@ export const calculateGPA = async (req, res) => {
         // Calculate GPA using the mapped courses
         const gpa = calculateTermGPA(courses);
 
-        console.log("Calculated GPA:", gpa);
+        console.log("Calculated GPA (Excluding Pass/Fail):", gpa);
 
         res.status(200).json({
             term_id,
@@ -86,7 +172,7 @@ export const getCurrentEnrollments = async (req, res) => {
     const student_id = req.params.id;
 
     const { data, error } = await getCurrentEnrollmentsData(student_id);
-    
+
     if (data) {
         console.log("enrollments: ", data);
         return res.status(200).json({

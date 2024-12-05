@@ -14,10 +14,14 @@ import {
     updateClassHistory
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
+import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
 
 const router = express.Router();
 
-// student info
+router.get('/:id/gpa/all', calculateGPAForAllTerms);
+router.get('/:id/gpa', calculateGPA)
+router.get('/:id/history', getClassHistory);
+router.get('/:id/enrollments', getCurrentEnrollments);
 router.get('/:id/program', getStudentProgram);
 
 // gpa tracker/calculator
