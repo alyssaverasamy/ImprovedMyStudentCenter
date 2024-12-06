@@ -74,7 +74,7 @@ export default function MySchedule() {
   // Function to group meeting times by term and sort them
   const getMeetingTimesData = async (section_id: string, class_id: string) =>{
 
-    const response = await Axios.get(`${api}/student/${section_id}/schedule/${class_id}/`);
+    const response = await Axios.get(`${api}/student/${section_id}/schedule/${class_id}`);
 
     const meetingData = response.data
 
