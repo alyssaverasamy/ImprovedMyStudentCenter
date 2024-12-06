@@ -49,8 +49,8 @@ export const getMeetingTimesData = async (class_id, section_id) => {
     let { data , error } = await supabase
       .from('meeting_times')
       .select('*') // Replace '*' with specific columns you need
-      .eq('class_id', class_id)
-      .eq('section_id', section_id);
+      .eq('section_id', section_id)
+      .eq('class_id', class_id);
 
       return { data, error };
 

@@ -8,6 +8,7 @@ export interface MeetingTimes {
     classroom: string;
     start_time: string;
     end_time: string;
+    //not sure if this class is needed
     class: {
         course: {
             id: string; // Course ID

@@ -231,7 +231,7 @@ export const addClassToHistory = async (req, res) => {
     }
 };
 
-export const getMeetingTimesData = async (req, res) => {
+export const getMeetingTimes = async (req, res) => {
     const class_id = req.params.class_id;
     const section_id = req.params.section_id;
 

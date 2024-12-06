@@ -12,7 +12,7 @@ import {
     getStudentProgram,
     login,
     updateClassHistory,
-    getMeetingTimesData
+    getMeetingTimes
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -49,6 +49,6 @@ router.delete('/:id/cart', deleteSectionFromCart);
 router.post('/login', login);
 
 // meeting times/ schedule
-router.get('/:id/schedule', getMeetingTimesData);
+router.get('/:id/schedule/id', getMeetingTimes);
 
 export { router as studentRouter };
