@@ -91,31 +91,87 @@ export const saveEvaluations = async (studentID: string, updatedClasses: Current
 };
 
 // Calculate the current grade
-export const calculateCurrentGrade = (evaluations: Evaluation[]): string => {
-    if (evaluations.length === 0) return "N/A";
+export const calculateCurrentGrade = (
+    evaluations: Evaluation[]
+): { grade: string; isPredicted: boolean; message?: string; trustworthiness?: string } => {
+    if (evaluations.length === 0) {
+        return { grade: "N/A", isPredicted: false, message: "No evaluations available." };
+    }
 
     let totalWeight = 0;
     let weightedSum = 0;
+    let gradeCount = 0;
+    let gradeSum = 0;
+    let enteredWeight = 0;
+    let missingWeight = 0;
 
+    // Calculate total weight, sum of entered grades, and their respective weights
     evaluations.forEach((evaluation) => {
         const weight = parseFloat(evaluation.weight || "0");
-        const grade = parseFloat(evaluation.grade || "0");
+        const grade = evaluation.grade ? parseFloat(evaluation.grade) : NaN;
 
         if (!isNaN(weight) && weight > 0) {
             totalWeight += weight;
-
             if (!isNaN(grade)) {
-                weightedSum += (weight * grade) / 100; // Weighted contribution
+                weightedSum += (weight * grade) / 100;
+                gradeCount++;
+                gradeSum += grade;
+                enteredWeight += weight; // Track weight of entered grades
+            } else {
+                missingWeight += weight; // Track weight of missing grades
             }
         }
     });
 
-    // If total weight is 0, return "N/A"
-    if (totalWeight === 0) return "N/A";
+    // Validate total weight
+    if (totalWeight !== 100) {
+        return {
+            grade: "N/A",
+            isPredicted: false,
+            message: `Weights must total 100%. Current total: ${totalWeight}%`,
+        };
+    }
 
-    // Calculate weighted average
-    return (weightedSum / totalWeight * 100).toFixed(2);
+    // If all grades are entered, calculate the actual weighted grade
+    if (gradeCount === evaluations.length) {
+        return {
+            grade: weightedSum.toFixed(2),
+            isPredicted: false,
+        };
+    }
+
+    // If at least two grades are entered, calculate the predicted grade
+    if (gradeCount >= 2) {
+        const gradeAverage = gradeSum / gradeCount;
+
+        // Fill missing grades with the average and calculate the predicted grade
+        evaluations.forEach((evaluation) => {
+            if (!evaluation.grade) {
+                const weight = parseFloat(evaluation.weight || "0");
+                weightedSum += (weight * gradeAverage) / 100;
+            }
+        });
+
+        // Calculate trustworthiness based on the weights of entered and missing grades
+        const trustworthinessRatio = enteredWeight / (enteredWeight + missingWeight);
+        const trustworthiness = (trustworthinessRatio * 100).toFixed(1); // Convert to percentage
+
+        return {
+            grade: weightedSum.toFixed(1),
+            isPredicted: true,
+            trustworthiness: `${trustworthiness}%`,
+        };
+    }
+
+    // If fewer than two grades are entered, return a message
+    return {
+        grade: "N/A",
+        isPredicted: false,
+        message: "Enter at least two grades to calculate a predicted overall grade.",
+    };
 };
+
+
 
 // Remove an evaluation
 export const removeEvaluation = (
@@ -125,7 +181,7 @@ export const removeEvaluation = (
     index: number
 ): CurrentClass[] => {
     const updatedClasses = [...currentClasses];
-    updatedClasses[activeClassIndex][type].splice(index, 1); // Remove the item at the index
+    updatedClasses[activeClassIndex][type].splice(index, 1);
     return updatedClasses;
 };
 

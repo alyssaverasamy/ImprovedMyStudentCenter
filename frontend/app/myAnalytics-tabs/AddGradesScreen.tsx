@@ -97,22 +97,44 @@ export default function AddGradesScreen() {
 
         const updatedClasses = [...currentClasses];
         updatedClasses[activeClassIndex][type][index][field] = value;
+
+        // Trigger re-render with updated state
         setCurrentClasses(updatedClasses);
+
+        // Save to storage
         saveEvaluations(studentID, updatedClasses);
+
+        // Log updated state
+        console.log("Updated Evaluations:", updatedClasses);
     };
+
 
     const renderClassCard = (currentClass: CurrentClass) => {
         const evaluations = [...currentClass.tests, ...currentClass.assignments];
-        const overallGrade = calculateCurrentGrade(evaluations);
+        const { grade, isPredicted, message, trustworthiness } = calculateCurrentGrade(evaluations);
 
         return (
             <View key={currentClass.class.id} style={styles.classCard}>
                 <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
                 <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
-                <Text style={styles.currentGrade}>Overall Grade: {overallGrade}</Text>
+                {message ? (
+                    <Text style={styles.error}>{message}</Text>
+                ) : (
+                    <>
+                        <Text style={styles.currentGrade}>
+                            {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}
+                        </Text>
+                        {isPredicted && trustworthiness && (
+                            <Text style={styles.trustworthiness}>
+                                Trustworthiness: {trustworthiness}
+                            </Text>
+                        )}
+                    </>
+                )}
             </View>
         );
     };
+
 
     const renderEvaluationSection = (type: "tests" | "assignments") => {
         const activeClass = currentClasses[activeClassIndex];
@@ -372,5 +394,10 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         marginTop: 10,
         color: "#000000",
+    },
+    trustworthiness: {
+        fontSize: 14,
+        color: "#555",
+        marginTop: 5,
     },
 });
