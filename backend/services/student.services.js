@@ -52,13 +52,7 @@ export const getMeetingTimesData = async (class_id, section_id) => {
       .eq('class_id', class_id)
       .eq('section_id', section_id);
 
-       if (meetingTimesError) {
-         console.error(
-          `Error fetching meeting times for class_id: ${class_id}, section_id: ${section_id}`,
-           meetingTimesError
-        );
-        return;
-}
+      return { data, error };
 
 }
 
