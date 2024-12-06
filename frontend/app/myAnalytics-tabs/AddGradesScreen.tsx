@@ -10,36 +10,22 @@ import {
     TextInput,
     Pressable,
 } from "react-native";
-import Axios from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useUser } from "../../services/UserContext";
-import { api } from "../../constants/apiLinks";
 import { router } from "expo-router";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import {
+    loadEvaluations,
+    fetchCurrentClasses,
+    saveEvaluations,
+    calculateCurrentGrade,
+    addEvaluation,
+    removeEvaluation,
+    navigateCard,
+    CurrentClass,
+    Evaluation,
+} from "../../services/addGradesService";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-
-type Evaluation = {
-    evaluation: string;
-    weight: string;
-    grade?: string; //optional in case grade has not been received yet
-};
-
-type CurrentClass = {
-    class: {
-        id: number;
-        course: {
-            id: string; // Course code
-            name: string; // Course name
-        };
-        term: {
-            id: string;
-            start_date: string;
-            end_date: string;
-        };
-    };
-    tests: Evaluation[];
-    assignments: Evaluation[];
-};
 
 export default function AddGradesScreen() {
     const { studentID } = useUser();
@@ -48,113 +34,55 @@ export default function AddGradesScreen() {
     const [error, setError] = useState<string | null>(null);
     const scrollViewRef = useRef<ScrollView>(null);
 
-
-    const storageKey = `evaluations_${studentID}`;
-
-    // Load evaluations from Async Storage
     useEffect(() => {
-        const loadEvaluations = async () => {
-            try {
-                const storedData = await AsyncStorage.getItem(storageKey);
-                if (storedData) {
-                    setCurrentClasses(JSON.parse(storedData));
-                } else {
-                    fetchCurrentClasses();
-                }
-            } catch (err) {
-                console.error("Error loading evaluations from storage:", err);
-            }
-        };
-
-        loadEvaluations();
-    }, [studentID]);
-
-    // Fetch data if not available in storage
-    const fetchCurrentClasses = async () => {
         if (!studentID) {
             console.error("Student ID is missing");
             return;
         }
 
-        try {
-            const response = await Axios.get(`${api}/student/${studentID}/history`);
-            const allClasses = response.data?.data || [];
+        const loadData = async () => {
+            try {
+                const classes = await loadEvaluations(studentID, () => fetchCurrentClasses(studentID));
+                setCurrentClasses(classes);
+            } catch (err) {
+                console.error(err);
+                setError("Error loading evaluations. Please try again.");
+            }
+        };
 
-            const currentDate = new Date();
-            const filteredClasses = allClasses
-                .filter((entry: CurrentClass) => {
-                    const term = entry.class?.term;
-                    if (!term || !term.start_date || !term.end_date) return false;
+        loadData();
+    }, [studentID]);
 
-                    const startDate = new Date(term.start_date);
-                    const endDate = new Date(term.end_date);
-
-                    return currentDate >= startDate && currentDate <= endDate;
-                })
-                .map((entry: CurrentClass) => ({
-                    ...entry,
-                    tests: [],
-                    assignments: [],
-                }));
-
-            setCurrentClasses(filteredClasses);
-            setError(null);
-        } catch (err) {
-            console.error("Error fetching current classes:", err);
-            setError("Unable to fetch current semester classes. Please try again later.");
-        }
-    };
-
-    // Save evaluations to Async Storage
-    const saveEvaluations = async (updatedClasses: CurrentClass[]) => {
-        try {
-            await AsyncStorage.setItem(storageKey, JSON.stringify(updatedClasses));
-        } catch (err) {
-            console.error("Error saving evaluations to storage:", err);
-        }
-    };
 
     const handleAddEvaluation = (type: "tests" | "assignments") => {
-        setCurrentClasses((prev) => {
-            const updatedClasses = [...prev];
-            const evaluations = updatedClasses[activeClassIndex][type];
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
 
-            evaluations.push({
-                evaluation: `${type === "tests" ? "Test" : "Assignment"} ${evaluations.length + 1
-                    }`,
-                weight: "",
-            });
+        const updatedClasses = addEvaluation(currentClasses, activeClassIndex, type);
+        setCurrentClasses(updatedClasses);
+        saveEvaluations(studentID, updatedClasses);
+    };
 
-            saveEvaluations(updatedClasses);
-            return updatedClasses;
-        });
+    const handleRemoveEvaluation = (type: "tests" | "assignments", index: number) => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+
+        const updatedClasses = removeEvaluation(currentClasses, activeClassIndex, type, index);
+        setCurrentClasses(updatedClasses);
+        saveEvaluations(studentID, updatedClasses);
     };
 
     const handleNavigateCard = (direction: "left" | "right") => {
-        const totalClasses = currentClasses.length;
-    
-        let newIndex = activeClassIndex;
-        if (direction === "left") {
-            console.log("Left arrow clicked");
-            newIndex = activeClassIndex === 0 ? totalClasses - 1 : activeClassIndex - 1;
-        } else if (direction === "right") {
-            console.log("Right arrow clicked");
-            newIndex = activeClassIndex === totalClasses - 1 ? 0 : activeClassIndex + 1;
-        }
-    
+        const newIndex = navigateCard(activeClassIndex, direction, currentClasses.length);
         setActiveClassIndex(newIndex);
-    
-        // Scroll to the updated index and center the card
-        const cardWidth = SCREEN_WIDTH - 120; // Card width matches `styles.classCard`
-        const horizontalMargin = 60; // Match left/right margin
-        const offsetX = newIndex * (cardWidth + horizontalMargin * 2);
-    
-        scrollViewRef.current?.scrollTo({
-            x: offsetX,
-            animated: true,
-        });
+        const cardWidth = SCREEN_WIDTH - 120;
+        const offsetX = newIndex * (cardWidth + 120);
+        scrollViewRef.current?.scrollTo({ x: offsetX, animated: true });
     };
-    
 
     const handleEvaluationChange = (
         type: "tests" | "assignments",
@@ -162,13 +90,28 @@ export default function AddGradesScreen() {
         field: "weight" | "grade",
         value: string
     ) => {
-        setCurrentClasses((prev) => {
-            const updatedClasses = [...prev];
-            updatedClasses[activeClassIndex][type][index][field] = value;
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
 
-            saveEvaluations(updatedClasses);
-            return updatedClasses;
-        });
+        const updatedClasses = [...currentClasses];
+        updatedClasses[activeClassIndex][type][index][field] = value;
+        setCurrentClasses(updatedClasses);
+        saveEvaluations(studentID, updatedClasses);
+    };
+
+    const renderClassCard = (currentClass: CurrentClass) => {
+        const evaluations = [...currentClass.tests, ...currentClass.assignments];
+        const overallGrade = calculateCurrentGrade(evaluations);
+
+        return (
+            <View key={currentClass.class.id} style={styles.classCard}>
+                <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
+                <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
+                <Text style={styles.currentGrade}>Overall Grade: {overallGrade}</Text>
+            </View>
+        );
     };
 
     const renderEvaluationSection = (type: "tests" | "assignments") => {
@@ -186,25 +129,27 @@ export default function AddGradesScreen() {
                     <Text style={[styles.tableColumn, styles.columnHeader]}>Grade</Text>
                 </View>
                 {activeClass[type].map((item, index) => (
-                    <View key={index} style={styles.tableRow}>
+                    <View key={`${item.evaluation}-${index}`} style={styles.tableRow}>
+                        <Pressable
+                            onPress={() => handleRemoveEvaluation(type, index)}
+                            style={styles.removeIcon}
+                        >
+                            <FontAwesome name="trash" size={20} color="red" />
+                        </Pressable>
                         <Text style={styles.tableColumn}>{item.evaluation}</Text>
                         <TextInput
                             style={styles.input}
                             placeholder="Weight"
                             keyboardType="numeric"
                             value={item.weight}
-                            onChangeText={(text) =>
-                                handleEvaluationChange(type, index, "weight", text)
-                            }
+                            onChangeText={(text) => handleEvaluationChange(type, index, "weight", text)}
                         />
                         <TextInput
                             style={styles.input}
                             placeholder="Grade (Optional)"
                             keyboardType="numeric"
                             value={item.grade}
-                            onChangeText={(text) =>
-                                handleEvaluationChange(type, index, "grade", text)
-                            }
+                            onChangeText={(text) => handleEvaluationChange(type, index, "grade", text)}
                         />
                     </View>
                 ))}
@@ -220,9 +165,7 @@ export default function AddGradesScreen() {
         <SafeAreaView style={styles.container}>
             <Pressable
                 style={styles.backButton}
-                onPress={() => {
-                    router.back();
-                }}
+                onPress={() => router.back()}
             >
                 <Text style={styles.chevron}>{"<"}</Text>
                 <Text style={styles.backText}>Back</Text>
@@ -232,18 +175,19 @@ export default function AddGradesScreen() {
             {currentClasses.length > 0 ? (
                 <View style={{ flex: 1 }}>
                     <View style={styles.arrowsContainer}>
-                        {/* Left Arrow */}
-                        <Pressable style={[styles.arrow, styles.leftArrow]} onPress={() => handleNavigateCard("left")}>
+                        <Pressable
+                            style={[styles.arrow, styles.leftArrow]}
+                            onPress={() => handleNavigateCard("left")}
+                        >
                             <Text style={styles.arrowText}>{"<"}</Text>
                         </Pressable>
-
                         <ScrollView
                             horizontal
                             pagingEnabled
                             ref={scrollViewRef}
                             showsHorizontalScrollIndicator={false}
                             onMomentumScrollEnd={(event) => {
-                                const cardWidth = SCREEN_WIDTH - 120; // Match card width
+                                const cardWidth = SCREEN_WIDTH - 120;
                                 const horizontalMargin = 60;
                                 const offsetX = event.nativeEvent.contentOffset.x;
                                 const newIndex = Math.round(offsetX / (cardWidth + horizontalMargin * 2));
@@ -252,30 +196,15 @@ export default function AddGradesScreen() {
                             contentContainerStyle={styles.scrollContainer}
                         >
                             {currentClasses.map((entry, index) => (
-                                <View key={index} style={styles.classCard}>
-                                    <Text style={styles.courseCode}>{entry.class.course.id}</Text>
-                                    <Text style={styles.courseName}>{entry.class.course.name}</Text>
-                                </View>
+                                <View key={`${entry.class.id}-${index}`}>{renderClassCard(entry)}</View>
                             ))}
                         </ScrollView>
-
-
-                        {/* Right Arrow */}
-                        <Pressable style={[styles.arrow, styles.rightArrow]} onPress={() => handleNavigateCard("right")}>
+                        <Pressable
+                            style={[styles.arrow, styles.rightArrow]}
+                            onPress={() => handleNavigateCard("right")}
+                        >
                             <Text style={styles.arrowText}>{">"}</Text>
                         </Pressable>
-                    </View>
-
-                    <View style={styles.pagination}>
-                        {currentClasses.map((_, index) => (
-                            <View
-                                key={index}
-                                style={[
-                                    styles.dot,
-                                    activeClassIndex === index && styles.activeDot,
-                                ]}
-                            />
-                        ))}
                     </View>
                     {renderEvaluationSection("tests")}
                     {renderEvaluationSection("assignments")}
@@ -286,8 +215,6 @@ export default function AddGradesScreen() {
         </SafeAreaView>
     );
 }
-
-
 
 const styles = StyleSheet.create({
     container: {
@@ -321,17 +248,17 @@ const styles = StyleSheet.create({
         backgroundColor: "#f9f9f9",
         borderRadius: 20,
         padding: 20,
-        width: SCREEN_WIDTH - 120, // Adjust width
-        marginHorizontal: 60, // Add horizontal margin for centering
+        width: SCREEN_WIDTH - 120,
+        marginHorizontal: 60,
         shadowColor: "#000",
         shadowOpacity: 0.1,
         shadowRadius: 5,
-      },
-      scrollContainer: {
+    },
+    scrollContainer: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-      },
+    },
     courseCode: {
         fontSize: 18,
         fontWeight: "bold",
@@ -403,16 +330,6 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         marginBottom: 10,
     },
-    tableRow: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        marginBottom: 10,
-    },
-    tableColumn: {
-        flex: 1,
-        textAlign: "center",
-        fontSize: 14,
-    },
     columnHeader: {
         fontWeight: "bold",
         marginBottom: 5,
@@ -424,5 +341,36 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         padding: 5,
         marginHorizontal: 5,
+    },
+    removeButton: {
+        marginVertical: 5,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    removeButtonText: {
+        color: "#FF0000", // Red text
+        fontSize: 14,
+        fontWeight: "bold",
+    },
+    removeIcon: {
+        marginRight: 10,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    tableRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginBottom: 10,
+    },
+    tableColumn: {
+        flex: 1,
+        fontSize: 14,
+        textAlign: "center",
+    },
+    currentGrade: {
+        fontSize: 16,
+        fontWeight: "bold",
+        marginTop: 10,
+        color: "#000000",
     },
 });
