@@ -11,10 +11,12 @@ import {
     getEnrollmentCart,
     getStudentProgram,
     login,
-    updateClassHistory
+    updateClassHistory,
+    getMeetingTimesData
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
+import { getMeetingTimesData } from "../services/student.services.js";
 
 const router = express.Router();
 
@@ -45,5 +47,8 @@ router.delete('/:id/cart', deleteSectionFromCart);
 
 // login and authentication
 router.post('/login', login);
+
+// meeting times/ schedule
+router.get('/:id/schedule', getMeetingTimesData);
 
 export { router as studentRouter };

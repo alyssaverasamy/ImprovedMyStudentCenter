@@ -13,6 +13,11 @@ import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 
+
+
+
+
+
 // Define the type for meeting times data
 interface MeetingTime {
   id: number;
@@ -41,60 +46,41 @@ export default function MySchedule() {
   const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
 
   // Fetch meeting times data from the backend API
-  const getMeetingTimes = async () => {
+  const getCurrentEnrollmentsData = async () => {
     if (!studentID) {
       console.error("Student ID is missing");
       return;
     }
     try {
       // to connect with schedule, ID connects to student enrollments that pulls section and class id for student, then uses those to confirm meeting times
-      const response = await Axios.get(`${api}/student/${studentID}/student_enrollment`);
+      const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
+
+
+      // Step 2: Fetch data from meeting_times table using class_id and section_id
+      
 
       console.log("Fetched Meeting Times Data:", response.data);
 
-      // Extract the actual data array from the response
-      const grouped = groupMeetingTimesByTerm(response.data.data);
-      setGroupedData(grouped);
+      const section_id = response.data.section_id
+      const class_id = response.data.class_id
+
+      getMeetingTimesData(section_id, class_id)
+
     } catch (error) {
       console.error("Error fetching meeting times data:", error);
     }
   };
 
   // Function to group meeting times by term and sort them
-  const groupMeetingTimesByTerm = (data: MeetingTime[]): GroupedData[] => {
-    if (!Array.isArray(data)) {
-      console.error("Invalid data format for groupMeetingTimesByTerm:", data);
-      return [];
-    }
+  const getMeetingTimesData = async (section_id: string, class_id: string) =>{
 
-    const grouped: { [key: string]: { title: string; data: MeetingTime[]; startDate: string } } = {};
+    const response = await Axios.get(`${api}/student/${studentID}/schedule/${class_id}/${section_id}`);
 
-    data.forEach((item) => {
-      const term = item.term_name || "Unknown Term";
-      const startDate = item.start_date || "1970-01-01";
 
-      if (!grouped[term]) {
-        grouped[term] = {
-          title: term,
-          data: [],
-          startDate,
-        };
-      }
-
-      grouped[term].data.push(item);
-    });
-
-    return Object.values(grouped)
-      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
-      .map((group) => ({
-        title: group.title,
-        startDate: group.startDate,
-        data: [{ isHeader: true, title: group.title }, ...group.data],
-      }));
-  };
+  }
 
   useEffect(() => {
-    getMeetingTimes();
+    getCurrentEnrollmentsData();
   }, []);
 
   const renderMeetingTimeItem = ({

@@ -44,7 +44,23 @@ export const getCurrentEnrollmentsData = async (student_id) => {
     return { data, error };
 }
 
+export const getMeetingTimesData = async (class_id, section_id) => {
 
+    let { data , error } = await supabase
+      .from('meeting_times')
+      .select('*') // Replace '*' with specific columns you need
+      .eq('class_id', class_id)
+      .eq('section_id', section_id);
+
+       if (meetingTimesError) {
+         console.error(
+          `Error fetching meeting times for class_id: ${class_id}, section_id: ${section_id}`,
+           meetingTimesError
+        );
+        return;
+}
+
+}
 
 export const getStudentProgramData = async (student_id) => {
     let { data, error } = await supabase

@@ -9,7 +9,8 @@ import {
     loginData,
     deleteRowFromClassHistory,
     deleteRowFromCart,
-    updateClassHistoryRow
+    updateClassHistoryRow,
+    getMeetingTimesData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -229,6 +230,28 @@ export const addClassToHistory = async (req, res) => {
         })
     }
 };
+
+export const getMeetingTimesData = async (req, res) => {
+    const class_id = req.params.class_id;
+    const section_id = req.params.section_id;
+
+    const { data, error } = await getMeetingTimesData(class_id, section_id);
+
+    if (data) {
+        console.log("meetingtimes: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+
+}
 
 export const addStudentEnrollment = async (req, res) => {
     const student_id = req.params.id;
