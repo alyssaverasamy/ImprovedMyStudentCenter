@@ -167,12 +167,14 @@ export const getProgramCompletionData = async (student_id, program_id) => {
         if (courseHistory) {
             completion.push({ 
                 requirement: requirement.course_id, 
-                status: courseHistory.status
+                status: courseHistory.status,
+                requirement_type: requirement.requirement_type
             })
         } else {
             completion.push({ 
                 requirement: requirement.course_id, 
-                status: "incomplete"
+                status: "incomplete",
+                requirement_type: requirement.requirement_type
             })
         }
     }
