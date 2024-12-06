@@ -13,6 +13,50 @@ import {
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
+export const getCurrentSemesterClasses = async (req, res) => {
+    const student_id = req.params.id;
+
+    console.log("Fetching current semester classes for student:", student_id);
+
+    try {
+        // Fetch class history to get all terms and classes
+        const { data, error } = await getClassHistoryData(student_id);
+
+        if (error || !data) {
+            console.error("Error fetching class history:", error);
+            return res.status(500).json({ message: "Error fetching class history" });
+        }
+
+        const currentDate = new Date();
+
+        // Filter classes for the current semester
+        const currentClasses = data.filter((entry) => {
+            const term = entry.class?.term;
+            if (!term || !term.start_date || !term.end_date) return false;
+
+            const startDate = new Date(term.start_date);
+            const endDate = new Date(term.end_date);
+
+            return currentDate >= startDate && currentDate <= endDate; // Check if today is within the term
+        });
+
+        console.log("Current Semester Classes:", currentClasses);
+
+        if (currentClasses.length === 0) {
+            console.warn("No current semester classes found for student:", student_id);
+            return res.status(200).json({ message: "No classes found", data: [] });
+        }
+
+        res.status(200).json({
+            message: "Current semester classes retrieved successfully",
+            data: currentClasses,
+        });
+    } catch (err) {
+        console.error("Error fetching current semester classes:", err);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
 export const calculateGPAForAllTerms = async (req, res) => {
     const { id } = req.params;
 

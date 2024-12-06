@@ -11,7 +11,8 @@ import {
     getEnrollmentCart,
     getStudentProgram,
     login,
-    updateClassHistory
+    updateClassHistory,
+    getCurrentSemesterClasses
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -21,6 +22,7 @@ const router = express.Router();
 router.get('/:id/gpa/all', calculateGPAForAllTerms);
 router.get('/:id/gpa', calculateGPA)
 router.get('/:id/history', getClassHistory);
+router.get('/:id/current-classes', getCurrentSemesterClasses);
 router.get('/:id/enrollments', getCurrentEnrollments);
 router.get('/:id/program', getStudentProgram);
 
