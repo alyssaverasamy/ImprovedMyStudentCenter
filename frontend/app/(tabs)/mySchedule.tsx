@@ -76,39 +76,15 @@ export default function MySchedule() {
 
     const response = await Axios.get(`${api}/student/${section_id}/schedule/${class_id}`);
 
-    const meetingData = response.data
+    const meetingData = response.data;
+
+    return meetingData;
 
   }
 
   useEffect(() => {
     getCurrentEnrollmentsData();
   }, []);
-
-  const renderMeetingTimeItem = ({
-    item,
-  }: {
-    item: MeetingTime | { isHeader: boolean; title: string };
-  }) => {
-    if ("isHeader" in item) {
-      return <Text style={styles.termHeader}>{item.title}</Text>;
-    }
-
-    
-
-    return (
-      <View style={styles.meetingTimeItem}>
-        <View style={styles.meetingContent}>
-          <View style={styles.textContainer}>
-            <Text>{item.course_name}</Text>
-            <Text>
-              {item.day} {item.start_time} - {item.end_time}
-            </Text>
-            <Text>Location: {item.location || "TBA"}</Text>
-          </View>
-        </View>
-      </View>
-    );
-  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -125,13 +101,6 @@ export default function MySchedule() {
       </Pressable>
 
       <Text style={styles.title}>MySchedule</Text>
-      <SectionList
-        sections={groupedData}
-        keyExtractor={(item, index) =>
-          "isHeader" in item ? `${item.title}-${index}` : item.id.toString()
-        }
-        renderItem={renderMeetingTimeItem}
-      />
     </SafeAreaView>
   );
 }
