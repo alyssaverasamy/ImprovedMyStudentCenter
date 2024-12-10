@@ -8,33 +8,27 @@ import {
   Pressable,
   Image,
 } from "react-native";
+import { Overlay } from "react-native-elements"
 import Axios from "axios";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
-
-
-
-
-
+import { FlatList } from "react-native";
 
 // Define the type for meeting times data
-interface MeetingTime {
-  id: number;
-  course_name: string;
-  term_name: string;
-  start_date: string;
-  end_date: string;
+interface Schedule{
   day: string;
   start_time: string;
   end_time: string;
-  location: string;
-  status: "completed" | "in progress" | "upcoming";
-}
+  section_id: string;
+  class_id: string;
+  course_id: string;
+  course_name: string;
+};
 
 interface GroupedData {
   title: string;
-  data: (MeetingTime | { isHeader: boolean; title: string })[];
+  data: (Schedule | { isHeader: boolean; title: string })[];
   startDate: string;
 }
 
@@ -42,49 +36,35 @@ export default function MySchedule() {
   // Get studentID from context
   const { studentID } = useUser();
 
-  // State to hold grouped meeting times data
-  const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
+  // State to hold schedule data
+  const [schedule, setScheduleData] = useState<Schedule[]>([]);
 
-  // Fetch meeting times data from the backend API
-  const getCurrentEnrollmentsData = async () => {
-    if (!studentID) {
-      console.error("Student ID is missing");
-      return;
-    }
-    try {
-      // to connect with schedule, ID connects to student enrollments that pulls section and class id for student, then uses those to confirm meeting times
-      const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
-
-
-      // Step 2: Fetch data from meeting_times table using class_id and section_id
-      
-
-      console.log("Fetched Meeting Times Data:", response.data);
-
-      const section_id = response.data.section_id
-      const class_id = response.data.class_id
-
-      getMeetingTimesData(section_id, class_id)
-
-    } catch (error) {
-      console.error("Error fetching meeting times data:", error);
-    }
-  };
+  
 
   // Function to group meeting times by term and sort them
-  const getMeetingTimesData = async (section_id: string, class_id: string) =>{
+  const getClassTimesData = async () =>{
 
-    const response = await Axios.get(`${api}/student/${section_id}/schedule/${class_id}`);
+    const response = await Axios.get(`${api}/student/${studentID}/schedule`);
+    setScheduleData(response.data)
+    console.log(schedule)
 
-    const meetingData = response.data;
+  };
 
-    return meetingData;
+  useEffect(() => {getClassTimesData();}, []);
 
+  const renderClassItem = ({ item }: { item: Schedule }) => {
+    console.log(item);
+    return (
+        <Text>{item.course_name} {item.course_id} - {item.class_id}</Text>
+    )
   }
 
-  useEffect(() => {
-    getCurrentEnrollmentsData();
-  }, []);
+  const renderTimeItem = ({ item }: { item: Schedule }) => {
+    console.log(item);
+    return (
+        <Text>{item.day} {item.start_time} - {item.end_time}</Text>
+    )
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -99,8 +79,12 @@ export default function MySchedule() {
         <Text style={styles.chevron}>{"<"}</Text>
         <Text style={styles.backText}>Back</Text>
       </Pressable>
+      <FlatList
+                data={schedule}
+                renderItem={renderClassItem}>
+      </FlatList>
 
-      <Text style={styles.title}>MySchedule</Text>
+      <Text style={styles.title}>My Weekly Schedule</Text>
     </SafeAreaView>
   );
 }

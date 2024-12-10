@@ -210,28 +210,48 @@ export const getClassTimesData = async(section_id, class_id) => {
     return { data, error };
 }
 
-export const getScheduleData = async(student_id) => {
-    let sections = await getCurrentEnrollmentsData(student_id);
-    const schedule = [];
-    console.log(sections.data);
-    for (let section of sections.data) {
+export const getScheduleData = async (student_id) => {
+    try {
+      let sections = await getCurrentEnrollmentsData(student_id);
+  
+      // Validate sections response
+      if (!sections || !sections.data || !Array.isArray(sections.data)) {
+        console.error('Invalid sections data:', sections);
+        return { schedule: [] }; // Return empty schedule if data is invalid
+      }
+  
+      const schedule = [];
+      console.log('Sections data:', sections.data);
+  
+      for (let section of sections.data) {
         let times = await getClassTimesData(section.section.id, section.section.class.id);
-        for (let time of times.data) {
-            schedule.push({
-                day: time.day,
-                start_time: time.start_time,
-                end_time: time.end_time,
-                section_id: section.section.id,
-                class_id: section.section.class.id,
-                course_id: section.section.class.course.id,
-                course_name: section.section.class.course.name
-
-            })
+  
+        if (!times || !times.data || !Array.isArray(times.data)) {
+          console.error('Invalid times data:', times);
+          continue; // Skip invalid times
         }
+  
+        for (let time of times.data) {
+          schedule.push({
+            day: time.day,
+            start_time: time.start_time,
+            end_time: time.end_time,
+            section_id: section.section.id,
+            class_id: section.section.class.id,
+            course_id: section.section.class.course.id,
+            course_name: section.section.class.course.name,
+          });
+        }
+      }
+  
+      console.log('Schedule:', schedule);
+      return { schedule };
+    } catch (error) {
+      console.error('Error in getScheduleData:', error);
+      return { schedule: [] }; // Return empty schedule on error
     }
-    console.log("schedule: ", schedule);
-    return { schedule };
-}
+  };
+  
 
 // export const getConflictData = async(student_id, section_id, class_id) => {
 //     let { data, error } =
