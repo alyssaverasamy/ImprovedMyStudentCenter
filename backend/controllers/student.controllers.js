@@ -511,7 +511,7 @@ export const getSchedule = async(req, res) => {
 
 
     if (schedule) {
-        console.log("schedule: ", schedule);
+        console.log("schedule data from controller: ", schedule);
         return res.status(200).json({
             message: "Found",
             schedule,

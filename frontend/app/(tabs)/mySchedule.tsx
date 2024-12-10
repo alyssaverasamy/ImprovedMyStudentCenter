@@ -3,20 +3,16 @@ import {
   View,
   Text,
   StyleSheet,
-  SectionList,
   SafeAreaView,
   Pressable,
-  Image,
+  FlatList,
 } from "react-native";
-import { Overlay } from "react-native-elements"
 import Axios from "axios";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
-import { FlatList } from "react-native";
 
-// Define the type for meeting times data
-interface Schedule{
+interface Schedule {
   day: string;
   start_time: string;
   end_time: string;
@@ -24,47 +20,51 @@ interface Schedule{
   class_id: string;
   course_id: string;
   course_name: string;
-};
-
-interface GroupedData {
-  title: string;
-  data: (Schedule | { isHeader: boolean; title: string })[];
-  startDate: string;
 }
 
 export default function MySchedule() {
-  // Get studentID from context
   const { studentID } = useUser();
-
-  // State to hold schedule data
-  const [schedule, setScheduleData] = useState<Schedule[]>([]);
-
   
+  // State to hold schedule data
+  const [schedule, setSchedule] = useState<Schedule[]>([]);
 
-  // Function to group meeting times by term and sort them
-  const getClassTimesData = async () =>{
+  // Function to fetch schedule data
+  const getSchedule = async () => {
+    try {
+      const response = await Axios.get(`${api}/student/${studentID}/schedule`);
 
-    const response = await Axios.get(`${api}/student/${studentID}/schedule`);
-    setScheduleData(response.data)
-    console.log(schedule)
+      console.log("Response Data:", response.data);
 
+      const scheduleData = response.data.schedule.schedule;
+      if (Array.isArray(scheduleData)) {
+        setSchedule(scheduleData); // Set schedule data in state
+      } else {
+        console.error("Invalid data format", scheduleData);
+      }
+    } catch (error) {
+      console.error("Error fetching schedule data:", error);
+    }
   };
 
-  useEffect(() => {getClassTimesData();}, []);
+  useEffect(() => {
+    getSchedule();
+  }, [studentID]);
 
+  // Function to render each class item in the FlatList
   const renderClassItem = ({ item }: { item: Schedule }) => {
-    console.log(item);
     return (
-        <Text>{item.course_name} {item.course_id} - {item.class_id}</Text>
-    )
-  }
-
-  const renderTimeItem = ({ item }: { item: Schedule }) => {
-    console.log(item);
-    return (
-        <Text>{item.day} {item.start_time} - {item.end_time}</Text>
-    )
-  }
+      <View style={styles.classItem}>
+        <Text style={styles.courseName}>{item.course_name}</Text>
+        <Text style={styles.courseInfo}>
+          {item.course_id} - {item.class_id}
+        </Text>
+        <Text style={styles.scheduleTime}>
+          {item.day.charAt(0).toUpperCase() + item.day.slice(1)}:{" "}
+          {item.start_time} - {item.end_time}
+        </Text>
+      </View>
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -78,13 +78,15 @@ export default function MySchedule() {
       >
         <Text style={styles.chevron}>{"<"}</Text>
         <Text style={styles.backText}>Back</Text>
+        <Text style={styles.title}>My Weekly Schedule</Text>
       </Pressable>
-      <FlatList
-                data={schedule}
-                renderItem={renderClassItem}>
-      </FlatList>
 
-      <Text style={styles.title}>My Weekly Schedule</Text>
+      {/* Render schedule using FlatList */}
+      <FlatList
+        data={schedule}
+        renderItem={renderClassItem}
+        keyExtractor={(item, index) => item.class_id + index}
+      />
     </SafeAreaView>
   );
 }
@@ -115,14 +117,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: "center",
   },
-  termHeader: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 10,
-    backgroundColor: "#f9f9f9",
-    paddingHorizontal: 10,
-  },
-  meetingTimeItem: {
+  classItem: {
     marginBottom: 15,
     padding: 15,
     borderWidth: 1,
@@ -130,17 +125,17 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: "#fff",
   },
-  meetingContent: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  courseName: {
+    fontSize: 18,
+    fontWeight: "bold",
   },
-  textContainer: {
-    flex: 1,
+  courseInfo: {
+    fontSize: 14,
+    color: "#555",
+    marginVertical: 5,
   },
-  statusImage: {
-    width: 24,
-    height: 24,
+  scheduleTime: {
+    fontSize: 16,
+    color: "#777",
   },
 });
-
