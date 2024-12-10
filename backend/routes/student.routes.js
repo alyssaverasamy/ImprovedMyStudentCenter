@@ -12,7 +12,10 @@ import {
     getStudentProgram,
     login,
     updateClassHistory,
-    getCurrentSemesterClasses
+    getCurrentSemesterClasses,
+    getOpenClasses,
+    getPrerequisiteCompletion,
+    getClassTimes
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -44,6 +47,11 @@ router.get('/:id/cart', getEnrollmentCart);
 router.post('/:id/cart', addSectionToCart);
 router.delete('/:id/cart', deleteSectionFromCart);
 
+router.get('/open', getOpenClasses);
+
+router.get('/:id/prereq', getPrerequisiteCompletion);
+
+router.get('/times', getClassTimes);
 
 // login and authentication
 router.post('/login', login);

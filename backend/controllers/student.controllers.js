@@ -9,7 +9,10 @@ import {
     loginData,
     deleteRowFromClassHistory,
     deleteRowFromCart,
-    updateClassHistoryRow
+    updateClassHistoryRow,
+    getOpenClassesData,
+    getPrerequisiteCompletionData,
+    getClassTimesData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -420,3 +423,61 @@ export const deleteClassFromHistory = async (req, res) => {
         })
     }
 };
+
+export const getOpenClasses = async (req, res) => {
+    const { data, error } = await getOpenClassesData();
+
+    if (data) {
+        console.log("open classes: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+export const getPrerequisiteCompletion = async(req, res) => {
+    const student_id = req.params.id;
+    const { course_id } = req.body;
+    const { complete, incomplete } = await getPrerequisiteCompletionData(student_id, course_id);
+
+    if (incomplete.length == 0) {
+        console.log("has all prerequisites: ", complete);
+        return res.status(200).json({
+            message: "Found",
+            complete,
+        })
+    }
+    else {
+        console.log("missing prerequisites:", incomplete);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}
+
+export const getClassTimes = async(req, res) => {
+    const section_id = req.query.section_id;
+    const class_id = req.query.class_id;
+    const { data, error } = await getClassTimesData(section_id, class_id);
+    
+    if (data) {
+        console.log("class times: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}

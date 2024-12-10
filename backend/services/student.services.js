@@ -24,7 +24,7 @@ export const getClassHistoryData = async (student_id) => {
             )
         `)
         .eq("student_id", parseInt(student_id, 10));
-        console.log("Fetched Class History Data:", JSON.stringify(data, null, 2));
+        //console.log("Fetched Class History Data:", JSON.stringify(data, null, 2));
     return { data, error };
 };
 
@@ -145,5 +145,56 @@ export const deleteRowFromClassHistory = async (student_id, class_id) => {
         .delete()
         .match({student_id: student_id, class_id: class_id})
         .select();
+    return { data, error };
+}
+
+export const getOpenClassesData = async () => {
+    let { data, error } = await supabase
+    .from("section")
+    .select(`
+        *,
+        class (
+            *,
+            course (*)
+        )
+    `)
+    .eq("enrollment_status", "open");
+    
+    return { data, error };
+}
+
+export const getPrerequisites = async(course_id) => {
+    let { data, error } = await supabase
+    .from("prerequisites")
+    .select(`prerequisite_id`)
+    .eq("course_id", course_id);
+    return { data, error };
+}
+
+export const getPrerequisiteCompletionData = async(student_id, course_id) => {
+    console.log(course_id);
+    let class_history = await getClassHistoryData(student_id);
+    let prerequisites = await getPrerequisites(course_id);
+
+    const incomplete = [];
+    const complete = [];
+    
+    for (let prerequisite of prerequisites.data) {
+        console.log(prerequisite);
+        if (class_history.data.some(e => e.class.course.id == prerequisite.prerequisite_id)) {
+            complete.push(prerequisite);
+        } else {
+            incomplete.push(prerequisite);
+        }
+    }
+    return { complete, incomplete };
+}
+
+export const getClassTimesData = async(section_id, class_id) => {
+    let { data, error } = await supabase
+    .from("class_times")
+    .select(`day, start_time, end_time`)
+    .match({section_id: section_id, class_id: class_id});
+
     return { data, error };
 }
