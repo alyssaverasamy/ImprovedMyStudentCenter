@@ -44,6 +44,20 @@ export const getCurrentEnrollmentsData = async (student_id) => {
     return { data, error };
 }
 
+
+export const getClassTimesData = async (class_id, section_id) => {
+
+    let { data , error } = await supabase
+      .from('class_times')
+      .select('*') // Replace '*' with specific columns you need
+      .eq('section_id', section_id)
+      .eq('class_id', class_id);
+
+      return { data, error };
+
+}
+
+
 export const getMeetingTimesData = async (class_id, section_id) => {
 
     let { data , error } = await supabase
