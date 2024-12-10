@@ -1,40 +1,239 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
     View,
     Text,
     StyleSheet,
+    ScrollView,
+    Dimensions,
     SafeAreaView,
+    Button,
+    TextInput,
     Pressable,
-    FlatList,
-    TextInput
 } from "react-native";
-import Axios from "axios";
-import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
-import { api } from "../../constants/apiLinks";
-import { TermGPA } from "@/interfaces/TermGPA.interface";
+import { router } from "expo-router";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import {
+    loadEvaluations,
+    fetchCurrentClasses,
+    saveEvaluations,
+    calculateCurrentGrade,
+    addEvaluation,
+    removeEvaluation,
+    navigateCard,
+    CurrentClass,
+    Evaluation,
+} from "../../services/addGradesService";
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function AddGradesScreen() {
-    const { studentID } = useUser(); // Get the student ID from context
-    const [gpaData, setGPAData] = useState<TermGPA[]>([]); // State for all terms' GPA data
-    const [error, setError] = useState<string | null>(null); // State for errors
-    const [goalGPA, setGoalGPA] = useState<string>(""); // User input for Graduation GPA Goal
-    const [extrapolatedData, setExtrapolatedData] = useState<TermGPA[]>([]);
+    const { studentID } = useUser();
+    const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
+    const [activeClassIndex, setActiveClassIndex] = useState(0);
+    const [error, setError] = useState<string | null>(null);
+    const scrollViewRef = useRef<ScrollView>(null);
+
+    useEffect(() => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+
+        const loadData = async () => {
+            try {
+                const classes = await loadEvaluations(studentID, () => fetchCurrentClasses(studentID));
+                setCurrentClasses(classes);
+            } catch (err) {
+                console.error(err);
+                setError("Error loading evaluations. Please try again.");
+            }
+        };
+
+        loadData();
+    }, [studentID]);
+
+
+    const handleAddEvaluation = (type: "tests" | "assignments") => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+
+        const updatedClasses = addEvaluation(currentClasses, activeClassIndex, type);
+        setCurrentClasses(updatedClasses);
+        saveEvaluations(studentID, updatedClasses);
+    };
+
+    const handleRemoveEvaluation = (type: "tests" | "assignments", index: number) => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+
+        const updatedClasses = removeEvaluation(currentClasses, activeClassIndex, type, index);
+        setCurrentClasses(updatedClasses);
+        saveEvaluations(studentID, updatedClasses);
+    };
+
+    const handleNavigateCard = (direction: "left" | "right") => {
+        const newIndex = navigateCard(activeClassIndex, direction, currentClasses.length);
+        setActiveClassIndex(newIndex);
+        const cardWidth = SCREEN_WIDTH - 120;
+        const offsetX = newIndex * (cardWidth + 120);
+        scrollViewRef.current?.scrollTo({ x: offsetX, animated: true });
+    };
+
+    const handleEvaluationChange = (
+        type: "tests" | "assignments",
+        index: number,
+        field: "weight" | "grade",
+        value: string
+    ) => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+
+        const updatedClasses = [...currentClasses];
+        updatedClasses[activeClassIndex][type][index][field] = value;
+
+        // Trigger re-render with updated state
+        setCurrentClasses(updatedClasses);
+
+        // Save to storage
+        saveEvaluations(studentID, updatedClasses);
+
+        // Log updated state
+        console.log("Updated Evaluations:", updatedClasses);
+    };
+
+
+    const renderClassCard = (currentClass: CurrentClass) => {
+        const evaluations = [...currentClass.tests, ...currentClass.assignments];
+        const { grade, isPredicted, message, trustworthiness } = calculateCurrentGrade(evaluations);
+
+        return (
+            <View key={currentClass.class.id} style={styles.classCard}>
+                <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
+                <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
+                {message ? (
+                    <Text style={styles.error}>{message}</Text>
+                ) : (
+                    <>
+                        <Text style={styles.currentGrade}>
+                            {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}
+                        </Text>
+                        {isPredicted && trustworthiness && (
+                            <Text style={styles.trustworthiness}>
+                                Trustworthiness: {trustworthiness}
+                            </Text>
+                        )}
+                    </>
+                )}
+            </View>
+        );
+    };
+
+
+    const renderEvaluationSection = (type: "tests" | "assignments") => {
+        const activeClass = currentClasses[activeClassIndex];
+        if (!activeClass) return null;
+
+        return (
+            <View style={styles.section}>
+                <Text style={styles.sectionHeader}>
+                    {type === "tests" ? "Tests" : "Assignments"}
+                </Text>
+                <View style={styles.tableRow}>
+                    <Text style={[styles.tableColumn, styles.columnHeader]}>Evaluation</Text>
+                    <Text style={[styles.tableColumn, styles.columnHeader]}>Weight</Text>
+                    <Text style={[styles.tableColumn, styles.columnHeader]}>Grade</Text>
+                </View>
+                {activeClass[type].map((item, index) => (
+                    <View key={`${item.evaluation}-${index}`} style={styles.tableRow}>
+                        <Pressable
+                            onPress={() => handleRemoveEvaluation(type, index)}
+                            style={styles.removeIcon}
+                        >
+                            <FontAwesome name="trash" size={20} color="red" />
+                        </Pressable>
+                        <Text style={styles.tableColumn}>{item.evaluation}</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Weight"
+                            keyboardType="numeric"
+                            value={item.weight}
+                            onChangeText={(text) => handleEvaluationChange(type, index, "weight", text)}
+                        />
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Grade (Optional)"
+                            keyboardType="numeric"
+                            value={item.grade}
+                            onChangeText={(text) => handleEvaluationChange(type, index, "grade", text)}
+                        />
+                    </View>
+                ))}
+                <Button
+                    title={`Add ${type === "tests" ? "Test" : "Assignment"}`}
+                    onPress={() => handleAddEvaluation(type)}
+                />
+            </View>
+        );
+    };
 
     return (
         <SafeAreaView style={styles.container}>
             <Pressable
                 style={styles.backButton}
-                onPress={() => {
-                    router.back();
-                    console.log("Back button pressed");
-                }}
+                onPress={() => router.back()}
             >
                 <Text style={styles.chevron}>{"<"}</Text>
                 <Text style={styles.backText}>Back</Text>
             </Pressable>
-
-            <Text style={styles.title}>Add Grades</Text>
+            <Text style={styles.header}>Add Grades - Current Classes</Text>
+            {error && <Text style={styles.error}>{error}</Text>}
+            {currentClasses.length > 0 ? (
+                <View style={{ flex: 1 }}>
+                    <View style={styles.arrowsContainer}>
+                        <Pressable
+                            style={[styles.arrow, styles.leftArrow]}
+                            onPress={() => handleNavigateCard("left")}
+                        >
+                            <Text style={styles.arrowText}>{"<"}</Text>
+                        </Pressable>
+                        <ScrollView
+                            horizontal
+                            pagingEnabled
+                            ref={scrollViewRef}
+                            showsHorizontalScrollIndicator={false}
+                            onMomentumScrollEnd={(event) => {
+                                const cardWidth = SCREEN_WIDTH - 120;
+                                const horizontalMargin = 60;
+                                const offsetX = event.nativeEvent.contentOffset.x;
+                                const newIndex = Math.round(offsetX / (cardWidth + horizontalMargin * 2));
+                                setActiveClassIndex(newIndex);
+                            }}
+                            contentContainerStyle={styles.scrollContainer}
+                        >
+                            {currentClasses.map((entry, index) => (
+                                <View key={`${entry.class.id}-${index}`}>{renderClassCard(entry)}</View>
+                            ))}
+                        </ScrollView>
+                        <Pressable
+                            style={[styles.arrow, styles.rightArrow]}
+                            onPress={() => handleNavigateCard("right")}
+                        >
+                            <Text style={styles.arrowText}>{">"}</Text>
+                        </Pressable>
+                    </View>
+                    {renderEvaluationSection("tests")}
+                    {renderEvaluationSection("assignments")}
+                </View>
+            ) : (
+                <Text style={styles.noClasses}>No current classes found.</Text>
+            )}
         </SafeAreaView>
     );
 }
@@ -42,67 +241,163 @@ export default function AddGradesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 20,
-        backgroundColor: "#f9f9f9",
+        backgroundColor: "#fff",
     },
     backButton: {
         flexDirection: "row",
         alignItems: "center",
         marginBottom: 10,
+        paddingHorizontal: 10,
     },
     chevron: {
         fontSize: 20,
         color: "#007AFF",
         marginRight: 5,
-        marginLeft: 15,
     },
     backText: {
         fontSize: 16,
         color: "#007AFF",
     },
-    title: {
-        fontSize: 24,
+    header: {
+        fontSize: 20,
         fontWeight: "bold",
-        marginBottom: 20,
+        marginBottom: 10,
+        paddingHorizontal: 10,
+    },
+    classCard: {
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#f9f9f9",
+        borderRadius: 20,
+        padding: 20,
+        width: SCREEN_WIDTH - 120,
+        marginHorizontal: 60,
+        shadowColor: "#000",
+        shadowOpacity: 0.1,
+        shadowRadius: 5,
+    },
+    scrollContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    courseCode: {
+        fontSize: 18,
+        fontWeight: "bold",
+    },
+    courseName: {
+        fontSize: 16,
+        color: "#555",
+    },
+    noClasses: {
+        marginTop: 20,
+        fontSize: 16,
+        color: "#999",
         textAlign: "center",
     },
-    inputContainer: {
+    error: {
+        color: "red",
+        marginBottom: 10,
+        paddingHorizontal: 10,
+    },
+    arrowsContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
         marginBottom: 20,
     },
-    label: {
-        fontSize: 16,
+    arrow: {
+        justifyContent: "center",
+        alignItems: "center",
+        width: 40,
+        height: 40,
+        backgroundColor: "#fff",
+        borderRadius: 20,
+    },
+    leftArrow: {
+        position: "absolute",
+        left: 10,
+        zIndex: 10,
+    },
+    rightArrow: {
+        position: "absolute",
+        right: 10,
+    },
+    arrowText: {
+        fontSize: 24,
+        fontWeight: "bold",
+        color: "#007AFF",
+    },
+    pagination: {
+        flexDirection: "row",
+        justifyContent: "center",
+        marginVertical: 10,
+    },
+    dot: {
+        width: 10,
+        height: 10,
+        borderRadius: 5,
+        backgroundColor: "#ccc",
+        marginHorizontal: 5,
+    },
+    activeDot: {
+        backgroundColor: "#007AFF",
+    },
+    section: {
+        marginTop: 20,
+        marginHorizontal: 20,
+    },
+    sectionHeader: {
+        fontSize: 18,
+        fontWeight: "bold",
+        marginBottom: 10,
+    },
+    columnHeader: {
         fontWeight: "bold",
         marginBottom: 5,
     },
     input: {
+        flex: 1,
         borderWidth: 1,
         borderColor: "#ddd",
         borderRadius: 5,
-        padding: 10,
-        fontSize: 16,
-        backgroundColor: "#fff",
+        padding: 5,
+        marginHorizontal: 5,
     },
-    gpaItem: {
-        marginBottom: 10,
-        padding: 10,
-        borderWidth: 1,
-        borderColor: "#ddd",
-        borderRadius: 5,
-        backgroundColor: "#fff",
+    removeButton: {
+        marginVertical: 5,
+        justifyContent: "center",
+        alignItems: "center",
     },
-    termText: {
-        fontSize: 16,
-        marginBottom: 5,
-    },
-    gpaText: {
-        fontSize: 16,
-    },
-    bold: {
+    removeButtonText: {
+        color: "#FF0000", // Red text
+        fontSize: 14,
         fontWeight: "bold",
     },
-    error: {
-        fontSize: 16,
-        color: "red",
+    removeIcon: {
+        marginRight: 10,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    tableRow: {
+        flexDirection: "row",
+        alignItems: "center",
         marginBottom: 10,
+    },
+    tableColumn: {
+        flex: 1,
+        fontSize: 14,
+        textAlign: "center",
+    },
+    currentGrade: {
+        fontSize: 16,
+        fontWeight: "bold",
+        marginTop: 10,
+        color: "#000000",
+    },
+    trustworthiness: {
+        fontSize: 14,
+        color: "#555",
+        marginTop: 5,
     },
 });

@@ -12,7 +12,11 @@ import {
     getStudentProgram,
     login,
     updateClassHistory,
-    getMeetingTimes
+    getCurrentSemesterClasses,
+    getOpenClasses,
+    getPrerequisiteCompletion,
+    getClassTimes,
+    getSchedule
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -23,6 +27,7 @@ const router = express.Router();
 router.get('/:id/gpa/all', calculateGPAForAllTerms);
 router.get('/:id/gpa', calculateGPA)
 router.get('/:id/history', getClassHistory);
+router.get('/:id/current-classes', getCurrentSemesterClasses);
 router.get('/:id/enrollments', getCurrentEnrollments);
 router.get('/:id/program', getStudentProgram);
 
@@ -44,11 +49,16 @@ router.get('/:id/cart', getEnrollmentCart);
 router.post('/:id/cart', addSectionToCart);
 router.delete('/:id/cart', deleteSectionFromCart);
 
+router.get('/open', getOpenClasses);
+
+router.get('/:id/prereq', getPrerequisiteCompletion);
+
+router.get('/times', getClassTimes);
+
+router.get('/:id/schedule', getSchedule);
 
 // login and authentication
 router.post('/login', login);
 
-// meeting times/ schedule
-router.get('/:id/schedule/id', getMeetingTimes);
 
 export { router as studentRouter };

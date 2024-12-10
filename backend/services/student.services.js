@@ -24,7 +24,7 @@ export const getClassHistoryData = async (student_id) => {
             )
         `)
         .eq("student_id", parseInt(student_id, 10));
-        console.log("Fetched Class History Data:", JSON.stringify(data, null, 2));
+        //console.log("Fetched Class History Data:", JSON.stringify(data, null, 2));
     return { data, error };
 };
 
@@ -36,7 +36,7 @@ export const getCurrentEnrollmentsData = async (student_id) => {
                 id,
                 class (
                     id, 
-                    course (id)
+                    course (id, name)
                 )
             )
         `)
@@ -44,18 +44,6 @@ export const getCurrentEnrollmentsData = async (student_id) => {
     return { data, error };
 }
 
-
-export const getClassTimesData = async (class_id, section_id) => {
-
-    let { data , error } = await supabase
-      .from('class_times')
-      .select('*') // Replace '*' with specific columns you need
-      .eq('section_id', section_id)
-      .eq('class_id', class_id);
-
-      return { data, error };
-
-}
 
 
 export const getMeetingTimesData = async (class_id, section_id) => {
@@ -171,3 +159,81 @@ export const deleteRowFromClassHistory = async (student_id, class_id) => {
         .select();
     return { data, error };
 }
+
+export const getOpenClassesData = async () => {
+    let { data, error } = await supabase
+    .from("section")
+    .select(`
+        *,
+        class (
+            *,
+            course (*)
+        )
+    `)
+    .eq("enrollment_status", "open");
+    
+    return { data, error };
+}
+
+export const getPrerequisites = async(course_id) => {
+    let { data, error } = await supabase
+    .from("prerequisites")
+    .select(`prerequisite_id`)
+    .eq("course_id", course_id);
+    return { data, error };
+}
+
+export const getPrerequisiteCompletionData = async(student_id, course_id) => {
+    let class_history = await getClassHistoryData(student_id);
+    let prerequisites = await getPrerequisites(course_id);
+
+    const incomplete = [];
+    const complete = [];
+    
+    for (let prerequisite of prerequisites.data) {
+        console.log(prerequisite);
+        if (class_history.data.some(e => e.class.course.id == prerequisite.prerequisite_id)) {
+            complete.push(prerequisite);
+        } else {
+            incomplete.push(prerequisite);
+        }
+    }
+    return { complete, incomplete };
+}
+
+export const getClassTimesData = async(section_id, class_id) => {
+    let { data, error } = await supabase
+    .from("class_times")
+    .select(`day, start_time, end_time`)
+    .match({section_id: section_id, class_id: class_id});
+
+    return { data, error };
+}
+
+export const getScheduleData = async(student_id) => {
+    let sections = await getCurrentEnrollmentsData(student_id);
+    const schedule = [];
+    console.log(sections.data);
+    for (let section of sections.data) {
+        let times = await getClassTimesData(section.section.id, section.section.class.id);
+        for (let time of times.data) {
+            schedule.push({
+                day: time.day,
+                start_time: time.start_time,
+                end_time: time.end_time,
+                section_id: section.section.id,
+                class_id: section.section.class.id,
+                course_id: section.section.class.course.id,
+                course_name: section.section.class.course.name
+
+            })
+        }
+    }
+    console.log("schedule: ", schedule);
+    return { schedule };
+}
+
+// export const getConflictData = async(student_id, section_id, class_id) => {
+//     let { data, error } =
+// }
+

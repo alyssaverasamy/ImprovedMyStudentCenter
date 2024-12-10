@@ -10,9 +10,56 @@ import {
     deleteRowFromClassHistory,
     deleteRowFromCart,
     updateClassHistoryRow,
-    getMeetingTimesData
+    getOpenClassesData,
+    getPrerequisiteCompletionData,
+    getClassTimesData,
+    getScheduleData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
+
+export const getCurrentSemesterClasses = async (req, res) => {
+    const student_id = req.params.id;
+
+    console.log("Fetching current semester classes for student:", student_id);
+
+    try {
+        // Fetch class history to get all terms and classes
+        const { data, error } = await getClassHistoryData(student_id);
+
+        if (error || !data) {
+            console.error("Error fetching class history:", error);
+            return res.status(500).json({ message: "Error fetching class history" });
+        }
+
+        const currentDate = new Date();
+
+        // Filter classes for the current semester
+        const currentClasses = data.filter((entry) => {
+            const term = entry.class?.term;
+            if (!term || !term.start_date || !term.end_date) return false;
+
+            const startDate = new Date(term.start_date);
+            const endDate = new Date(term.end_date);
+
+            return currentDate >= startDate && currentDate <= endDate; // Check if today is within the term
+        });
+
+        console.log("Current Semester Classes:", currentClasses);
+
+        if (currentClasses.length === 0) {
+            console.warn("No current semester classes found for student:", student_id);
+            return res.status(200).json({ message: "No classes found", data: [] });
+        }
+
+        res.status(200).json({
+            message: "Current semester classes retrieved successfully",
+            data: currentClasses,
+        });
+    } catch (err) {
+        console.error("Error fetching current semester classes:", err);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
 
 export const calculateGPAForAllTerms = async (req, res) => {
     const { id } = req.params;
@@ -398,3 +445,83 @@ export const deleteClassFromHistory = async (req, res) => {
         })
     }
 };
+
+export const getOpenClasses = async (req, res) => {
+    const { data, error } = await getOpenClassesData();
+
+    if (data) {
+        console.log("open classes: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+export const getPrerequisiteCompletion = async(req, res) => {
+    const student_id = req.params.id;
+    const { course_id } = req.body;
+    const { complete, incomplete } = await getPrerequisiteCompletionData(student_id, course_id);
+
+    if (incomplete.length == 0) {
+        console.log("has all prerequisites: ", complete);
+        return res.status(200).json({
+            message: "Found",
+            complete,
+        })
+    }
+    else {
+        console.log("missing prerequisites:", incomplete);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+export const getClassTimes = async(req, res) => {
+    const section_id = req.query.section_id;
+    const class_id = req.query.class_id;
+    const { data, error } = await getClassTimesData(section_id, class_id);
+    
+    if (data) {
+        console.log("class times: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+};
+
+export const getSchedule = async(req, res) => {
+    const student_id = req.params.id;
+    
+    const schedule = await getScheduleData(student_id);
+
+
+    if (schedule) {
+        console.log("schedule: ", schedule);
+        return res.status(200).json({
+            message: "Found",
+            schedule,
+        })
+    }
+    // }
+    // else {
+    //     console.log("error: ", error);
+    //     return res.status(400).json({
+    //         message: "Bad request"
+    //     })
+    // }
+}
