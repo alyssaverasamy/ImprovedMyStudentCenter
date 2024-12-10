@@ -12,7 +12,8 @@ import {
     updateClassHistoryRow,
     getOpenClassesData,
     getPrerequisiteCompletionData,
-    getClassTimesData
+    getClassTimesData,
+    getScheduleData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -460,7 +461,7 @@ export const getPrerequisiteCompletion = async(req, res) => {
             message: "Bad request"
         })
     }
-}
+};
 
 export const getClassTimes = async(req, res) => {
     const section_id = req.query.section_id;
@@ -480,4 +481,26 @@ export const getClassTimes = async(req, res) => {
             message: "Bad request"
         })
     }
+};
+
+export const getSchedule = async(req, res) => {
+    const student_id = req.params.id;
+    
+    const schedule = await getScheduleData(student_id);
+
+
+    if (schedule) {
+        console.log("schedule: ", schedule);
+        return res.status(200).json({
+            message: "Found",
+            schedule,
+        })
+    }
+    // }
+    // else {
+    //     console.log("error: ", error);
+    //     return res.status(400).json({
+    //         message: "Bad request"
+    //     })
+    // }
 }

@@ -36,7 +36,7 @@ export const getCurrentEnrollmentsData = async (student_id) => {
                 id,
                 class (
                     id, 
-                    course (id)
+                    course (id, name)
                 )
             )
         `)
@@ -172,7 +172,6 @@ export const getPrerequisites = async(course_id) => {
 }
 
 export const getPrerequisiteCompletionData = async(student_id, course_id) => {
-    console.log(course_id);
     let class_history = await getClassHistoryData(student_id);
     let prerequisites = await getPrerequisites(course_id);
 
@@ -198,3 +197,31 @@ export const getClassTimesData = async(section_id, class_id) => {
 
     return { data, error };
 }
+
+export const getScheduleData = async(student_id) => {
+    let sections = await getCurrentEnrollmentsData(student_id);
+    const schedule = [];
+    console.log(sections.data);
+    for (let section of sections.data) {
+        let times = await getClassTimesData(section.section.id, section.section.class.id);
+        for (let time of times.data) {
+            schedule.push({
+                day: time.day,
+                start_time: time.start_time,
+                end_time: time.end_time,
+                section_id: section.section.id,
+                class_id: section.section.class.id,
+                course_id: section.section.class.course.id,
+                course_name: section.section.class.course.name
+
+            })
+        }
+    }
+    console.log("schedule: ", schedule);
+    return { schedule };
+}
+
+// export const getConflictData = async(student_id, section_id, class_id) => {
+//     let { data, error } =
+// }
+

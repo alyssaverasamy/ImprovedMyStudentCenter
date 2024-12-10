@@ -15,7 +15,8 @@ import {
     getCurrentSemesterClasses,
     getOpenClasses,
     getPrerequisiteCompletion,
-    getClassTimes
+    getClassTimes,
+    getSchedule
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -52,6 +53,8 @@ router.get('/open', getOpenClasses);
 router.get('/:id/prereq', getPrerequisiteCompletion);
 
 router.get('/times', getClassTimes);
+
+router.get('/:id/schedule', getSchedule);
 
 // login and authentication
 router.post('/login', login);
