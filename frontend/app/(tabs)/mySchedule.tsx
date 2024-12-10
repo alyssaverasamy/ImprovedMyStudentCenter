@@ -36,8 +36,18 @@ export default function MySchedule() {
       console.log("Response Data:", response.data);
 
       const scheduleData = response.data.schedule.schedule;
+
+      // Ensure scheduleData is an array
       if (Array.isArray(scheduleData)) {
-        setSchedule(scheduleData); // Set schedule data in state
+        // Sort schedule by day and start_time
+        const sortedSchedule = scheduleData.sort((a, b) => {
+          // Combine day and start_time to create a Date object for sorting
+          const dateA = new Date(`${a.day} ${a.start_time}`);
+          const dateB = new Date(`${b.day} ${b.start_time}`);
+          return dateA.getTime() - dateB.getTime();
+        });
+
+        setSchedule(sortedSchedule); // Set sorted schedule data in state
       } else {
         console.error("Invalid data format", scheduleData);
       }
@@ -78,14 +88,14 @@ export default function MySchedule() {
       >
         <Text style={styles.chevron}>{"<"}</Text>
         <Text style={styles.backText}>Back</Text>
-        <Text style={styles.title}>My Weekly Schedule</Text>
+        <Text style={styles.title}>MySchedule</Text>
       </Pressable>
 
       {/* Render schedule using FlatList */}
       <FlatList
         data={schedule}
         renderItem={renderClassItem}
-        keyExtractor={(item, index) => item.class_id + index}
+        keyExtractor={(item, index) => item.day + index}
       />
     </SafeAreaView>
   );
@@ -139,3 +149,4 @@ const styles = StyleSheet.create({
     color: "#777",
   },
 });
+
