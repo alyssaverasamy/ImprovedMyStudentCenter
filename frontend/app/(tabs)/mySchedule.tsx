@@ -116,7 +116,7 @@ export default function MySchedule() {
           {schedule.map((item, index) => (
             <View key={index} style={styles.listItem}>
               <Text style={styles.courseName}>{item.course_name}</Text>
-              <Text style={styles.courseInfo}>{item.day}: {item.start_time} - {item.end_time} {item.day}</Text>
+              <Text style={styles.courseInfo}>{item.day}: {item.start_time} - {item.end_time}</Text>
             </View>
           ))}
         </ScrollView>
