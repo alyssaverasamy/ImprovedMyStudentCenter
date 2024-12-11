@@ -14,7 +14,8 @@
     "@supabase/supabase-js": "^2.47.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "express": "^4.21.1"
+    "express": "^4.21.1",
+    "react-native-calendars": "^1.1307.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0"

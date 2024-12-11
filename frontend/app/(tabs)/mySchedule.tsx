@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  Pressable,
-  FlatList,
-} from "react-native";
+import { View, Text, StyleSheet, SafeAreaView, ScrollView, Dimensions, Pressable } from "react-native";
 import Axios from "axios";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
@@ -16,43 +9,32 @@ interface Schedule {
   day: string;
   start_time: string;
   end_time: string;
-  section_id: string;
-  class_id: string;
   course_id: string;
   course_name: string;
 }
 
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+const TIME_SLOTS = [
+  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00",
+];
+
 export default function MySchedule() {
   const { studentID } = useUser();
-  
-  // State to hold schedule data
   const [schedule, setSchedule] = useState<Schedule[]>([]);
+  const [view, setView] = useState("calendar");
 
-  // Function to fetch schedule data
   const getSchedule = async () => {
     try {
       const response = await Axios.get(`${api}/student/${studentID}/schedule`);
-
-      console.log("Response Data:", response.data);
-
       const scheduleData = response.data.schedule.schedule;
 
-      // Ensure scheduleData is an array
       if (Array.isArray(scheduleData)) {
-        // Sort schedule by day and start_time
-        const sortedSchedule = scheduleData.sort((a, b) => {
-          // Combine day and start_time to create a Date object for sorting
-          const dateA = new Date(`${a.day} ${a.start_time}`);
-          const dateB = new Date(`${b.day} ${b.start_time}`);
-          return dateA.getTime() - dateB.getTime();
-        });
-
-        setSchedule(sortedSchedule); // Set sorted schedule data in state
+        setSchedule(scheduleData);
       } else {
-        console.error("Invalid data format", scheduleData);
+        console.error("Invalid schedule format", scheduleData);
       }
     } catch (error) {
-      console.error("Error fetching schedule data:", error);
+      console.error("Error fetching schedule", error);
     }
   };
 
@@ -60,43 +42,89 @@ export default function MySchedule() {
     getSchedule();
   }, [studentID]);
 
-  // Function to render each class item in the FlatList
-  const renderClassItem = ({ item }: { item: Schedule }) => {
-    return (
-      <View style={styles.classItem}>
-        <Text style={styles.courseName}>{item.course_name}</Text>
-        <Text style={styles.courseInfo}>
-          {item.course_id} - {item.class_id}
-        </Text>
-        <Text style={styles.scheduleTime}>
-          {item.day.charAt(0).toUpperCase() + item.day.slice(1)}:{" "}
-          {item.start_time} - {item.end_time}
-        </Text>
-      </View>
-    );
+  const renderScheduleBlocks = () => {
+    return schedule.map((item, index) => {
+      const dayIndex = DAYS.indexOf(item.day);
+      const startTimeIndex = TIME_SLOTS.indexOf(item.start_time.slice(0, 5));
+      const endTimeIndex = TIME_SLOTS.indexOf(item.end_time.slice(0, 5));
+      const duration = endTimeIndex - startTimeIndex;
+
+      if (dayIndex !== -1 && startTimeIndex !== -1 && endTimeIndex !== -1) {
+        return (
+          <View
+            key={index}
+            style={[
+              styles.scheduleBlock,
+              {
+                top: dayIndex * 70 + 50,
+                left: startTimeIndex * 60 + 100,
+                width: duration * 60,
+              },
+            ]}
+          >
+            <Text style={styles.blockText}>{item.course_name}</Text>
+            <Text style={styles.blockText}>{item.course_id}</Text>
+            <Text style={styles.blockText}>{item.start_time} - {item.end_time}</Text>
+          </View>
+        );
+      }
+      return null;
+    });
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Custom Back Button */}
       <Pressable
         style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
+        onPress={() => router.back()}
       >
         <Text style={styles.chevron}>{"<"}</Text>
         <Text style={styles.backText}>Back</Text>
-        <Text style={styles.title}>MySchedule</Text>
       </Pressable>
 
-      {/* Render schedule using FlatList */}
-      <FlatList
-        data={schedule}
-        renderItem={renderClassItem}
-        keyExtractor={(item, index) => item.day + index}
-      />
+      <Text style={styles.title}>mySchedule</Text>
+
+      <View style={styles.toggleContainer}>
+        <Pressable onPress={() => setView("calendar")} style={[styles.toggleOption, view === "calendar" && styles.selected]}>
+          <Text style={[view === "calendar" && styles.selectedText]}>Calendar View</Text>
+        </Pressable>
+        <Pressable onPress={() => setView("list")} style={[styles.toggleOption, view === "list" && styles.selected]}>
+          <Text style={[view === "list" && styles.selectedText]}>List View</Text>
+        </Pressable>
+      </View>
+
+      {view === "calendar" && (
+        <ScrollView horizontal style={styles.calendarContainer}>
+          <View style={styles.calendarGrid}>
+            {DAYS.map((day, index) => (
+              <View key={index} style={[styles.dayRow, { top: index * 70 + 50 }]}> 
+                <Text style={styles.dayLabel}>{day}</Text>
+              </View>
+            ))}
+            {TIME_SLOTS.map((time, index) => (
+              <View key={index} style={[styles.timeColumn, { left: index * 60 + 100 }]}> 
+                <Text style={styles.timeLabel}>{time}</Text>
+              </View>
+            ))}
+            {renderScheduleBlocks()}
+          </View>
+        </ScrollView>
+      )}
+
+      {view === "list" && (
+        <ScrollView style={styles.listContainer}>
+          {schedule.map((item, index) => (
+            <View key={index} style={styles.listItem}>
+              <Text style={styles.courseName}>{item.course_name}</Text>
+              <Text style={styles.courseInfo}>{item.day}: {item.start_time} - {item.end_time} {item.day}</Text>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+
+      <View style={styles.exportContainer}>
+        <Text style={styles.exportText}>Export Schedule</Text>
+      </View>
     </SafeAreaView>
   );
 }
@@ -104,7 +132,7 @@ export default function MySchedule() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
+    padding: 10,
     backgroundColor: "#f9f9f9",
   },
   backButton: {
@@ -124,10 +152,80 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "bold",
+    textAlign: "center",
     marginBottom: 20,
+  },
+  toggleContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
+  toggleOption: {
+    fontSize: 16,
+    padding: 10,
+    marginHorizontal: 5,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 5,
+    backgroundColor: "#fff",
+  },
+  selected: {
+    backgroundColor: "#007AFF",
+  },
+  selectedText: {
+    color: "#fff",
+  },
+  calendarContainer: {
+    position: "relative",
+    height: 400,
+  },
+  calendarGrid: {
+    position: "relative",
+    width: TIME_SLOTS.length * 60 + 100,
+    height: DAYS.length * 70 + 50,
+  },
+  timeColumn: {
+    position: "absolute",
+    width: 60,
+    justifyContent: "center",
+  },
+  timeLabel: {
+    fontSize: 12,
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  dayRow: {
+    position: "absolute",
+    left: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    height: 70,
+  },
+  dayLabel: {
+    fontSize: 14,
+    textAlign: "left",
+    width: 100,
+    marginLeft: 10,
+  },
+  scheduleBlock: {
+    position: "absolute",
+    height: 60,
+    borderRadius: 5,
+    backgroundColor: "rgba(0, 122, 255, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 5,
+  },
+  blockText: {
+    color: "#fff",
+    fontSize: 12,
     textAlign: "center",
   },
-  classItem: {
+  listContainer: {
+    flex: 1,
+    marginTop: 20,
+  },
+  listItem: {
     marginBottom: 15,
     padding: 15,
     borderWidth: 1,
@@ -144,9 +242,24 @@ const styles = StyleSheet.create({
     color: "#555",
     marginVertical: 5,
   },
-  scheduleTime: {
+  exportContainer: {
+    marginTop: 20,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 5,
+    backgroundColor: "#fff",
+    alignItems: "center",
+  },
+  exportText: {
     fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 5,
+  },
+  exportSubText: {
+    fontSize: 14,
     color: "#777",
   },
 });
+
 
