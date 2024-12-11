@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, SafeAreaView, ScrollView, Dimensions, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  SafeAreaView,
+  ScrollView,
+  Dimensions,
+  Pressable,
+} from "react-native";
 import Axios from "axios";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
@@ -56,9 +64,9 @@ export default function MySchedule() {
             style={[
               styles.scheduleBlock,
               {
-                top: dayIndex * 70 + 50,
-                left: startTimeIndex * 60 + 100,
-                width: duration * 60,
+                top: dayIndex * 80 + 50,
+                left: startTimeIndex * 70 + 120,
+                width: duration * 70,
               },
             ]}
           >
@@ -74,10 +82,7 @@ export default function MySchedule() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable
-        style={styles.backButton}
-        onPress={() => router.back()}
-      >
+      <Pressable style={styles.backButton} onPress={() => router.back()}>
         <Text style={styles.chevron}>{"<"}</Text>
         <Text style={styles.backText}>Back</Text>
       </Pressable>
@@ -85,10 +90,16 @@ export default function MySchedule() {
       <Text style={styles.title}>mySchedule</Text>
 
       <View style={styles.toggleContainer}>
-        <Pressable onPress={() => setView("calendar")} style={[styles.toggleOption, view === "calendar" && styles.selected]}>
+        <Pressable
+          onPress={() => setView("calendar")}
+          style={[styles.toggleOption, view === "calendar" && styles.selected]}
+        >
           <Text style={[view === "calendar" && styles.selectedText]}>Calendar View</Text>
         </Pressable>
-        <Pressable onPress={() => setView("list")} style={[styles.toggleOption, view === "list" && styles.selected]}>
+        <Pressable
+          onPress={() => setView("list")}
+          style={[styles.toggleOption, view === "list" && styles.selected]}
+        >
           <Text style={[view === "list" && styles.selectedText]}>List View</Text>
         </Pressable>
       </View>
@@ -97,12 +108,18 @@ export default function MySchedule() {
         <ScrollView horizontal style={styles.calendarContainer}>
           <View style={styles.calendarGrid}>
             {DAYS.map((day, index) => (
-              <View key={index} style={[styles.dayRow, { top: index * 70 + 50 }]}> 
+              <View
+                key={index}
+                style={[styles.dayRow, { top: index * 80 + 50 }]}
+              >
                 <Text style={styles.dayLabel}>{day}</Text>
               </View>
             ))}
             {TIME_SLOTS.map((time, index) => (
-              <View key={index} style={[styles.timeColumn, { left: index * 60 + 100 }]}> 
+              <View
+                key={index}
+                style={[styles.timeColumn, { left: index * 70 + 120 }]}
+              >
                 <Text style={styles.timeLabel}>{time}</Text>
               </View>
             ))}
@@ -116,7 +133,9 @@ export default function MySchedule() {
           {schedule.map((item, index) => (
             <View key={index} style={styles.listItem}>
               <Text style={styles.courseName}>{item.course_name}</Text>
-              <Text style={styles.courseInfo}>{item.day}: {item.start_time} - {item.end_time}</Text>
+              <Text style={styles.courseInfo}>
+               {item.day}: {item.start_time} - {item.end_time}
+              </Text>
             </View>
           ))}
         </ScrollView>
@@ -177,16 +196,16 @@ const styles = StyleSheet.create({
   },
   calendarContainer: {
     position: "relative",
-    height: 400,
+    height: Dimensions.get("window").height * 0.7,
   },
   calendarGrid: {
     position: "relative",
-    width: TIME_SLOTS.length * 60 + 100,
-    height: DAYS.length * 70 + 50,
+    width: TIME_SLOTS.length * 70 + 120,
+    height: DAYS.length * 80 + 50,
   },
   timeColumn: {
     position: "absolute",
-    width: 60,
+    width: 70,
     justifyContent: "center",
   },
   timeLabel: {
@@ -199,7 +218,7 @@ const styles = StyleSheet.create({
     left: 0,
     flexDirection: "row",
     alignItems: "center",
-    height: 70,
+    height: 80,
   },
   dayLabel: {
     fontSize: 14,
@@ -261,5 +280,6 @@ const styles = StyleSheet.create({
     color: "#777",
   },
 });
+
 
 
