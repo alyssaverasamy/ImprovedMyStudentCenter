@@ -13,7 +13,8 @@ import {
     getOpenClassesData,
     getPrerequisiteCompletionData,
     getClassTimesData,
-    getScheduleData
+    getScheduleData,
+    enrollStudentData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -343,9 +344,9 @@ export const getEnrollmentCart = async (req, res) => {
 export const addSectionToCart = async (req, res) => {
     const student_id = req.params.id;
     const { section_id, class_id } = req.body;
-
+    console.log("test", req.body);
     const { data, error } = await addSectionToCartData(student_id, section_id, class_id);
-
+    console.log(data, error);
     if (data) {
         console.log("cart: ", data);
         return res.status(200).json({
@@ -488,7 +489,6 @@ export const getSchedule = async(req, res) => {
     
     const schedule = await getScheduleData(student_id);
 
-
     if (schedule) {
         console.log("schedule: ", schedule);
         return res.status(200).json({
@@ -504,3 +504,21 @@ export const getSchedule = async(req, res) => {
     //     })
     // }
 }
+
+export const enrollStudent = async (req, res) => {
+    const student_id = req.params.id;
+    const { section_id, class_id } = req.body;
+
+    const enrolled = await enrollStudentData(student_id, section_id, class_id);
+
+    if (enrolled) {
+        return res.status(200).json({
+            message: "enrolled"
+        })
+    } else {
+        return res.status(400).json({
+            message: "bad request"
+        })
+    }
+}
+

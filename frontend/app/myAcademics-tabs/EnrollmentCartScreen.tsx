@@ -8,6 +8,7 @@ import {
   Pressable,
   Image,
   TouchableOpacity,
+  FlatList,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -15,6 +16,7 @@ import { Href, Link, router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { EnrollmentCart } from "@/interfaces/EnrollmentCart.interface";
+import { Overlay } from "react-native-elements";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -23,18 +25,31 @@ interface GroupedData {
   startDate: string; // Used for sorting by term start date
 }
 
+interface CartItem {
+  sectionID: string;
+        classID: string;}
+interface MeetingTimes {
+  day: string;
+  start_time: string;
+  end_time: string;
+};
+
 export default function EnrollmentCartScreen() {
 
     const cards: { title: string; description: string; link: Href; color: string;}[] = [
-        { title: 'Checkout', description: 'Enroll in all classes in your cart', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff'},
-        { title: 'Class Search', description: 'Search all classes you are eligible to add', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#d075ff'}
+        //{ title: 'Checkout', description: 'Enroll in all classes in your cart', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff'},
+        { title: 'Class Search', description: 'Search all classes you are eligible to add', link: '/myAcademics-tabs/ViewEligibleClassesScreen', color: '#d075ff'}
       ];
 
    // Get studentID from context
   const { studentID } = useUser();
-
+  const [visible, setVisible] = useState(false);
+  const toggleOverlay = () => {
+    setVisible(!visible);
+};
   // State to hold grouped class history data
   const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
 
 // Fetch class history data from the backend API
 const getCurrentEnrollments = async () => {
@@ -43,53 +58,21 @@ const getCurrentEnrollments = async () => {
     return;
   }
   try {
-    const response = await Axios.get(`${api}/student/${studentID}/cart`, {
-      params: { student_id: studentID }, // Pass student_id as a query parameter
-    });
+    const response = await Axios.get(`${api}/student/${studentID}/cart`);
 
-    console.log("Fetched enrollment Data:", response.data);
-
-    const grouped = groupClassesByTerm(response.data);
-    setGroupedData(grouped);
+    console.log("Fetched enrollment Data:", response.data.data);
+    const cartItems: CartItem[] = [];
+    for (let item of response.data.data) {
+      cartItems.push({
+        sectionID: item.section_id,
+        classID: item.class_id
+      })
+    }
+    setCart(cartItems);
   } catch (error) {
     console.error("Error fetching enrollment data:", error);
   }
 };
-
-  // Function to group classes by term and sort them in descending order by start date
-  const groupClassesByTerm = (data: EnrollmentCart[]): GroupedData[] => {
-    const grouped: { [key: string]: { title: string; data: EnrollmentCart[]; startDate: string } } =
-      {};
-
-    // Iterate over each class history entry
-    data.forEach((item) => {
-      const term = item.term.desc; // Term description (e.g., "Fall 2023")
-      const startDate = item.term.start_date; // Start date of the term
-
-      // Initialize a term group if it doesn't already exist
-      if (!grouped[term]) {
-        grouped[term] = {
-          title: term,
-          data: [],
-          startDate,
-        };
-      }
-      // Add the class to the appropriate term group
-      grouped[term].data.push(item);
-    });
-
-    // Convert grouped data into an array, sort by start date, and add a header for each term
-    return Object.values(grouped)
-      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
-      .map((group) => ({
-        title: group.title, // Term title
-        startDate: group.startDate, // Term start date
-        data: [
-          { isHeader: true, title: group.title }, // Adds the header object to the data (the term)
-          ...group.data, // Append the classes for the term
-        ],
-      }));
-  };
 
   useEffect(() => {
     getCurrentEnrollments();
@@ -99,25 +82,27 @@ const getCurrentEnrollments = async () => {
   const renderClassItem = ({
     item,
   }: {
-    item: EnrollmentCart | { isHeader: boolean; title: string };
+    item: CartItem;
   }) => {
-    if ("isHeader" in item) {
-    // If the item is a header, display the term name
-    return <Text style={styles.termHeader}>{item.title}</Text>;
-    }
   
     return (
-      <View style={styles.classHistoryItem}>
-        <View style={styles.classContent}>
-          <View style={styles.textContainer}>
-            <Text>
-              {/* {item.class.id || "N/A"} - {item.class.course.name || "N/A"} */}
-            </Text>
-          </View>
-        </View>
+      <View>
+        <Text>{item.sectionID}-{item.classID}</Text>
       </View>
     );
   };
+
+  const enroll = async() => {
+    const success = [];
+    const failure = [];
+    for (let section of cart) {
+      let response = await Axios.post(`${api}/student/${studentID}/enrollment`, {
+        section_id: section.sectionID,
+        class_id: section.classID
+      });
+      
+    
+  }}
 
 
   return (
@@ -135,14 +120,8 @@ const getCurrentEnrollments = async () => {
       </Pressable>
 
       <Text style={styles.title}>Enrollment Cart</Text>
-      <SectionList
-        sections={groupedData}
-        keyExtractor={(item, index) =>
-          "isHeader" in item ? `${item.title}-${index}` : item.id?.toString() || index.toString()
-        }
-        renderItem={renderClassItem}
-      />
-
+      <FlatList data={cart} renderItem={renderClassItem}></FlatList>
+<TouchableOpacity onPress={toggleOverlay}><Text>checkout</Text></TouchableOpacity>
         <View style={styles.cardsContainer}>
             {cards.map((card, index) => (
             <Link href={card.link} asChild key={index}>
@@ -171,6 +150,13 @@ const getCurrentEnrollments = async () => {
             </Link>
             ))}
         </View>
+        <Overlay isVisible={visible} onBackdropPress={toggleOverlay}>
+          <Text>are you sure you want to enroll in the following classes?</Text>
+                <FlatList data={cart} renderItem={renderClassItem}></FlatList>
+                <TouchableOpacity onPress={enroll}><Text>yes, enroll</Text></TouchableOpacity>
+                <TouchableOpacity onPress={toggleOverlay}><Text>cancel</Text></TouchableOpacity>
+                {/* <Button title="bye" onPress={toggleOverlay}></Button> */}
+            </Overlay>
     </SafeAreaView>
   );
 }

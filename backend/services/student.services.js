@@ -221,7 +221,17 @@ export const getScheduleData = async(student_id) => {
     return { schedule };
 }
 
-// export const getConflictData = async(student_id, section_id, class_id) => {
-//     let { data, error } =
-// }
+export const enrollStudentData = async(student_id, section_id, class_id) => {
+    const histResponse = await addClassToHistoryData(student_id, class_id, null, "in progress");
+    const enrollResponse = await addStudentEnrollmentData(student_id, class_id, section_id);
+    const deleteResponse = await deleteRowFromCart(student_id, section_id, class_id);
+
+    if (histResponse.error || enrollResponse.error || deleteResponse.error) {
+        return false;
+    } else {
+        return true;
+    }
+    
+
+}
 

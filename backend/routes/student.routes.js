@@ -16,7 +16,8 @@ import {
     getOpenClasses,
     getPrerequisiteCompletion,
     getClassTimes,
-    getSchedule
+    getSchedule,
+    enrollStudent
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -40,7 +41,7 @@ router.post('/:id/history/update', updateClassHistory);
 
 // enrollment
 router.get('/:id/enrollment', getCurrentEnrollments);
-router.post('/:id/enrollment', addStudentEnrollment);
+router.post('/:id/enrollment', enrollStudent);
 router.delete('/:id/enrollment', deleteClassFromHistory);
 
 // enrollment cart
