@@ -92,7 +92,7 @@ export default function ViewEligibleClassesScreen() {
 
     const getEligibleClasses = async (cart: SectionTest[], enrolled: SectionTest[]) => {
 
-        const response = await Axios.get(`${api}/student/open`);
+        const response = await Axios.get(`${api}/course/open`);
         const classes = response.data.data;
 
         if (!Array.isArray(classes)) {
@@ -103,7 +103,7 @@ export default function ViewEligibleClassesScreen() {
         const eligibleClasses: EligibleClass[] = [];
 
         for (let item of classes) {
-            let times = await Axios.get(`${api}/student/times`, {
+            let times = await Axios.get(`${api}/course/times`, {
                 params: {
                     section_id: item.id,
                     class_id: item.class_id

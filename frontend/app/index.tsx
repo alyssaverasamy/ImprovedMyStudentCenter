@@ -5,7 +5,7 @@ import { Link } from 'expo-router';
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Sheridan thing</Text>
+      <Text style={styles.title}>MyStudentCenter</Text>
       <Link href="/login" asChild>
         <Pressable style={styles.button}>
           <Text style={styles.buttonText}>Log In</Text>
@@ -20,11 +20,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#f3f3f3'
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: 36,
+    fontWeight: '300',
     marginBottom: 16,
+    letterSpacing: 1
   },
   studentItem: {
     marginVertical: 10,
@@ -42,15 +44,17 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 4,
-    elevation: 3,
+    paddingVertical: 20,
+    paddingHorizontal: 40,
+    borderRadius: 100,
+    backgroundColor: '#fff',
+    margin: 20,
+    elevation: 1
   },
   buttonText: {
-    fontSize: 16,
+    fontSize: 20,
     lineHeight: 21,
-    fontWeight: 'bold',
+    fontWeight: '300',
     letterSpacing: 0.25,
   },
 });

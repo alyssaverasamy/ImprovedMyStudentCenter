@@ -148,20 +148,7 @@ export const deleteRowFromClassHistory = async (student_id, class_id) => {
     return { data, error };
 }
 
-export const getOpenClassesData = async () => {
-    let { data, error } = await supabase
-    .from("section")
-    .select(`
-        *,
-        class (
-            *,
-            course (*)
-        )
-    `)
-    .eq("enrollment_status", "open");
-    
-    return { data, error };
-}
+
 
 export const getPrerequisites = async(course_id) => {
     let { data, error } = await supabase
@@ -189,14 +176,7 @@ export const getPrerequisiteCompletionData = async(student_id, course_id) => {
     return { complete, incomplete };
 }
 
-export const getClassTimesData = async(section_id, class_id) => {
-    let { data, error } = await supabase
-    .from("class_times")
-    .select(`day, start_time, end_time`)
-    .match({section_id: section_id, class_id: class_id});
 
-    return { data, error };
-}
 
 export const getScheduleData = async(student_id) => {
     let sections = await getCurrentEnrollmentsData(student_id);
@@ -235,3 +215,26 @@ export const enrollStudentData = async(student_id, section_id, class_id) => {
 
 }
 
+export const getClassTimesData = async(section_id, class_id) => {
+    let { data, error } = await supabase
+    .from("class_times")
+    .select(`day, start_time, end_time`)
+    .match({section_id: section_id, class_id: class_id});
+
+    return { data, error };
+}
+
+export const getOpenClassesData = async () => {
+    let { data, error } = await supabase
+    .from("section")
+    .select(`
+        *,
+        class (
+            *,
+            course (*)
+        )
+    `)
+    .eq("enrollment_status", "open");
+    
+    return { data, error };
+}
