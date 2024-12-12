@@ -186,9 +186,9 @@ export default function ViewEligibleClassesScreen() {
         } else {
             end_time = `${parseInt(item.end_time.substring(0,2))-11}${item.end_time.substring(2,5)}PM`;
         }
-        console.log(item);
+        let day = item.day.charAt(0).toUpperCase() + item.day.slice(1);
         return (
-            <Text>{item.day} {start_time} - {end_time}</Text>
+            <Text style={{fontWeight: 300}}>{day} {start_time} - {end_time}</Text>
         )
     }
 
@@ -204,7 +204,7 @@ export default function ViewEligibleClassesScreen() {
         return (
             <View style={styles.sectionItem}>
                 <View style={styles.sectionInfo}>
-                    <Text>
+                    <Text style={{fontWeight: 500}}>
                         {item.sectionID} - {item.classID}
                     </Text>
                     <View>
@@ -214,7 +214,7 @@ export default function ViewEligibleClassesScreen() {
 
 
                 {item.in_cart || item.enrolled ?
-                    <Text>{item.in_cart ? "section in cart" : "enrolled"} </Text>
+                    <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
 
                     :
                     <TouchableOpacity style={styles.addButton} onPress={async () => {
@@ -273,11 +273,12 @@ export default function ViewEligibleClassesScreen() {
                     data={classes}
                     renderItem={renderClassItem}>
                 </FlatList>
-                <Overlay isVisible={visible} onBackdropPress={toggleOverlay}>
+                <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
+                    <View style={styles.overlayTitle}>
+                    <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
+                    <Text style={styles.courseTitle}>{selectedClass.courseName}</Text>
+                    </View>
                     <FlatList data={selectedClass.sections} renderItem={renderSectionItem}></FlatList>
-                    <Text>{selectedClass.courseCode}</Text>
-                    <Text>{selectedClass.courseName}</Text>
-                    {/* <Button title="bye" onPress={toggleOverlay}></Button> */}
                 </Overlay>
             </View>
         </SafeAreaView>
@@ -286,6 +287,24 @@ export default function ViewEligibleClassesScreen() {
 
 
 const styles = StyleSheet.create({
+    overlay: {
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        margin: 30,
+        height: 500
+    },
+
+    overlayTitle: {
+        margin: 15
+    },
+
+    courseTitle: {
+        fontSize: 20,
+        fontWeight: '300',
+        textAlign: 'center'
+    },
 
     classItem: {
         margin: 5,
@@ -301,7 +320,8 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         backgroundColor: '#ffffff',
         flexDirection: 'row',
-        alignItems: 'flex-start'
+        justifyContent: 'space-between',
+        flex: 1
     },
     sectionInfo: {
         flexDirection: 'column',
@@ -322,6 +342,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: 32,
+        fontWeight: '300',
         textAlign: 'center'
     },
     container: {

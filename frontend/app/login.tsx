@@ -11,6 +11,7 @@ export default function LoginScreen() {
   const router = useRouter();
 
   const handleLogin = async () => {
+    
     if (!studentID || !password) {
       Alert.alert('Error', 'Please enter both Student ID and Password');
       return;
@@ -18,6 +19,7 @@ export default function LoginScreen() {
 
     try {
       const result = await login(studentID, password);
+      console.log(result);
       if (result.success) {
         setStudentID(studentID); // Store the id throughout the app :)
         router.push('/dashboard');
@@ -31,7 +33,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Log In</Text>
+      <Text style={styles.title}>MyStudentCenter</Text>
       <TextInput
         style={styles.input}
         placeholder="Student ID"
@@ -62,28 +64,32 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 24,
+    fontWeight: '300',
+    marginBottom: 30,
   },
   input: {
-    width: '100%',
-    padding: 12,
+    width: '90%',
+    padding: 20,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: '#ddd',
-    borderRadius: 4,
+    borderRadius: 40,
+    backgroundColor: '#fff'
   },
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 4,
-    backgroundColor: '#0068ff',
+    paddingVertical: 20,
+    paddingHorizontal: 40,
+    borderRadius: 100,
+    backgroundColor: '#fff',
+    margin: 20,
+    elevation: 1
   },
   buttonText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 20,
+    lineHeight: 21,
+    fontWeight: '300',
+    letterSpacing: 0.25,
   },
 });
