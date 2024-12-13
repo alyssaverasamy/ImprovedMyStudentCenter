@@ -1,6 +1,6 @@
 import { supabase } from '../supabase/client.js';
 
-export const getClassHistoryData = async (student_id) => {
+export const getClassHistoryRows = async (student_id) => {
     let { data, error } = await supabase
         .from("class_history")
         .select(`
@@ -28,7 +28,7 @@ export const getClassHistoryData = async (student_id) => {
     return { data, error };
 };
 
-export const getCurrentEnrollmentsData = async (student_id) => {
+export const getStudentEnrollmentRows = async (student_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")
         .select(`
@@ -46,7 +46,7 @@ export const getCurrentEnrollmentsData = async (student_id) => {
 
 
 
-export const getStudentProgramData = async (student_id) => {
+export const getStudentProgramRow = async (student_id) => {
     let { data, error } = await supabase
         .from("student")
         .select(`
@@ -57,7 +57,7 @@ export const getStudentProgramData = async (student_id) => {
     return { data, error };
 }
 
-export const addClassToHistoryData = async (student_id, class_id, grade, status) => {
+export const addRowToClassHistory = async (student_id, class_id, grade, status) => {
     let { data, error } = await supabase
         .from("class_history")
         .insert(
@@ -72,7 +72,7 @@ export const addClassToHistoryData = async (student_id, class_id, grade, status)
     return { data, error };
 }
 
-export const addStudentEnrollmentData = async (student_id, class_id, section_id) => {
+export const addRowToStudentEnrollment = async (student_id, class_id, section_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")
         .insert(
@@ -97,17 +97,18 @@ export const loginData = async (student_id, password) => {
 }
 
 
-export const getEnrollmentCartData = async (student_id) => {
+export const getEnrollmentCartRows = async (student_id) => {
     let { data, error } = await supabase
         .from("enrollment_cart")
         .select(`
-            *
+            *,
+            section (class(course (id, name)))
         `)
         .eq("student_id", parseInt(student_id, 10));
     return { data, error };
 }
 
-export const addSectionToCartData = async (student_id, section_id, class_id) => {
+export const addRowToCart = async (student_id, section_id, class_id) => {
     let { data, error } = await supabase
         .from("enrollment_cart")
         .insert(
@@ -159,7 +160,7 @@ export const getPrerequisites = async(course_id) => {
 }
 
 export const getPrerequisiteCompletionData = async(student_id, course_id) => {
-    let class_history = await getClassHistoryData(student_id);
+    let class_history = await getClassHistoryRows(student_id);
     let prerequisites = await getPrerequisites(course_id);
 
     const incomplete = [];
@@ -179,7 +180,7 @@ export const getPrerequisiteCompletionData = async(student_id, course_id) => {
 
 
 export const getScheduleData = async(student_id) => {
-    let sections = await getCurrentEnrollmentsData(student_id);
+    let sections = await getStudentEnrollmentRows(student_id);
     const schedule = [];
     console.log(sections.data);
     for (let section of sections.data) {
@@ -202,8 +203,8 @@ export const getScheduleData = async(student_id) => {
 }
 
 export const enrollStudentData = async(student_id, section_id, class_id) => {
-    const histResponse = await addClassToHistoryData(student_id, class_id, null, "in progress");
-    const enrollResponse = await addStudentEnrollmentData(student_id, class_id, section_id);
+    const histResponse = await addRowToClassHistory(student_id, class_id, null, "in progress");
+    const enrollResponse = await addRowToStudentEnrollment(student_id, class_id, section_id);
     const deleteResponse = await deleteRowFromCart(student_id, section_id, class_id);
 
     if (histResponse.error || enrollResponse.error || deleteResponse.error) {
@@ -215,6 +216,7 @@ export const enrollStudentData = async(student_id, section_id, class_id) => {
 
 }
 
+// these were moved to course services but left here to prevent possible errors before defense
 export const getClassTimesData = async(section_id, class_id) => {
     let { data, error } = await supabase
     .from("class_times")
