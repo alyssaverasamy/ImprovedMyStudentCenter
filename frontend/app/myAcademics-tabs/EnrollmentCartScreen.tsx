@@ -9,6 +9,7 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
+  Alert,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -17,6 +18,7 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { EnrollmentCart } from "@/interfaces/EnrollmentCart.interface";
 import { Overlay } from "react-native-elements";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 
 // interfaces
@@ -52,7 +54,7 @@ export default function EnrollmentCartScreen() {
     //{ title: 'Checkout', description: 'Enroll in all classes in your cart', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff'},
     { title: 'Class Search', description: 'Search all classes you are eligible to add', link: '/myAcademics-tabs/ViewEligibleClassesScreen', color: '#d075ff' }
   ];
-  
+
   // fetches sections in cart
   const getEnrollmentCart = async () => {
     if (!studentID) {
@@ -65,12 +67,21 @@ export default function EnrollmentCartScreen() {
       console.log("Fetched enrollment Data:", response.data.data);
       const cartItems: CartItem[] = [];
       for (let item of response.data.data) {
+
+        // fetches class times
+        let times = await Axios.get(`${api}/course/times`, {
+          params: {
+            section_id: item.section_id,
+            class_id: item.class_id
+          }
+        });
+
         cartItems.push({
           sectionID: item.section_id,
           classID: item.class_id,
           courseCode: item.section.class.course.id,
           courseName: item.section.class.course.name,
-          meetingTimes: []
+          meetingTimes: times.data.data
         })
       }
       setCart(cartItems);
@@ -91,9 +102,62 @@ export default function EnrollmentCartScreen() {
   }) => {
 
     return (
-      <View>
-        <Text></Text>
-        <Text>{item.sectionID}-{item.classID} {item.courseCode} {item.courseName}</Text>
+      <View style={styles.sectionItem}>
+        <TouchableOpacity
+          onPress={async () => {
+            let cartRemover = cart;
+            cartRemover.splice(cartRemover.indexOf(item), 1);
+            setCart(cartRemover);
+            const response = await Axios.delete(`${api}/student/${studentID}/cart`, {
+              params: {
+                section_id: item.sectionID,
+                class_id: item.classID
+              }
+            });
+            showAlert();
+
+          }}
+          style={styles.removeIcon}
+        >
+          <FontAwesome name="trash" size={20} color='#f32f2f' />
+        </TouchableOpacity>
+        <View style={styles.sectionInfo}>
+          <View style={styles.courseIDContainer}>
+            <Text style={{ fontWeight: 400, fontSize: 18 }}>{item.courseCode}</Text>
+            <Text style={{ paddingLeft: 10, fontWeight: 300 }}> {item.sectionID} - {item.classID}</Text>
+          </View>
+          <Text style={{ fontWeight: 400, fontSize: 16 }}>
+            {item.courseName}
+          </Text>
+          <View>
+            <FlatList data={item.meetingTimes} renderItem={renderTimeItem}></FlatList>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+
+  const renderClassItemConfirm = ({
+    item,
+  }: {
+    item: CartItem;
+  }) => {
+
+    return (
+      <View style={[styles.sectionItem, { padding: 3 }]}>
+        <View style={styles.sectionInfo}>
+          <View style={styles.courseIDContainer}>
+            <Text style={{ fontWeight: 400, fontSize: 16 }}>{item.courseCode}</Text>
+            <Text style={{ paddingLeft: 10, fontWeight: 300 }}> {item.sectionID} - {item.classID}</Text>
+          </View>
+          <Text style={{ fontWeight: 400, fontSize: 16 }}>
+            {item.courseName}
+          </Text>
+          <View>
+            <FlatList data={item.meetingTimes} renderItem={renderTimeItem}></FlatList>
+          </View>
+        </View>
       </View>
     );
   };
@@ -111,9 +175,36 @@ export default function EnrollmentCartScreen() {
     }
   }
 
+  // alert for adding section result
+  const showAlert = () => {
+    console.log("alert: section removed");
+    Alert.alert('success', 'section removed from cart',
+      [{ text: "ok" }]
+    )
+  };
+
+  // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
+  const formatTime = (input: string) => {
+    if (parseInt(input.substring(0, 2)) <= 11) {
+      return `${input.substring(0, 5)}AM`;
+    } else {
+      return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
+    }
+  };
+
+  const capitalize = (input: string) => {
+    return input.charAt(0).toUpperCase() + input.slice(1);
+  };
+
+  const renderTimeItem = ({ item }: { item: MeetingTimes }) => {
+    return (
+      <Text style={{ fontWeight: 300 }}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+    )
+  }
 
   return (
     <SafeAreaView style={styles.container}>
+
       {/* Custom Back Button */}
       <Pressable
         style={styles.backButton}
@@ -128,49 +219,21 @@ export default function EnrollmentCartScreen() {
 
       <Text style={styles.title}>Enrollment Cart</Text>
       <FlatList data={cart} renderItem={renderClassItem}></FlatList>
-      {/* <TouchableOpacity onPress={toggleOverlay}><Text>checkout</Text></TouchableOpacity> */}
-      {/* <View style={styles.cardsContainer}>
-        {cards.map((card, index) => (
-          <Link href={card.link} asChild key={index}>
-            <TouchableOpacity style={{ ...styles.card, backgroundColor: card.color }}>
-              <View style={styles.cardContent}>
-                <View style={styles.textContainer}>
-                  <Text
-                    style={{
-                      ...styles.cardTitle,
-                      color: card.color === '#fbdb3a' ? '#333' : '#FFF', // Dark text for yellow, white for others
-                    }}
-                  >
-                    {card.title}
-                  </Text>
-                  <Text
-                    style={{
-                      ...styles.cardDescription,
-                      color: card.color === '#fbdb3a' ? '#555' : '#EEE', // Adjust description text color
-                    }}
-                  >
-                    {card.description}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          </Link>
-        ))}
-      </View> */}
-      <TouchableOpacity style={styles.button} onPress={toggleOverlay}>
+
+      <TouchableOpacity style={[styles.button, { marginBottom: 0 }]} onPress={toggleOverlay}>
         <Text style={styles.buttonText}>checkout</Text>
+      </TouchableOpacity>
+      <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
+        <TouchableOpacity style={styles.button}>
+          <Text style={styles.buttonText}>class search</Text>
         </TouchableOpacity>
-        <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
-      <TouchableOpacity style={styles.button}>
-        <Text style={styles.buttonText}>class search</Text>
-        </TouchableOpacity>
-        </Link>
-        
+      </Link>
+
       <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
         <Text>are you sure you want to enroll in the following classes?</Text>
-        <FlatList data={cart} renderItem={renderClassItem}></FlatList>
-        <TouchableOpacity onPress={enroll} style={[styles.overlayButton, {backgroundColor: '#a9c2f3'}]}><Text style={[styles.overlayButtonText, {color: '#fff'}]}>yes, enroll</Text></TouchableOpacity>
-        <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, {borderColor: '#f32f2f', borderWidth:2, backgroundColor:'#fff'}]}><Text style={[styles.overlayButtonText, {color: '#f32f2f'}]}>cancel</Text></TouchableOpacity>
+        <FlatList data={cart} renderItem={renderClassItemConfirm}></FlatList>
+        <TouchableOpacity onPress={enroll} style={[styles.overlayButton, { backgroundColor: '#85AAF5' }]}><Text style={[styles.overlayButtonText, { color: '#fff' }]}>yes, enroll</Text></TouchableOpacity>
+        <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: '#f32f2f', borderWidth: 2, backgroundColor: '#fff' }]}><Text style={[styles.overlayButtonText, { color: '#f32f2f' }]}>cancel</Text></TouchableOpacity>
         {/* <Button title="bye" onPress={toggleOverlay}></Button> */}
       </Overlay>
     </SafeAreaView>
@@ -178,6 +241,10 @@ export default function EnrollmentCartScreen() {
 }
 
 const styles = StyleSheet.create({
+  courseIDContainer: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
   overlay: {
     width: '85%',
     padding: 40,
@@ -308,5 +375,25 @@ const styles = StyleSheet.create({
   cardDescription: {
     marginTop: 8,
     fontSize: 14,
+  },
+  removeIcon: {
+    padding: 5,
+    alignSelf: 'center',
+    marginRight: 20
+
+  },
+
+  sectionItem: {
+    margin: 5,
+    padding: 20,
+    borderRadius: 20,
+    backgroundColor: '#ffffff',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    flex: 1
+  },
+  sectionInfo: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
   },
 });

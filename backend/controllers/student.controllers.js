@@ -364,7 +364,7 @@ export const addSectionToCart = async (req, res) => {
 
 export const deleteSectionFromCart = async (req, res) => {
     const student_id = req.params.id;
-    const { section_id, class_id } = req.body;
+    const { section_id, class_id } = req.query;
 
     const { data, error } = await deleteRowFromCart(student_id, section_id, class_id);
 

@@ -190,21 +190,6 @@ export default function ViewEligibleClassesScreen() {
     };
 
     const renderTimeItem = ({ item }: { item: MeetingTimes }) => {
-
-        // let start_am = parseInt(item.start_time.substring(0, 2)) <= 11;
-        // let start_time, end_time;
-        // if (start_am) {
-        //     start_time = `${item.start_time.substring(0, 5)}AM`;
-        // } else {
-        //     start_time = `${parseInt(item.start_time.substring(0, 2)) - 11}${item.start_time.substring(2, 5)}PM`;
-        // }
-        // let end_am = parseInt(item.end_time.substring(0, 2)) <= 11;
-        // if (end_am) {
-        //     end_time = `${item.end_time.substring(0, 5)}AM`;
-        // } else {
-        //     end_time = `${parseInt(item.end_time.substring(0, 2)) - 11}${item.end_time.substring(2, 5)}PM`;
-        // }
-        // let day = capitalize(item.day);
         return (
             <Text style={{ fontWeight: 300 }}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
         )
