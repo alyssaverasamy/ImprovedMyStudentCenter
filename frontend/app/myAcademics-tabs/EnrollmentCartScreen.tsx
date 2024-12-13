@@ -18,16 +18,15 @@ import { api } from "../../constants/apiLinks";
 import { EnrollmentCart } from "@/interfaces/EnrollmentCart.interface";
 import { Overlay } from "react-native-elements";
 
-// Defining the type for grouped data (courses grouped by term)
-interface GroupedData {
-  title: string;
-  data: (EnrollmentCart | { isHeader: boolean; title: string })[];
-  startDate: string; // Used for sorting by term start date
-}
 
+// interfaces
 interface CartItem {
   sectionID: string;
-        classID: string;}
+  classID: string;
+  courseCode: string;
+  courseName: string;
+  meetingTimes: MeetingTimes[];
+}
 interface MeetingTimes {
   day: string;
   start_time: string;
@@ -36,63 +35,70 @@ interface MeetingTimes {
 
 export default function EnrollmentCartScreen() {
 
-    const cards: { title: string; description: string; link: Href; color: string;}[] = [
-        //{ title: 'Checkout', description: 'Enroll in all classes in your cart', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff'},
-        { title: 'Class Search', description: 'Search all classes you are eligible to add', link: '/myAcademics-tabs/ViewEligibleClassesScreen', color: '#d075ff'}
-      ];
-
-   // Get studentID from context
+  // uses student from context
   const { studentID } = useUser();
+
+  // for overlay
   const [visible, setVisible] = useState(false);
+
   const toggleOverlay = () => {
     setVisible(!visible);
-};
-  // State to hold grouped class history data
-  const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
+  };
+
+  // enrollment cart
   const [cart, setCart] = useState<CartItem[]>([]);
 
-// Fetch class history data from the backend API
-const getCurrentEnrollments = async () => {
-  if (!studentID) {
-    console.error("Student ID is missing");
-    return;
-  }
-  try {
-    const response = await Axios.get(`${api}/student/${studentID}/cart`);
-
-    console.log("Fetched enrollment Data:", response.data.data);
-    const cartItems: CartItem[] = [];
-    for (let item of response.data.data) {
-      cartItems.push({
-        sectionID: item.section_id,
-        classID: item.class_id
-      })
+  const cards: { title: string; description: string; link: Href; color: string; }[] = [
+    //{ title: 'Checkout', description: 'Enroll in all classes in your cart', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff'},
+    { title: 'Class Search', description: 'Search all classes you are eligible to add', link: '/myAcademics-tabs/ViewEligibleClassesScreen', color: '#d075ff' }
+  ];
+  
+  // fetches sections in cart
+  const getEnrollmentCart = async () => {
+    if (!studentID) {
+      console.error("Student ID is missing");
+      return;
     }
-    setCart(cartItems);
-  } catch (error) {
-    console.error("Error fetching enrollment data:", error);
-  }
-};
+    try {
+      const response = await Axios.get(`${api}/student/${studentID}/cart`);
+
+      console.log("Fetched enrollment Data:", response.data.data);
+      const cartItems: CartItem[] = [];
+      for (let item of response.data.data) {
+        cartItems.push({
+          sectionID: item.section_id,
+          classID: item.class_id,
+          courseCode: item.section.class.course.id,
+          courseName: item.section.class.course.name,
+          meetingTimes: []
+        })
+      }
+      setCart(cartItems);
+    } catch (error) {
+      console.error("Error fetching enrollment data:", error);
+    }
+  };
 
   useEffect(() => {
-    getCurrentEnrollments();
+    getEnrollmentCart();
   }, []);
 
-  
+
   const renderClassItem = ({
     item,
   }: {
     item: CartItem;
   }) => {
-  
+
     return (
       <View>
-        <Text>{item.sectionID}-{item.classID}</Text>
+        <Text></Text>
+        <Text>{item.sectionID}-{item.classID} {item.courseCode} {item.courseName}</Text>
       </View>
     );
   };
 
-  const enroll = async() => {
+  const enroll = async () => {
     const success = [];
     const failure = [];
     for (let section of cart) {
@@ -100,9 +106,10 @@ const getCurrentEnrollments = async () => {
         section_id: section.sectionID,
         class_id: section.classID
       });
-      
-    
-  }}
+
+
+    }
+  }
 
 
   return (
@@ -121,51 +128,96 @@ const getCurrentEnrollments = async () => {
 
       <Text style={styles.title}>Enrollment Cart</Text>
       <FlatList data={cart} renderItem={renderClassItem}></FlatList>
-<TouchableOpacity onPress={toggleOverlay}><Text>checkout</Text></TouchableOpacity>
-        <View style={styles.cardsContainer}>
-            {cards.map((card, index) => (
-            <Link href={card.link} asChild key={index}>
-                <TouchableOpacity style={{ ...styles.card, backgroundColor: card.color }}>
-                <View style={styles.cardContent}>
-                    <View style={styles.textContainer}>
-                    <Text
-                        style={{
-                        ...styles.cardTitle,
-                        color: card.color === '#fbdb3a' ? '#333' : '#FFF', // Dark text for yellow, white for others
-                        }}
-                    >
-                        {card.title}
-                    </Text>
-                    <Text
-                        style={{
-                        ...styles.cardDescription,
-                        color: card.color === '#fbdb3a' ? '#555' : '#EEE', // Adjust description text color
-                        }}
-                    >
-                        {card.description}
-                    </Text>
-                    </View>
+      {/* <TouchableOpacity onPress={toggleOverlay}><Text>checkout</Text></TouchableOpacity> */}
+      {/* <View style={styles.cardsContainer}>
+        {cards.map((card, index) => (
+          <Link href={card.link} asChild key={index}>
+            <TouchableOpacity style={{ ...styles.card, backgroundColor: card.color }}>
+              <View style={styles.cardContent}>
+                <View style={styles.textContainer}>
+                  <Text
+                    style={{
+                      ...styles.cardTitle,
+                      color: card.color === '#fbdb3a' ? '#333' : '#FFF', // Dark text for yellow, white for others
+                    }}
+                  >
+                    {card.title}
+                  </Text>
+                  <Text
+                    style={{
+                      ...styles.cardDescription,
+                      color: card.color === '#fbdb3a' ? '#555' : '#EEE', // Adjust description text color
+                    }}
+                  >
+                    {card.description}
+                  </Text>
                 </View>
-                </TouchableOpacity>
-            </Link>
-            ))}
-        </View>
-        <Overlay isVisible={visible} onBackdropPress={toggleOverlay}>
-          <Text>are you sure you want to enroll in the following classes?</Text>
-                <FlatList data={cart} renderItem={renderClassItem}></FlatList>
-                <TouchableOpacity onPress={enroll}><Text>yes, enroll</Text></TouchableOpacity>
-                <TouchableOpacity onPress={toggleOverlay}><Text>cancel</Text></TouchableOpacity>
-                {/* <Button title="bye" onPress={toggleOverlay}></Button> */}
-            </Overlay>
+              </View>
+            </TouchableOpacity>
+          </Link>
+        ))}
+      </View> */}
+      <TouchableOpacity style={styles.button} onPress={toggleOverlay}>
+        <Text style={styles.buttonText}>checkout</Text>
+        </TouchableOpacity>
+        <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
+      <TouchableOpacity style={styles.button}>
+        <Text style={styles.buttonText}>class search</Text>
+        </TouchableOpacity>
+        </Link>
+        
+      <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
+        <Text>are you sure you want to enroll in the following classes?</Text>
+        <FlatList data={cart} renderItem={renderClassItem}></FlatList>
+        <TouchableOpacity onPress={enroll} style={[styles.overlayButton, {backgroundColor: '#a9c2f3'}]}><Text style={[styles.overlayButtonText, {color: '#fff'}]}>yes, enroll</Text></TouchableOpacity>
+        <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, {borderColor: '#f32f2f', borderWidth:2, backgroundColor:'#fff'}]}><Text style={[styles.overlayButtonText, {color: '#f32f2f'}]}>cancel</Text></TouchableOpacity>
+        {/* <Button title="bye" onPress={toggleOverlay}></Button> */}
+      </Overlay>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  overlay: {
+    width: '85%',
+    padding: 40,
+    borderRadius: 40,
+    flexDirection: 'column',
+    alignItems: 'center'
+  },
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+    paddingHorizontal: 40,
+    borderRadius: 100,
+    backgroundColor: '#fff',
+    margin: 20,
+    elevation: 1
+  },
+  buttonText: {
+    fontSize: 20,
+    lineHeight: 21,
+    fontWeight: '300',
+    letterSpacing: 0.25,
+  },
+  overlayButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    backgroundColor: '#f3f3f3',
+    margin: 10,
+  },
+  overlayButtonText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: "#f3f3f3",
     margin: 0,
   },
   backButton: {
@@ -184,10 +236,10 @@ const styles = StyleSheet.create({
     color: "#007AFF",
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    textAlign: "center",
+    fontSize: 32,
+    fontWeight: '300',
+    textAlign: 'center',
+    margin: 15
   },
   termHeader: {
     fontSize: 20,
@@ -208,7 +260,7 @@ const styles = StyleSheet.create({
   },
   classContent: {
     flexDirection: "row",
-    justifyContent: "space-between", 
+    justifyContent: "space-between",
     alignItems: "center",
   },
   textContainer: {

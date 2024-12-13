@@ -20,18 +20,24 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 
 
-
 export default function ViewEligibleClassesScreen() {
 
+    // uses student from context
     const { studentID } = useUser();
 
+    // for overlay
     const [visible, setVisible] = useState(false);
     const [selectedClass, setSelectedClass] = useState<EligibleClass>({ courseName: "none", courseCode: "none", sections: [] });
-    const [loading, setLoading] = useState(true);
 
     const toggleOverlay = () => {
         setVisible(!visible);
     };
+
+    // shows loading while waiting for data fetching
+    const [loading, setLoading] = useState(true);
+
+    // list of open classes for enrollment
+    const [classes, setClasses] = useState<EligibleClass[]>();
 
     interface EligibleSection {
         sectionID: string;
@@ -55,28 +61,20 @@ export default function ViewEligibleClassesScreen() {
         sections: EligibleSection[];
     }
 
-    interface SectionTest {
+    interface Section {
         section_id: string,
         class_id: string
     }
 
-    //const [cart, setCart] = useState<SectionTest[]>();
+    // data fetching
 
-    //const [enrolled, setEnrolled] = useState<SectionTest[]>();
-
-    const [classes, setClasses] = useState<EligibleClass[]>();
-
+    // fetches existing enrollment cart
     const getCart = async () => {
         const response = await Axios.get(`${api}/student/${studentID}/cart`);
-        // if(response.data) {
-        //     setCart(response.data.data);
-        // } else {
-        //     setCart([]);
-        // }
-        //console.log("cart: ", cart);
         return response.data.data;
-    }
+    };
 
+    // fetches currently enrolled classes
     const getEnrolled = async () => {
         const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
         const enrolledClasses = [];
@@ -88,21 +86,25 @@ export default function ViewEligibleClassesScreen() {
             })
         }
         return enrolledClasses;
-    }
+    };
 
-    const getEligibleClasses = async (cart: SectionTest[], enrolled: SectionTest[]) => {
+    // fetches sections open for enrollment
+    const getEligibleClasses = async (cart: Section[], enrolled: Section[]) => {
 
+        // fetches section data
         const response = await Axios.get(`${api}/course/open`);
         const classes = response.data.data;
 
         if (!Array.isArray(classes)) {
-            console.error("Invalid data format for groupClassesByTerm:", classes);
+            console.error("Invalid data format for getEligibleClasses:", classes);
             return [];
         }
 
+        // groups sections into their corresponding courses
         const eligibleClasses: EligibleClass[] = [];
 
         for (let item of classes) {
+            // fetches class times
             let times = await Axios.get(`${api}/course/times`, {
                 params: {
                     section_id: item.id,
@@ -110,10 +112,9 @@ export default function ViewEligibleClassesScreen() {
                 }
             });
 
+            // see if student is already enrolled or section already in cart
             let inCart = cart!.some(e => e.class_id == item.class_id && e.section_id == item.id) ?? false;
             let isEnrolled = enrolled!.some(e => e.class_id == item.class_id && e.section_id == item.id) ?? false;
-            console.log("section: ", item);
-            console.log("is enrolled: ", isEnrolled);
 
             let section = {
                 sectionID: item.id,
@@ -124,8 +125,6 @@ export default function ViewEligibleClassesScreen() {
                 in_cart: inCart,
                 enrolled: isEnrolled
             };
-
-            console.log(times.data);
 
             let index = eligibleClasses.findIndex(e => e.courseCode == item.class.course_id);
             if (index == -1) {
@@ -142,14 +141,33 @@ export default function ViewEligibleClassesScreen() {
         }
         console.log("eligibleClasses: ", eligibleClasses);
         return eligibleClasses;
+    };
 
-    }
+    // alert for adding section result
+    const showAlert = () => {
+        console.log("alert");
+        Alert.alert('success', 'section added to cart',
+            [{ text: "ok" }]
+        )
+    };
 
+    // meeting time formatting
 
+    // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
+    const formatTime = (input: string) => {
+        if (parseInt(input.substring(0, 2)) <= 11) {
+            return `${input.substring(0, 5)}AM`;
+        } else {
+            return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
+        }
+    };
 
-    const renderClassItem = ({ item }:
-        { item: EligibleClass }
-    ) => {
+    const capitalize = (input: string) => {
+        return input.charAt(0).toUpperCase() + input.slice(1);
+    };
+
+    // rendering components
+    const renderClassItem = ({ item }: { item: EligibleClass }) => {
         return (
             <TouchableOpacity onPress={() => {
                 setSelectedClass(item);
@@ -172,30 +190,23 @@ export default function ViewEligibleClassesScreen() {
     };
 
     const renderTimeItem = ({ item }: { item: MeetingTimes }) => {
-        
-        let start_am = parseInt(item.start_time.substring(0, 2)) <= 11;
-        let start_time, end_time;
-        if (start_am) {
-            start_time = `${item.start_time.substring(0, 5)}AM`;
-        } else {
-            start_time = `${parseInt(item.start_time.substring(0,2))-11}${item.start_time.substring(2,5)}PM`;
-        }
-        let end_am = parseInt(item.end_time.substring(0, 2)) <= 11;
-        if (end_am) {
-            end_time = `${item.end_time.substring(0, 5)}AM`;
-        } else {
-            end_time = `${parseInt(item.end_time.substring(0,2))-11}${item.end_time.substring(2,5)}PM`;
-        }
-        let day = item.day.charAt(0).toUpperCase() + item.day.slice(1);
-        return (
-            <Text style={{fontWeight: 300}}>{day} {start_time} - {end_time}</Text>
-        )
-    }
 
-    const showAlert = () => {
-        console.log("alert");
-        Alert.alert('success', 'section added to cart',
-            [{ text: "ok" }]
+        // let start_am = parseInt(item.start_time.substring(0, 2)) <= 11;
+        // let start_time, end_time;
+        // if (start_am) {
+        //     start_time = `${item.start_time.substring(0, 5)}AM`;
+        // } else {
+        //     start_time = `${parseInt(item.start_time.substring(0, 2)) - 11}${item.start_time.substring(2, 5)}PM`;
+        // }
+        // let end_am = parseInt(item.end_time.substring(0, 2)) <= 11;
+        // if (end_am) {
+        //     end_time = `${item.end_time.substring(0, 5)}AM`;
+        // } else {
+        //     end_time = `${parseInt(item.end_time.substring(0, 2)) - 11}${item.end_time.substring(2, 5)}PM`;
+        // }
+        // let day = capitalize(item.day);
+        return (
+            <Text style={{ fontWeight: 300 }}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
         )
     }
 
@@ -204,7 +215,7 @@ export default function ViewEligibleClassesScreen() {
         return (
             <View style={styles.sectionItem}>
                 <View style={styles.sectionInfo}>
-                    <Text style={{fontWeight: 500}}>
+                    <Text style={{ fontWeight: 500 }}>
                         {item.sectionID} - {item.classID}
                     </Text>
                     <View>
@@ -236,6 +247,7 @@ export default function ViewEligibleClassesScreen() {
         )
     }
 
+    // fetch data on page load or change
     useEffect(() => {
 
         const fetchData = async () => {
@@ -257,6 +269,7 @@ export default function ViewEligibleClassesScreen() {
 
     }, []);
 
+    // show loading text if data not finished fetching yet
     if (loading)
         return (
             <SafeAreaView>
@@ -275,8 +288,8 @@ export default function ViewEligibleClassesScreen() {
                 </FlatList>
                 <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
                     <View style={styles.overlayTitle}>
-                    <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
-                    <Text style={styles.courseTitle}>{selectedClass.courseName}</Text>
+                        <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
+                        <Text style={styles.courseTitle}>{selectedClass.courseName}</Text>
                     </View>
                     <FlatList data={selectedClass.sections} renderItem={renderSectionItem}></FlatList>
                 </Overlay>
