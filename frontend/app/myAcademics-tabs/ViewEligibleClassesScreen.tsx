@@ -272,13 +272,33 @@ export default function ViewEligibleClassesScreen() {
     // show loading text if data not finished fetching yet
     if (loading)
         return (
-            <SafeAreaView>
-                <Text style={{}}>loading</Text>
+            <SafeAreaView style={styles.container}>
+                <Pressable
+        style={styles.backButton}
+        onPress={() => {
+          router.back();
+          console.log("Back button pressed");
+        }}
+      >
+        <Text style={styles.chevron}>{"<"}</Text>
+        <Text style={styles.backText}>Back</Text>
+      </Pressable>
+                <Text style={{textAlign: 'center', fontSize: 30, padding: 30, fontWeight: '200'}}>loading</Text>
             </SafeAreaView>
         )
 
     return (
-        <SafeAreaView>
+        <SafeAreaView style={styles.container}>
+            <Pressable
+        style={styles.backButton}
+        onPress={() => {
+          router.back();
+          console.log("Back button pressed");
+        }}
+      >
+        <Text style={styles.chevron}>{"<"}</Text>
+        <Text style={styles.backText}>Back</Text>
+      </Pressable>
             <View style={styles.container}>
                 <View style={styles.titleContainer}>
                     <Text style={styles.title}>Add To Cart</Text></View>
@@ -300,6 +320,22 @@ export default function ViewEligibleClassesScreen() {
 
 
 const styles = StyleSheet.create({
+
+    backButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginBottom: 10,
+      },
+      chevron: {
+        fontSize: 20,
+        color: "#007AFF",
+        marginRight: 5,
+        marginLeft: 15,
+      },
+      backText: {
+        fontSize: 16,
+        color: "#007AFF",
+      },
     overlay: {
         display: 'flex',
         flexDirection: 'column',
@@ -359,9 +395,10 @@ const styles = StyleSheet.create({
         textAlign: 'center'
     },
     container: {
-        marginTop: 50,
+        padding: 20,
+        //marginTop: 50,
         backgroundColor: '#f3f3f3',
-        alignItems: 'center',
+        //alignItems: 'center',
         flexDirection: 'column',
         justifyContent: 'center'
     },
