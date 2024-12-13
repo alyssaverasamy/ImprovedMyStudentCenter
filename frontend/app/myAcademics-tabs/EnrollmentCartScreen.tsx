@@ -114,7 +114,7 @@ export default function EnrollmentCartScreen() {
                 class_id: item.classID
               }
             });
-            showAlert();
+            showRemoveAlert();
 
           }}
           style={styles.removeIcon}
@@ -170,18 +170,26 @@ export default function EnrollmentCartScreen() {
         section_id: section.sectionID,
         class_id: section.classID
       });
-
+      console.log(response);
 
     }
   }
 
-  // alert for adding section result
-  const showAlert = () => {
+  // alert for removing section
+  const showRemoveAlert = () => {
     console.log("alert: section removed");
     Alert.alert('success', 'section removed from cart',
       [{ text: "ok" }]
     )
   };
+
+    // alert for adding section result
+    const showCheckoutAlert = () => {
+      console.log("alert: cart checked out");
+      Alert.alert('success', 'you have been enrolled',
+        [{ text: "ok" }]
+      )
+    };
 
   // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
   const formatTime = (input: string) => {
@@ -232,9 +240,8 @@ export default function EnrollmentCartScreen() {
       <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
         <Text>are you sure you want to enroll in the following classes?</Text>
         <FlatList data={cart} renderItem={renderClassItemConfirm}></FlatList>
-        <TouchableOpacity onPress={enroll} style={[styles.overlayButton, { backgroundColor: '#85AAF5' }]}><Text style={[styles.overlayButtonText, { color: '#fff' }]}>yes, enroll</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => {enroll(); toggleOverlay(); showCheckoutAlert();}} style={[styles.overlayButton, { backgroundColor: '#85AAF5' }]}><Text style={[styles.overlayButtonText, { color: '#fff' }]}>yes, enroll</Text></TouchableOpacity>
         <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: '#f32f2f', borderWidth: 2, backgroundColor: '#fff' }]}><Text style={[styles.overlayButtonText, { color: '#f32f2f' }]}>cancel</Text></TouchableOpacity>
-        {/* <Button title="bye" onPress={toggleOverlay}></Button> */}
       </Overlay>
     </SafeAreaView>
   );
