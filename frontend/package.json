@@ -46,6 +46,7 @@
     "react-native-svg-transformer": "^1.5.0",
     "react-native-vector-icons": "^10.2.0",
     "react-native-web": "~0.19.13",
+    "simple-statistics": "^7.8.8",
     "victory": "^37.3.2",
     "victory-native": "^37.0.3-next.0"
   },

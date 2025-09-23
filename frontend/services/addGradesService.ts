@@ -5,6 +5,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Axios from "axios";
 import { api } from "../constants/apiLinks";
+import { calculatePassFailProbability, ProbabilityResult } from "./probabilityService";
 
 export type Evaluation = {
     evaluation: string;
@@ -90,10 +91,16 @@ export const saveEvaluations = async (studentID: string, updatedClasses: Current
     }
 };
 
-// Calculate the current grade
+// Calculate the current grade with probability analysis
 export const calculateCurrentGrade = (
     evaluations: Evaluation[]
-): { grade: string; isPredicted: boolean; message?: string; trustworthiness?: string } => {
+): {
+    grade: string;
+    isPredicted: boolean;
+    message?: string;
+    trustworthiness?: string;
+    probabilityAnalysis?: ProbabilityResult;
+} => {
     if (evaluations.length === 0) {
         return { grade: "N/A", isPredicted: false, message: "No evaluations available." };
     }
@@ -134,9 +141,11 @@ export const calculateCurrentGrade = (
 
     // If all grades are entered, calculate the actual weighted grade
     if (gradeCount === evaluations.length) {
+        const probabilityAnalysis = calculatePassFailProbability(evaluations);
         return {
             grade: weightedSum.toFixed(2),
             isPredicted: false,
+            probabilityAnalysis,
         };
     }
 
@@ -156,10 +165,14 @@ export const calculateCurrentGrade = (
         const trustworthinessRatio = enteredWeight / (enteredWeight + missingWeight);
         const trustworthiness = (trustworthinessRatio * 100).toFixed(1); // Convert to percentage
 
+        // Calculate probability analysis for predictions
+        const probabilityAnalysis = calculatePassFailProbability(evaluations);
+
         return {
             grade: weightedSum.toFixed(1),
             isPredicted: true,
             trustworthiness: `${trustworthiness}%`,
+            probabilityAnalysis,
         };
     }
 

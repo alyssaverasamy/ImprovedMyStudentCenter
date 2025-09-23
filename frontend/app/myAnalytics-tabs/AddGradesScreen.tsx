@@ -111,7 +111,7 @@ export default function AddGradesScreen() {
 
     const renderClassCard = (currentClass: CurrentClass) => {
         const evaluations = [...currentClass.tests, ...currentClass.assignments];
-        const { grade, isPredicted, message, trustworthiness } = calculateCurrentGrade(evaluations);
+        const { grade, isPredicted, message, trustworthiness, probabilityAnalysis } = calculateCurrentGrade(evaluations);
 
         return (
             <View key={currentClass.class.id} style={styles.classCard}>
@@ -122,12 +122,30 @@ export default function AddGradesScreen() {
                 ) : (
                     <>
                         <Text style={styles.currentGrade}>
-                            {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}
+                            {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}%
                         </Text>
                         {isPredicted && trustworthiness && (
                             <Text style={styles.trustworthiness}>
                                 Trustworthiness: {trustworthiness}
                             </Text>
+                        )}
+
+                        {/* Pass/Fail Probability Analysis */}
+                        {probabilityAnalysis && (
+                            <View style={styles.probabilityContainer}>
+                                <Text style={[styles.passProb, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
+                                    Pass Probability: {(probabilityAnalysis.passProb * 100).toFixed(1)}%
+                                </Text>
+                                <Text style={styles.gradeNeeded}>
+                                    Grade needed to pass: {probabilityAnalysis.gradeNeededToPass.toFixed(1)}%
+                                </Text>
+                                <Text style={[styles.riskLevel, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
+                                    Risk Level: {probabilityAnalysis.riskLevel}
+                                </Text>
+                                <Text style={styles.confidence}>
+                                    Confidence: {probabilityAnalysis.confidenceLevel}
+                                </Text>
+                            </View>
                         )}
                     </>
                 )}
@@ -399,5 +417,33 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: "#555",
         marginTop: 5,
+    },
+    probabilityContainer: {
+        marginTop: 15,
+        padding: 10,
+        backgroundColor: "#f8f9fa",
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#e9ecef",
+    },
+    passProb: {
+        fontSize: 16,
+        fontWeight: "bold",
+        marginBottom: 4,
+    },
+    gradeNeeded: {
+        fontSize: 14,
+        color: "#333",
+        marginBottom: 4,
+    },
+    riskLevel: {
+        fontSize: 14,
+        fontWeight: "600",
+        marginBottom: 4,
+    },
+    confidence: {
+        fontSize: 12,
+        color: "#666",
+        fontStyle: "italic",
     },
 });
