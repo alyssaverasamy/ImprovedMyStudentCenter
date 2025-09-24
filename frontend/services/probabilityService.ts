@@ -30,13 +30,13 @@ export interface ProbabilityResult {
 /**
  * Calculate pass/fail probability using Monte Carlo simulation and statistical analysis
  * @param evaluations Array of tests and assignments with weights and grades
- * @param passingGrade Minimum grade needed to pass (default: 60)
+ * @param passingGrade Minimum grade needed to pass (default: 50)
  * @param totalWeightExpected Total weight for the course (default: 100)
  * @returns Detailed probability analysis
  */
 export const calculatePassFailProbability = (
   evaluations: Evaluation[],
-  passingGrade: number = 60,
+  passingGrade: number = 50,
   totalWeightExpected: number = 100
 ): ProbabilityResult => {
 

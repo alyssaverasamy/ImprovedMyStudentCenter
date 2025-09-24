@@ -108,10 +108,36 @@ export default function AddGradesScreen() {
         console.log("Updated Evaluations:", updatedClasses);
     };
 
+    const handleExamChange = (
+        examType: "midterm" | "final",
+        field: "weight" | "grade",
+        value: string
+    ) => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+
+        const updatedClasses = [...currentClasses];
+        updatedClasses[activeClassIndex][examType][field] = value;
+
+        // Trigger re-render with updated state
+        setCurrentClasses(updatedClasses);
+
+        // Save to storage
+        saveEvaluations(studentID, updatedClasses);
+
+        // Log updated state
+        console.log("Updated Evaluations:", updatedClasses);
+    };
 
     const renderClassCard = (currentClass: CurrentClass) => {
-        const evaluations = [...currentClass.tests, ...currentClass.assignments];
-        const { grade, isPredicted, message, trustworthiness, probabilityAnalysis } = calculateCurrentGrade(evaluations);
+        console.log('Class data:', currentClass);
+        console.log('Midterm:', currentClass.midterm);
+        console.log('Final:', currentClass.final);
+
+        const evaluations = [currentClass.midterm, currentClass.final, ...currentClass.tests, ...currentClass.assignments].filter(Boolean);
+        const { grade, isPredicted, message, trustworthiness, probabilityAnalysis, rule50Validation } = calculateCurrentGrade(evaluations);
 
         return (
             <View key={currentClass.class.id} style={styles.classCard}>
@@ -128,6 +154,35 @@ export default function AddGradesScreen() {
                             <Text style={styles.trustworthiness}>
                                 Trustworthiness: {trustworthiness}
                             </Text>
+                        )}
+
+                        {/* 50/50 Rule Validation */}
+                        {rule50Validation && (
+                            <View style={[styles.probabilityContainer, { marginTop: 10 }]}>
+                                <Text style={[styles.ruleTitle, { color: rule50Validation.isValid ? '#22c55e' : '#ef4444' }]}>
+                                    Sheridan 50/50 Rule: {rule50Validation.isValid ? "PASSED" : "VIOLATED"}
+                                </Text>
+                                {!rule50Validation.isValid && rule50Validation.message && (
+                                    <Text style={[styles.ruleError, { color: '#ef4444' }]}>
+                                        {rule50Validation.message}
+                                    </Text>
+                                )}
+                                {rule50Validation.examAvg !== undefined && (
+                                    <Text style={styles.ruleDetail}>
+                                        Exam Average: {rule50Validation.examAvg.toFixed(1)}%
+                                    </Text>
+                                )}
+                                {rule50Validation.otherAvg !== undefined && (
+                                    <Text style={styles.ruleDetail}>
+                                        Other Work Average: {rule50Validation.otherAvg.toFixed(1)}%
+                                    </Text>
+                                )}
+                                {rule50Validation.overallAvg !== undefined && (
+                                    <Text style={styles.ruleDetail}>
+                                        Overall Average: {rule50Validation.overallAvg.toFixed(1)}%
+                                    </Text>
+                                )}
+                            </View>
                         )}
 
                         {/* Pass/Fail Probability Analysis */}
@@ -153,6 +208,60 @@ export default function AddGradesScreen() {
         );
     };
 
+
+    const renderExamSection = () => {
+        const activeClass = currentClasses[activeClassIndex];
+        if (!activeClass) return null;
+
+        return (
+            <View style={styles.section}>
+                <Text style={styles.sectionHeader}>Exams</Text>
+                <View style={styles.tableRow}>
+                    <Text style={[styles.tableColumn, styles.columnHeader]}>Evaluation</Text>
+                    <Text style={[styles.tableColumn, styles.columnHeader]}>Weight</Text>
+                    <Text style={[styles.tableColumn, styles.columnHeader]}>Grade</Text>
+                </View>
+
+                {/* Midterm Row */}
+                <View style={styles.tableRow}>
+                    <Text style={styles.tableColumn}>{activeClass.midterm.evaluation}</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Weight"
+                        keyboardType="numeric"
+                        value={activeClass.midterm.weight}
+                        onChangeText={(text) => handleExamChange("midterm", "weight", text)}
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Grade (Optional)"
+                        keyboardType="numeric"
+                        value={activeClass.midterm.grade}
+                        onChangeText={(text) => handleExamChange("midterm", "grade", text)}
+                    />
+                </View>
+
+                {/* Final Row */}
+                <View style={styles.tableRow}>
+                    <Text style={styles.tableColumn}>{activeClass.final.evaluation}</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Weight"
+                        keyboardType="numeric"
+                        value={activeClass.final.weight}
+                        onChangeText={(text) => handleExamChange("final", "weight", text)}
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Grade (Optional)"
+                        keyboardType="numeric"
+                        value={activeClass.final.grade}
+                        onChangeText={(text) => handleExamChange("final", "grade", text)}
+                    />
+                </View>
+            </View>
+        );
+    };
 
     const renderEvaluationSection = (type: "tests" | "assignments") => {
         const activeClass = currentClasses[activeClassIndex];
@@ -246,8 +355,11 @@ export default function AddGradesScreen() {
                             <Text style={styles.arrowText}>{">"}</Text>
                         </Pressable>
                     </View>
-                    {renderEvaluationSection("tests")}
-                    {renderEvaluationSection("assignments")}
+                    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+                        {renderExamSection()}
+                        {renderEvaluationSection("tests")}
+                        {renderEvaluationSection("assignments")}
+                    </ScrollView>
                 </View>
             ) : (
                 <Text style={styles.noClasses}>No current classes found.</Text>
@@ -445,5 +557,20 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: "#666",
         fontStyle: "italic",
+    },
+    ruleTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        marginBottom: 6,
+    },
+    ruleError: {
+        fontSize: 14,
+        fontWeight: "600",
+        marginBottom: 4,
+    },
+    ruleDetail: {
+        fontSize: 13,
+        color: "#333",
+        marginBottom: 2,
     },
 });
