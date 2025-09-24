@@ -13,6 +13,7 @@ import {
     loadEvaluations,
     fetchCurrentClasses,
     calculateCurrentGrade,
+    calculateDropClassImpact,
     CurrentClass,
 } from "../../services/addGradesService";
 
@@ -21,6 +22,7 @@ export default function DetailedAnalyticsScreen() {
     const { activeClassIndex } = useLocalSearchParams();
     const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [dropImpact, setDropImpact] = useState<any>(null);
 
     const classIndex = activeClassIndex ? parseInt(activeClassIndex as string) : 0;
 
@@ -34,6 +36,16 @@ export default function DetailedAnalyticsScreen() {
             try {
                 const classes = await loadEvaluations(studentID, () => fetchCurrentClasses(studentID));
                 setCurrentClasses(classes);
+
+                // Calculate drop impact once classes are loaded
+                if (classes.length > 0 && classIndex < classes.length) {
+                    try {
+                        const impact = await calculateDropClassImpact(classes, classIndex, studentID);
+                        setDropImpact(impact);
+                    } catch (impactErr) {
+                        console.error("Error calculating drop impact:", impactErr);
+                    }
+                }
             } catch (err) {
                 console.error(err);
                 setError("Error loading class data. Please try again.");
@@ -41,7 +53,7 @@ export default function DetailedAnalyticsScreen() {
         };
 
         loadData();
-    }, [studentID]);
+    }, [studentID, classIndex]);
 
     if (currentClasses.length === 0) {
         return (
@@ -168,13 +180,62 @@ export default function DetailedAnalyticsScreen() {
                                 </View>
                             )}
 
-                            {/* What-If Scenarios Section - Placeholder for future implementation */}
+                            {/* Drop Class Impact Analysis */}
                             <View style={styles.section}>
-                                <Text style={styles.sectionTitle}>What-If Scenarios</Text>
-                                <Text style={styles.comingSoon}>
-                                    Interactive scenario testing coming soon!
-                                </Text>
-                            </View>
+                                <Text style={styles.sectionTitle}>Drop Class Analysis</Text>
+
+                                {dropImpact ? (
+                                    <View style={styles.dropAnalysisContainer}>
+                                        {/* Current Scenario */}
+                                        <View style={styles.scenarioSection}>
+                                            <Text style={styles.scenarioTitle}>Current Scenario (Keep Class)</Text>
+                                            <Text style={styles.scenarioDetail}>
+                                                Predicted Class Grade: {dropImpact.currentScenario.predictedClassGrade}%
+                                            </Text>
+                                            <Text style={styles.scenarioDetail}>
+                                                Term GPA: {dropImpact.currentScenario.termGPA.toFixed(2)}
+                                            </Text>
+                                            <Text style={styles.scenarioDetail}>
+                                                Cumulative GPA: {dropImpact.currentScenario.cumulativeGPA.toFixed(2)}
+                                            </Text>
+                                        </View>
+
+                                        {/* Drop Scenario */}
+                                        <View style={styles.scenarioSection}>
+                                            <Text style={styles.scenarioTitle}>Drop Scenario (Drop This Class)</Text>
+                                            <Text style={styles.scenarioDetail}>
+                                                Term GPA: {dropImpact.dropScenario.termGPA.toFixed(2)}
+                                                <Text style={[styles.impactIndicator, { color: dropImpact.impact.termGPAChange >= 0 ? '#22c55e' : '#ef4444' }]}>
+                                                    {dropImpact.impact.termGPAChange >= 0 ? ' (+' : ' ('}
+                                                    {Math.abs(dropImpact.impact.termGPAChange).toFixed(2)})
+                                                </Text>
+                                            </Text>
+                                            <Text style={styles.scenarioDetail}>
+                                                Cumulative GPA: {dropImpact.dropScenario.cumulativeGPA.toFixed(2)}
+                                                <Text style={[styles.impactIndicator, { color: dropImpact.impact.cumulativeGPAChange >= 0 ? '#22c55e' : '#ef4444' }]}>
+                                                    {dropImpact.impact.cumulativeGPAChange >= 0 ? ' (+' : ' ('}
+                                                    {Math.abs(dropImpact.impact.cumulativeGPAChange).toFixed(2)})
+                                                </Text>
+                                            </Text>
+                                            <Text style={styles.scenarioDetail}>
+                                                Credit Hours Lost: {dropImpact.dropScenario.creditHoursLost}
+                                            </Text>
+                                        </View>
+
+                                        {/* Recommendation */}
+                                        <View style={styles.recommendationSection}>
+                                            <Text style={styles.recommendationTitle}>Recommendation</Text>
+                                            <Text style={[styles.recommendationText, {
+                                                color: dropImpact.impact.termGPAChange > 0.1 ? '#22c55e' :
+                                                       dropImpact.impact.termGPAChange < -0.1 ? '#ef4444' : '#f59e0b'
+                                            }]}>
+                                                {dropImpact.impact.recommendation}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                ) : (
+                                    <Text style={styles.comingSoon}>Loading drop class analysis...</Text>
+                                )}</View>
                         </>
                     )}
                 </View>
@@ -330,5 +391,53 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: "#999",
         marginTop: 50,
+    },
+    dropAnalysisContainer: {
+        backgroundColor: "#f8f9fa",
+        borderRadius: 12,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#e9ecef",
+    },
+    scenarioSection: {
+        marginBottom: 15,
+        paddingBottom: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: "#e9ecef",
+    },
+    scenarioTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#333",
+        marginBottom: 8,
+    },
+    scenarioDetail: {
+        fontSize: 14,
+        color: "#555",
+        marginBottom: 4,
+        lineHeight: 20,
+    },
+    impactIndicator: {
+        fontSize: 12,
+        fontWeight: "600",
+    },
+    recommendationSection: {
+        backgroundColor: "#fff",
+        borderRadius: 8,
+        padding: 12,
+        borderWidth: 1,
+        borderColor: "#ddd",
+        marginTop: 5,
+    },
+    recommendationTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#333",
+        marginBottom: 6,
+    },
+    recommendationText: {
+        fontSize: 14,
+        fontWeight: "600",
+        textAlign: "center",
     },
 });

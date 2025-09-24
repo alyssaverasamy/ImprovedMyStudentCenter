@@ -32,6 +32,206 @@ export type CurrentClass = {
     assignments: Evaluation[];
 };
 
+export type DropImpactAnalysis = {
+    currentScenario: {
+        predictedClassGrade: string;
+        termGPA: number;
+        cumulativeGPA: number;
+    };
+    dropScenario: {
+        termGPA: number;
+        cumulativeGPA: number;
+        creditHoursLost: number;
+    };
+    impact: {
+        termGPAChange: number;
+        cumulativeGPAChange: number;
+        recommendation: string;
+    };
+};
+
+// Convert numerical grade to GPA points (Sheridan scale)
+const convertToGradePoint = (numericalGrade: number): number => {
+    if (numericalGrade >= 95) return 4.0;
+    if (numericalGrade >= 85) return 3.8;
+    if (numericalGrade >= 80) return 3.6;
+    if (numericalGrade >= 75) return 3.3;
+    if (numericalGrade >= 70) return 3.0;
+    if (numericalGrade >= 65) return 2.5;
+    if (numericalGrade >= 60) return 2.0;
+    if (numericalGrade >= 55) return 1.5;
+    if (numericalGrade >= 50) return 1.0;
+    return 0.0;
+};
+
+// Calculate drop class impact analysis
+export const calculateDropClassImpact = async (
+    currentClasses: CurrentClass[],
+    targetClassIndex: number,
+    studentID: string
+): Promise<DropImpactAnalysis> => {
+    const targetClass = currentClasses[targetClassIndex];
+    const otherClasses = currentClasses.filter((_, index) => index !== targetClassIndex);
+
+    // Calculate current scenario (with target class)
+    const targetEvaluations = [
+        targetClass.midterm,
+        targetClass.final,
+        ...targetClass.tests,
+        ...targetClass.assignments
+    ].filter(Boolean);
+
+    const { grade: predictedGrade } = calculateCurrentGrade(targetEvaluations);
+    const predictedClassGrade = predictedGrade === "N/A" ? 0 : parseFloat(predictedGrade);
+
+    // Assume 3 credit hours per class (standard)
+    const creditHours = 3;
+
+    // Calculate term GPA with all classes
+    let totalGradePoints = 0;
+    let totalCreditHours = 0;
+    let validClassCount = 0;
+
+    // Add target class to calculations
+    if (predictedClassGrade > 0) {
+        totalGradePoints += convertToGradePoint(predictedClassGrade) * creditHours;
+        totalCreditHours += creditHours;
+        validClassCount++;
+    }
+
+    // Add other classes
+    otherClasses.forEach(classItem => {
+        const evaluations = [
+            classItem.midterm,
+            classItem.final,
+            ...classItem.tests,
+            ...classItem.assignments
+        ].filter(Boolean);
+
+        const { grade } = calculateCurrentGrade(evaluations);
+        const classGrade = grade === "N/A" ? 0 : parseFloat(grade);
+
+        if (classGrade > 0) {
+            totalGradePoints += convertToGradePoint(classGrade) * creditHours;
+            totalCreditHours += creditHours;
+            validClassCount++;
+        }
+    });
+
+    const currentTermGPA = totalCreditHours > 0 ? totalGradePoints / totalCreditHours : 0;
+
+    // Calculate drop scenario (without target class)
+    let dropGradePoints = 0;
+    let dropCreditHours = 0;
+    let dropValidCount = 0;
+
+    otherClasses.forEach(classItem => {
+        const evaluations = [
+            classItem.midterm,
+            classItem.final,
+            ...classItem.tests,
+            ...classItem.assignments
+        ].filter(Boolean);
+
+        const { grade } = calculateCurrentGrade(evaluations);
+        const classGrade = grade === "N/A" ? 0 : parseFloat(grade);
+
+        if (classGrade > 0) {
+            dropGradePoints += convertToGradePoint(classGrade) * creditHours;
+            dropCreditHours += creditHours;
+            dropValidCount++;
+        }
+    });
+
+    const dropTermGPA = dropCreditHours > 0 ? dropGradePoints / dropCreditHours : 0;
+
+    // Fetch historical GPA data to calculate proper cumulative GPA
+    let currentCumulativeGPA = 0;
+    let dropCumulativeGPA = 0;
+
+    try {
+        const response = await Axios.get(`${api}/student/${studentID}/gpa/all`);
+        const historicalTerms = response.data || [];
+
+        // Calculate cumulative GPA including current term (current scenario)
+        let cumulativeGradePoints = 0;
+        let cumulativeCreditHours = 0;
+
+        // Add historical terms
+        historicalTerms.forEach((term: any) => {
+            // Estimate credit hours per term (3 credits * number of courses, assume 5 courses per term)
+            const termCredits = 15; // Simplified assumption
+            const termGradePoints = term.term_gpa * termCredits;
+            cumulativeGradePoints += termGradePoints;
+            cumulativeCreditHours += termCredits;
+        });
+
+        // Add current term with target class (current scenario)
+        if (totalCreditHours > 0) {
+            cumulativeGradePoints += totalGradePoints;
+            cumulativeCreditHours += totalCreditHours;
+        }
+        currentCumulativeGPA = cumulativeCreditHours > 0 ? cumulativeGradePoints / cumulativeCreditHours : 0;
+
+        // Calculate cumulative GPA for drop scenario
+        let dropCumulativeGradePoints = 0;
+        let dropCumulativeCreditHours = 0;
+
+        // Add historical terms (same as before)
+        historicalTerms.forEach((term: any) => {
+            const termCredits = 15;
+            const termGradePoints = term.term_gpa * termCredits;
+            dropCumulativeGradePoints += termGradePoints;
+            dropCumulativeCreditHours += termCredits;
+        });
+
+        // Add current term without target class (drop scenario)
+        if (dropCreditHours > 0) {
+            dropCumulativeGradePoints += dropGradePoints;
+            dropCumulativeCreditHours += dropCreditHours;
+        }
+        dropCumulativeGPA = dropCumulativeCreditHours > 0 ? dropCumulativeGradePoints / dropCumulativeCreditHours : 0;
+
+    } catch (error) {
+        console.error("Error fetching historical GPA data:", error);
+        // Fallback to term GPA if historical data unavailable
+        currentCumulativeGPA = currentTermGPA;
+        dropCumulativeGPA = dropTermGPA;
+    }
+
+    // Calculate impact
+    const termGPAChange = dropTermGPA - currentTermGPA;
+    const cumulativeGPAChange = dropCumulativeGPA - currentCumulativeGPA;
+
+    // Generate recommendation
+    let recommendation = "";
+    if (termGPAChange > 0.1) {
+        recommendation = "Consider dropping - would improve GPA";
+    } else if (termGPAChange < -0.1) {
+        recommendation = "Keep class - dropping would hurt GPA";
+    } else {
+        recommendation = "Minimal impact either way";
+    }
+
+    return {
+        currentScenario: {
+            predictedClassGrade: predictedGrade,
+            termGPA: Math.round(currentTermGPA * 100) / 100,
+            cumulativeGPA: Math.round(currentCumulativeGPA * 100) / 100,
+        },
+        dropScenario: {
+            termGPA: Math.round(dropTermGPA * 100) / 100,
+            cumulativeGPA: Math.round(dropCumulativeGPA * 100) / 100,
+            creditHoursLost: creditHours,
+        },
+        impact: {
+            termGPAChange: Math.round(termGPAChange * 100) / 100,
+            cumulativeGPAChange: Math.round(cumulativeGPAChange * 100) / 100,
+            recommendation,
+        },
+    };
+};
+
 // Generate storage key for AsyncStorage
 const getStorageKey = (studentID: string) => `evaluations_${studentID}`;
 

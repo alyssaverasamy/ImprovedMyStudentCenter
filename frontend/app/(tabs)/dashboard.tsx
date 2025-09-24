@@ -165,11 +165,6 @@ export default function DashboardScreen() {
         {/* My Academics Section */}
         <View style={styles.sectionHeaderContainer}>
           <Text style={styles.sectionHeader}>myAcademics</Text>
-          <Link href="/myAcademics" asChild>
-            <TouchableOpacity style={styles.seeAllButton}>
-              <Text style={styles.seeAllText}>See All</Text>
-            </TouchableOpacity>
-          </Link>
         </View>
         <FlatList
           data={myAcademicsCards}
@@ -183,11 +178,6 @@ export default function DashboardScreen() {
         {/* My Analytics Section */}
         <View style={styles.sectionHeaderContainer}>
           <Text style={styles.sectionHeader}>myAnalytics</Text>
-          <Link href="/myAnalytics" asChild>
-            <TouchableOpacity style={styles.seeAllButton}>
-              <Text style={styles.seeAllText}>See All</Text>
-            </TouchableOpacity>
-          </Link>
         </View>
         <FlatList
           data={myAnalyticsCards}
@@ -201,11 +191,6 @@ export default function DashboardScreen() {
         {/* My Financials Section */}
         <View style={styles.sectionHeaderContainer}>
           <Text style={styles.sectionHeader}>myFinancials</Text>
-          <Link href="/myAnalytics" asChild>
-            <TouchableOpacity style={styles.seeAllButton}>
-              <Text style={styles.seeAllText}>See All</Text>
-            </TouchableOpacity>
-          </Link>
         </View>
         <FlatList
           data={myFinancialsCards}
