@@ -22,8 +22,22 @@ export default function DashboardScreen() {
 
   // Functional cards for myAnalytics
   const myAnalyticsCards: Card[] = [
-    { title: 'GPA Tracker', description: 'View your GPA trends', link: '/myAnalytics-tabs/GPATrackerScreen', color: '#ffffff', icon: '📈' },
-    { title: 'Class Analytics', description: 'View and manage class performance', link: '/myAnalytics-tabs/ClassAnalyticsScreen', color: '#ffffff', icon: '📋' },
+    {
+      title: 'Class Analytics',
+      description: 'View and manage class performance',
+      detailedDescription: 'Advanced grade analysis with Sheridan\'s 50/50 rule validation, pass probability calculations, and scenario testing',
+      link: '/myAnalytics-tabs/ClassAnalyticsScreen',
+      color: '#ffffff',
+      icon: '📋'
+    },
+    {
+      title: 'GPA Tracker',
+      description: 'View your GPA trends',
+      detailedDescription: 'Track your cumulative GPA over time with detailed term breakdowns and predictive analytics',
+      link: '/myAnalytics-tabs/GPATrackerScreen',
+      color: '#ffffff',
+      icon: '📈'
+    },
     { title: 'coming soon 3', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📊' },
     { title: 'coming soon 4', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📜' },
   ];
@@ -47,9 +61,51 @@ export default function DashboardScreen() {
 
     // Define card height based on section
     const cardHeight =
-      section === 'mySchedule' ? 110 : section === 'myAcademics' ? 100 : section === 'myFinancials' ? 110 : 180;
+      section === 'mySchedule' ? 110 : section === 'myAcademics' ? 100 : section === 'myAnalytics' ? 160 : section === 'myFinancials' ? 110 : 180;
     const cardWidth =
       section === 'mySchedule' ? 369 : section === 'myAcademics' ? 240 : section === 'myFinancials' ? 220 : 260;
+
+    // Special layout for myAnalytics
+    if (section === 'myAnalytics') {
+      return (
+        <Link href={item.link} asChild>
+          <TouchableOpacity
+            style={{
+              ...styles.card,
+              backgroundColor: item.color,
+              height: cardHeight,
+              width: cardWidth,
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+            }}
+          >
+            {/* Top section: Icon + Title & Brief Description */}
+            <View style={styles.analyticsTopRow}>
+              {item.icon && (
+                <View style={[styles.iconCircle, { backgroundColor: circleColor }]}>
+                  <Image
+                    source={item.icon}
+                    style={styles.iconImage}
+                    resizeMode="contain"
+                  />
+                </View>
+              )}
+              <View style={styles.analyticsTitleSection}>
+                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={styles.analyticsBriefDescription}>{item.description}</Text>
+              </View>
+            </View>
+
+            {/* Detailed description below */}
+            {item.detailedDescription && (
+              <Text style={styles.analyticsDescription}>{item.detailedDescription}</Text>
+            )}
+          </TouchableOpacity>
+        </Link>
+      );
+    }
+
+    // Default layout for other sections
     return (
       <Link href={item.link} asChild>
         <TouchableOpacity
@@ -263,7 +319,7 @@ const styles = StyleSheet.create({
     borderRadius: 25, // Makes the background circular
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16, // Adds spacing between the icon and text
+    marginRight: 12, // Reduced spacing between icon and text
   },
   iconImage: {
     width: 27, // Shrink the icon size
@@ -272,7 +328,7 @@ const styles = StyleSheet.create({
   card: {
     width: 220,
     padding: 16,
-    borderRadius: 42,
+    borderRadius: 24, // Reduced corner radius
     marginHorizontal: 8,
     elevation: 5,
     flexDirection: 'row', // Align icon and text horizontally
@@ -280,15 +336,40 @@ const styles = StyleSheet.create({
   },
   cardTextContainer: {
     flex: 1, // Allow text container to take up remaining space
+    marginLeft: 4, // Small gap between icon and text
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#000000',
+    lineHeight: 20,
   },
   cardDescription: {
+    fontSize: 12,
+    color: '#666666', // Grayed out text
+    marginTop: 4,
+    lineHeight: 16,
+  },
+  analyticsTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 10,
+  },
+  analyticsTitleSection: {
+    flex: 1,
+    marginLeft: 4,
+  },
+  analyticsBriefDescription: {
     fontSize: 14,
     color: '#333333',
-    marginTop: 4,
+    lineHeight: 18,
+    marginTop: 2,
+    paddingLeft: 0,
+  },
+  analyticsDescription: {
+    fontSize: 12,
+    color: '#666666',
+    lineHeight: 16,
+    paddingLeft: 0, // Start from left edge
   },
 });
