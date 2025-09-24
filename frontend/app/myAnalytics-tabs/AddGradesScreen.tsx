@@ -1,17 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
     StyleSheet,
     ScrollView,
-    Dimensions,
     SafeAreaView,
-    Button,
     TextInput,
     Pressable,
 } from "react-native";
 import { useUser } from "../../services/UserContext";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import {
     loadEvaluations,
@@ -25,14 +23,14 @@ import {
     Evaluation,
 } from "../../services/addGradesService";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-
 export default function AddGradesScreen() {
     const { studentID } = useUser();
+    const { activeClassIndex: initialClassIndex } = useLocalSearchParams();
     const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
-    const [activeClassIndex, setActiveClassIndex] = useState(0);
+    const [currentClass, setCurrentClass] = useState<CurrentClass | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const scrollViewRef = useRef<ScrollView>(null);
+
+    const classIndex = initialClassIndex ? parseInt(initialClassIndex as string) : 0;
 
     useEffect(() => {
         if (!studentID) {
@@ -44,6 +42,9 @@ export default function AddGradesScreen() {
             try {
                 const classes = await loadEvaluations(studentID, () => fetchCurrentClasses(studentID));
                 setCurrentClasses(classes);
+                if (classes[classIndex]) {
+                    setCurrentClass(classes[classIndex]);
+                }
             } catch (err) {
                 console.error(err);
                 setError("Error loading evaluations. Please try again.");
@@ -60,8 +61,9 @@ export default function AddGradesScreen() {
             return;
         }
 
-        const updatedClasses = addEvaluation(currentClasses, activeClassIndex, type);
+        const updatedClasses = addEvaluation(currentClasses, classIndex, type);
         setCurrentClasses(updatedClasses);
+        setCurrentClass(updatedClasses[classIndex]);
         saveEvaluations(studentID, updatedClasses);
     };
 
@@ -71,17 +73,10 @@ export default function AddGradesScreen() {
             return;
         }
 
-        const updatedClasses = removeEvaluation(currentClasses, activeClassIndex, type, index);
+        const updatedClasses = removeEvaluation(currentClasses, classIndex, type, index);
         setCurrentClasses(updatedClasses);
+        setCurrentClass(updatedClasses[classIndex]);
         saveEvaluations(studentID, updatedClasses);
-    };
-
-    const handleNavigateCard = (direction: "left" | "right") => {
-        const newIndex = navigateCard(activeClassIndex, direction, currentClasses.length);
-        setActiveClassIndex(newIndex);
-        const cardWidth = SCREEN_WIDTH - 120;
-        const offsetX = newIndex * (cardWidth + 120);
-        scrollViewRef.current?.scrollTo({ x: offsetX, animated: true });
     };
 
     const handleEvaluationChange = (
@@ -96,16 +91,11 @@ export default function AddGradesScreen() {
         }
 
         const updatedClasses = [...currentClasses];
-        updatedClasses[activeClassIndex][type][index][field] = value;
+        updatedClasses[classIndex][type][index][field] = value;
 
-        // Trigger re-render with updated state
         setCurrentClasses(updatedClasses);
-
-        // Save to storage
+        setCurrentClass(updatedClasses[classIndex]);
         saveEvaluations(studentID, updatedClasses);
-
-        // Log updated state
-        console.log("Updated Evaluations:", updatedClasses);
     };
 
     const handleExamChange = (
@@ -119,99 +109,28 @@ export default function AddGradesScreen() {
         }
 
         const updatedClasses = [...currentClasses];
-        updatedClasses[activeClassIndex][examType][field] = value;
+        updatedClasses[classIndex][examType][field] = value;
 
-        // Trigger re-render with updated state
         setCurrentClasses(updatedClasses);
-
-        // Save to storage
+        setCurrentClass(updatedClasses[classIndex]);
         saveEvaluations(studentID, updatedClasses);
-
-        // Log updated state
-        console.log("Updated Evaluations:", updatedClasses);
     };
 
     const renderClassCard = (currentClass: CurrentClass) => {
-        console.log('Class data:', currentClass);
-        console.log('Midterm:', currentClass.midterm);
-        console.log('Final:', currentClass.final);
-
-        const evaluations = [currentClass.midterm, currentClass.final, ...currentClass.tests, ...currentClass.assignments].filter(Boolean);
-        const { grade, isPredicted, message, trustworthiness, probabilityAnalysis, rule50Validation } = calculateCurrentGrade(evaluations);
-
         return (
             <View key={currentClass.class.id} style={styles.classCard}>
                 <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
                 <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
-                {message ? (
-                    <Text style={styles.error}>{message}</Text>
-                ) : (
-                    <>
-                        <Text style={styles.currentGrade}>
-                            {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}%
-                        </Text>
-                        {isPredicted && trustworthiness && (
-                            <Text style={styles.trustworthiness}>
-                                Trustworthiness: {trustworthiness}
-                            </Text>
-                        )}
-
-                        {/* 50/50 Rule Validation */}
-                        {rule50Validation && (
-                            <View style={[styles.probabilityContainer, { marginTop: 10 }]}>
-                                <Text style={[styles.ruleTitle, { color: rule50Validation.isValid ? '#22c55e' : '#ef4444' }]}>
-                                    Sheridan 50/50 Rule: {rule50Validation.isValid ? "PASSED" : "VIOLATED"}
-                                </Text>
-                                {!rule50Validation.isValid && rule50Validation.message && (
-                                    <Text style={[styles.ruleError, { color: '#ef4444' }]}>
-                                        {rule50Validation.message}
-                                    </Text>
-                                )}
-                                {rule50Validation.examAvg !== undefined && (
-                                    <Text style={styles.ruleDetail}>
-                                        Exam Average: {rule50Validation.examAvg.toFixed(1)}%
-                                    </Text>
-                                )}
-                                {rule50Validation.otherAvg !== undefined && (
-                                    <Text style={styles.ruleDetail}>
-                                        Other Work Average: {rule50Validation.otherAvg.toFixed(1)}%
-                                    </Text>
-                                )}
-                                {rule50Validation.overallAvg !== undefined && (
-                                    <Text style={styles.ruleDetail}>
-                                        Overall Average: {rule50Validation.overallAvg.toFixed(1)}%
-                                    </Text>
-                                )}
-                            </View>
-                        )}
-
-                        {/* Pass/Fail Probability Analysis */}
-                        {probabilityAnalysis && (
-                            <View style={styles.probabilityContainer}>
-                                <Text style={[styles.passProb, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
-                                    Pass Probability: {(probabilityAnalysis.passProb * 100).toFixed(1)}%
-                                </Text>
-                                <Text style={styles.gradeNeeded}>
-                                    Grade needed to pass: {probabilityAnalysis.gradeNeededToPass.toFixed(1)}%
-                                </Text>
-                                <Text style={[styles.riskLevel, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
-                                    Risk Level: {probabilityAnalysis.riskLevel}
-                                </Text>
-                                <Text style={styles.confidence}>
-                                    Confidence: {probabilityAnalysis.confidenceLevel}
-                                </Text>
-                            </View>
-                        )}
-                    </>
-                )}
+                <Text style={styles.inputInstructions}>
+                    Enter weights and grades for your evaluations
+                </Text>
             </View>
         );
     };
 
 
     const renderExamSection = () => {
-        const activeClass = currentClasses[activeClassIndex];
-        if (!activeClass) return null;
+        if (!currentClass) return null;
 
         return (
             <View style={styles.section}>
@@ -224,38 +143,38 @@ export default function AddGradesScreen() {
 
                 {/* Midterm Row */}
                 <View style={styles.tableRow}>
-                    <Text style={styles.tableColumn}>{activeClass.midterm.evaluation}</Text>
+                    <Text style={styles.tableColumn}>{currentClass.midterm.evaluation}</Text>
                     <TextInput
                         style={styles.input}
                         placeholder="Weight"
                         keyboardType="numeric"
-                        value={activeClass.midterm.weight}
+                        value={currentClass.midterm.weight}
                         onChangeText={(text) => handleExamChange("midterm", "weight", text)}
                     />
                     <TextInput
                         style={styles.input}
                         placeholder="Grade (Optional)"
                         keyboardType="numeric"
-                        value={activeClass.midterm.grade}
+                        value={currentClass.midterm.grade}
                         onChangeText={(text) => handleExamChange("midterm", "grade", text)}
                     />
                 </View>
 
                 {/* Final Row */}
                 <View style={styles.tableRow}>
-                    <Text style={styles.tableColumn}>{activeClass.final.evaluation}</Text>
+                    <Text style={styles.tableColumn}>{currentClass.final.evaluation}</Text>
                     <TextInput
                         style={styles.input}
                         placeholder="Weight"
                         keyboardType="numeric"
-                        value={activeClass.final.weight}
+                        value={currentClass.final.weight}
                         onChangeText={(text) => handleExamChange("final", "weight", text)}
                     />
                     <TextInput
                         style={styles.input}
                         placeholder="Grade (Optional)"
                         keyboardType="numeric"
-                        value={activeClass.final.grade}
+                        value={currentClass.final.grade}
                         onChangeText={(text) => handleExamChange("final", "grade", text)}
                     />
                 </View>
@@ -264,8 +183,7 @@ export default function AddGradesScreen() {
     };
 
     const renderEvaluationSection = (type: "tests" | "assignments") => {
-        const activeClass = currentClasses[activeClassIndex];
-        if (!activeClass) return null;
+        if (!currentClass) return null;
 
         return (
             <View style={styles.section}>
@@ -277,7 +195,7 @@ export default function AddGradesScreen() {
                     <Text style={[styles.tableColumn, styles.columnHeader]}>Weight</Text>
                     <Text style={[styles.tableColumn, styles.columnHeader]}>Grade</Text>
                 </View>
-                {activeClass[type].map((item, index) => (
+                {currentClass[type].map((item, index) => (
                     <View key={`${item.evaluation}-${index}`} style={styles.tableRow}>
                         <Pressable
                             onPress={() => handleRemoveEvaluation(type, index)}
@@ -302,13 +220,34 @@ export default function AddGradesScreen() {
                         />
                     </View>
                 ))}
-                <Button
-                    title={`Add ${type === "tests" ? "Test" : "Assignment"}`}
+                <Pressable
+                    style={styles.addButton}
                     onPress={() => handleAddEvaluation(type)}
-                />
+                >
+                    <Text style={styles.addButtonText}>
+                        Add {type === "tests" ? "Test" : "Assignment"}
+                    </Text>
+                </Pressable>
             </View>
         );
     };
+
+    if (!currentClass) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Pressable
+                    style={styles.backButton}
+                    onPress={() => router.back()}
+                >
+                    <Text style={styles.chevron}>{"<"}</Text>
+                    <Text style={styles.backText}>Back</Text>
+                </Pressable>
+                <Text style={styles.header}>Add Grades</Text>
+                {error && <Text style={styles.error}>{error}</Text>}
+                <Text style={styles.noClasses}>Loading class data...</Text>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -319,51 +258,24 @@ export default function AddGradesScreen() {
                 <Text style={styles.chevron}>{"<"}</Text>
                 <Text style={styles.backText}>Back</Text>
             </Pressable>
-            <Text style={styles.header}>Add Grades - Current Classes</Text>
-            {error && <Text style={styles.error}>{error}</Text>}
-            {currentClasses.length > 0 ? (
-                <View style={{ flex: 1 }}>
-                    <View style={styles.arrowsContainer}>
-                        <Pressable
-                            style={[styles.arrow, styles.leftArrow]}
-                            onPress={() => handleNavigateCard("left")}
-                        >
-                            <Text style={styles.arrowText}>{"<"}</Text>
-                        </Pressable>
-                        <ScrollView
-                            horizontal
-                            pagingEnabled
-                            ref={scrollViewRef}
-                            showsHorizontalScrollIndicator={false}
-                            onMomentumScrollEnd={(event) => {
-                                const cardWidth = SCREEN_WIDTH - 120;
-                                const horizontalMargin = 60;
-                                const offsetX = event.nativeEvent.contentOffset.x;
-                                const newIndex = Math.round(offsetX / (cardWidth + horizontalMargin * 2));
-                                setActiveClassIndex(newIndex);
-                            }}
-                            contentContainerStyle={styles.scrollContainer}
-                        >
-                            {currentClasses.map((entry, index) => (
-                                <View key={`${entry.class.id}-${index}`}>{renderClassCard(entry)}</View>
-                            ))}
-                        </ScrollView>
-                        <Pressable
-                            style={[styles.arrow, styles.rightArrow]}
-                            onPress={() => handleNavigateCard("right")}
-                        >
-                            <Text style={styles.arrowText}>{">"}</Text>
-                        </Pressable>
-                    </View>
-                    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-                        {renderExamSection()}
-                        {renderEvaluationSection("tests")}
-                        {renderEvaluationSection("assignments")}
-                    </ScrollView>
-                </View>
-            ) : (
-                <Text style={styles.noClasses}>No current classes found.</Text>
-            )}
+
+            <Text style={styles.header}>Add Grades</Text>
+
+            {/* Class Information Card */}
+            <View style={styles.classCard}>
+                <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
+                <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
+                <Text style={styles.inputInstructions}>
+                    Enter weights and grades for your evaluations
+                </Text>
+            </View>
+
+            {/* Input Sections */}
+            <ScrollView style={styles.inputContainer} showsVerticalScrollIndicator={false}>
+                {renderExamSection()}
+                {renderEvaluationSection("tests")}
+                {renderEvaluationSection("assignments")}
+            </ScrollView>
         </SafeAreaView>
     );
 }
@@ -398,18 +310,18 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         backgroundColor: "#f9f9f9",
-        borderRadius: 20,
+        borderRadius: 16,
         padding: 20,
-        width: SCREEN_WIDTH - 120,
-        marginHorizontal: 60,
+        marginHorizontal: 10,
+        marginBottom: 20,
         shadowColor: "#000",
         shadowOpacity: 0.1,
-        shadowRadius: 5,
+        shadowRadius: 4,
+        elevation: 2,
     },
-    scrollContainer: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
+    inputContainer: {
+        flex: 1,
+        paddingHorizontal: 10,
     },
     courseCode: {
         fontSize: 18,
@@ -429,49 +341,6 @@ const styles = StyleSheet.create({
         color: "red",
         marginBottom: 10,
         paddingHorizontal: 10,
-    },
-    arrowsContainer: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        marginBottom: 20,
-    },
-    arrow: {
-        justifyContent: "center",
-        alignItems: "center",
-        width: 40,
-        height: 40,
-        backgroundColor: "#fff",
-        borderRadius: 20,
-    },
-    leftArrow: {
-        position: "absolute",
-        left: 10,
-        zIndex: 10,
-    },
-    rightArrow: {
-        position: "absolute",
-        right: 10,
-    },
-    arrowText: {
-        fontSize: 24,
-        fontWeight: "bold",
-        color: "#007AFF",
-    },
-    pagination: {
-        flexDirection: "row",
-        justifyContent: "center",
-        marginVertical: 10,
-    },
-    dot: {
-        width: 10,
-        height: 10,
-        borderRadius: 5,
-        backgroundColor: "#ccc",
-        marginHorizontal: 5,
-    },
-    activeDot: {
-        backgroundColor: "#007AFF",
     },
     section: {
         marginTop: 20,
@@ -494,15 +363,18 @@ const styles = StyleSheet.create({
         padding: 5,
         marginHorizontal: 5,
     },
-    removeButton: {
-        marginVertical: 5,
-        justifyContent: "center",
+    addButton: {
+        backgroundColor: "#007AFF",
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        borderRadius: 8,
         alignItems: "center",
+        marginTop: 10,
     },
-    removeButtonText: {
-        color: "#FF0000", // Red text
-        fontSize: 14,
-        fontWeight: "bold",
+    addButtonText: {
+        color: "#fff",
+        fontSize: 16,
+        fontWeight: "600",
     },
     removeIcon: {
         marginRight: 10,
@@ -519,58 +391,10 @@ const styles = StyleSheet.create({
         fontSize: 14,
         textAlign: "center",
     },
-    currentGrade: {
-        fontSize: 16,
-        fontWeight: "bold",
-        marginTop: 10,
-        color: "#000000",
-    },
-    trustworthiness: {
+    inputInstructions: {
         fontSize: 14,
-        color: "#555",
-        marginTop: 5,
-    },
-    probabilityContainer: {
-        marginTop: 15,
-        padding: 10,
-        backgroundColor: "#f8f9fa",
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    passProb: {
-        fontSize: 16,
-        fontWeight: "bold",
-        marginBottom: 4,
-    },
-    gradeNeeded: {
-        fontSize: 14,
-        color: "#333",
-        marginBottom: 4,
-    },
-    riskLevel: {
-        fontSize: 14,
-        fontWeight: "600",
-        marginBottom: 4,
-    },
-    confidence: {
-        fontSize: 12,
         color: "#666",
-        fontStyle: "italic",
-    },
-    ruleTitle: {
-        fontSize: 16,
-        fontWeight: "bold",
-        marginBottom: 6,
-    },
-    ruleError: {
-        fontSize: 14,
-        fontWeight: "600",
-        marginBottom: 4,
-    },
-    ruleDetail: {
-        fontSize: 13,
-        color: "#333",
-        marginBottom: 2,
+        marginTop: 8,
+        textAlign: "center",
     },
 });

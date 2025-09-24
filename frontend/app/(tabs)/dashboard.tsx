@@ -23,7 +23,7 @@ export default function DashboardScreen() {
   // Functional cards for myAnalytics
   const myAnalyticsCards: Card[] = [
     { title: 'GPA Tracker', description: 'View your GPA trends', link: '/myAnalytics-tabs/GPATrackerScreen', color: '#ffffff', icon: '📈' },
-    { title: 'Add Grades', description: 'Input current class grades', link: '/myAnalytics-tabs/AddGradesScreen', color: '#ffffff', icon: '📋' },
+    { title: 'Class Analytics', description: 'View and manage class performance', link: '/myAnalytics-tabs/ClassAnalyticsScreen', color: '#ffffff', icon: '📋' },
     { title: 'coming soon 3', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📊' },
     { title: 'coming soon 4', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📜' },
   ];
