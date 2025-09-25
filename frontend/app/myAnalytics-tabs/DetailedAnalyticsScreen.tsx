@@ -10,7 +10,9 @@ import {
     PanResponder,
     Animated,
     Dimensions,
+    TextInput,
 } from "react-native";
+import Slider from '@react-native-community/slider';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useUser } from "../../services/UserContext";
@@ -33,6 +35,8 @@ export default function DetailedAnalyticsScreen() {
     const [showInfoModal, setShowInfoModal] = useState<boolean>(false);
     const [modalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
     const [backdropOpacity] = useState(new Animated.Value(0));
+    const [showWhatIfScenarios, setShowWhatIfScenarios] = useState<boolean>(false);
+    const [scenarioEvaluations, setScenarioEvaluations] = useState<any[]>([]);
 
     const classIndex = activeClassIndex ? parseInt(activeClassIndex as string) : 0;
 
@@ -52,6 +56,16 @@ export default function DetailedAnalyticsScreen() {
                     try {
                         const impact = await calculateDropClassImpact(classes, classIndex, studentID);
                         setDropImpact(impact);
+
+                        // Initialize scenario evaluations with current grades
+                        const currentClass = classes[classIndex];
+                        const evaluations = [
+                            currentClass.midterm,
+                            currentClass.final,
+                            ...currentClass.tests,
+                            ...currentClass.assignments
+                        ].filter(Boolean);
+                        setScenarioEvaluations([...evaluations]);
                     } catch (impactErr) {
                         console.error("Error calculating drop impact:", impactErr);
                     }
@@ -148,6 +162,19 @@ export default function DetailedAnalyticsScreen() {
             }
         },
     });
+
+    // Handle slider value changes for what-if scenarios
+    const updateScenarioGrade = (evaluationIndex: number, newGrade: string) => {
+        const updatedEvaluations = [...scenarioEvaluations];
+        updatedEvaluations[evaluationIndex] = {
+            ...updatedEvaluations[evaluationIndex],
+            grade: newGrade
+        };
+        setScenarioEvaluations(updatedEvaluations);
+    };
+
+    // Calculate scenario grade based on modified evaluations
+    const scenarioResult = calculateCurrentGrade(scenarioEvaluations);
 
     if (currentClasses.length === 0) {
         return (
@@ -277,6 +304,83 @@ export default function DetailedAnalyticsScreen() {
                                     <Text style={styles.confidence}>
                                         Confidence: {probabilityAnalysis.confidenceLevel}
                                     </Text>
+                                </View>
+                            )}
+
+                            {/* What-If Scenarios Button */}
+                            <Pressable
+                                style={[styles.dropButton, { backgroundColor: showWhatIfScenarios ? '#f59e0b' : '#007AFF' }]}
+                                onPress={() => setShowWhatIfScenarios(!showWhatIfScenarios)}
+                            >
+                                <Text style={styles.dropButtonText}>
+                                    {showWhatIfScenarios ? "Hide What-If Scenarios" : "What-If Scenarios"}
+                                </Text>
+                            </Pressable>
+
+                            {/* What-If Scenarios Section */}
+                            {showWhatIfScenarios && (
+                                <View style={styles.section}>
+                                    <Text style={styles.sectionTitle}>What-If Scenarios</Text>
+
+                                    {/* Scenario Result Display */}
+                                    <View style={styles.scenarioResultContainer}>
+                                        <Text style={styles.scenarioResultTitle}>Scenario Overall Grade:</Text>
+                                        <Text style={styles.scenarioResultGrade}>
+                                            {scenarioResult.grade}%
+                                            {scenarioResult.isPredicted && (
+                                                <Text style={styles.scenarioResultPredicted}> (Predicted)</Text>
+                                            )}
+                                        </Text>
+                                        {scenarioResult.trustworthiness && (
+                                            <Text style={styles.scenarioResultTrust}>
+                                                Trustworthiness: {scenarioResult.trustworthiness}
+                                            </Text>
+                                        )}
+                                    </View>
+
+                                    {/* Grade Sliders */}
+                                    <View style={styles.slidersContainer}>
+                                        {scenarioEvaluations.map((evaluation, index) => (
+                                            <View key={index} style={styles.sliderRow}>
+                                                <View style={styles.sliderHeader}>
+                                                    <Text style={styles.evaluationName}>
+                                                        {evaluation.evaluation}
+                                                    </Text>
+                                                    <Text style={styles.evaluationWeight}>
+                                                        ({evaluation.weight}%)
+                                                    </Text>
+                                                </View>
+
+                                                <View style={styles.sliderControls}>
+                                                    <Slider
+                                                        style={styles.slider}
+                                                        minimumValue={0}
+                                                        maximumValue={100}
+                                                        value={parseFloat(evaluation.grade) || 0}
+                                                        onValueChange={(value) => updateScenarioGrade(index, value.toFixed(1))}
+                                                        minimumTrackTintColor="#007AFF"
+                                                        maximumTrackTintColor="#d3d3d3"
+                                                        thumbTintColor="#007AFF"
+                                                    />
+                                                    <TextInput
+                                                        style={styles.gradeInput}
+                                                        value={evaluation.grade || ""}
+                                                        onChangeText={(text) => {
+                                                            const numericValue = parseFloat(text);
+                                                            if (!isNaN(numericValue) && numericValue >= 0 && numericValue <= 100) {
+                                                                updateScenarioGrade(index, text);
+                                                            } else if (text === "") {
+                                                                updateScenarioGrade(index, "");
+                                                            }
+                                                        }}
+                                                        keyboardType="numeric"
+                                                        placeholder="0"
+                                                    />
+                                                    <Text style={styles.percentSymbol}>%</Text>
+                                                </View>
+                                            </View>
+                                        ))}
+                                    </View>
                                 </View>
                             )}
 
@@ -751,5 +855,83 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: "#666",
         lineHeight: 20,
+    },
+    scenarioResultContainer: {
+        backgroundColor: "#f8f9fa",
+        borderRadius: 12,
+        padding: 15,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: "#e9ecef",
+        alignItems: "center",
+    },
+    scenarioResultTitle: {
+        fontSize: 14,
+        color: "#666",
+        marginBottom: 5,
+    },
+    scenarioResultGrade: {
+        fontSize: 24,
+        fontWeight: "bold",
+        color: "#007AFF",
+    },
+    scenarioResultPredicted: {
+        fontSize: 14,
+        color: "#666",
+        fontWeight: "normal",
+    },
+    scenarioResultTrust: {
+        fontSize: 12,
+        color: "#666",
+        marginTop: 5,
+    },
+    slidersContainer: {
+        backgroundColor: "#fff",
+        borderRadius: 12,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#e9ecef",
+    },
+    sliderRow: {
+        marginBottom: 20,
+    },
+    sliderHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 10,
+    },
+    evaluationName: {
+        fontSize: 16,
+        fontWeight: "600",
+        color: "#333",
+    },
+    evaluationWeight: {
+        fontSize: 14,
+        color: "#666",
+    },
+    sliderControls: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    slider: {
+        flex: 1,
+        height: 40,
+        marginRight: 15,
+    },
+    gradeInput: {
+        width: 60,
+        height: 40,
+        borderWidth: 1,
+        borderColor: "#ddd",
+        borderRadius: 6,
+        textAlign: "center",
+        fontSize: 16,
+        backgroundColor: "#fff",
+    },
+    percentSymbol: {
+        fontSize: 16,
+        color: "#666",
+        marginLeft: 5,
     },
 });
