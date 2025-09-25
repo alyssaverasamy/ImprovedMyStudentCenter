@@ -6,7 +6,13 @@ import {
     ScrollView,
     SafeAreaView,
     Pressable,
+    Modal,
+    PanResponder,
+    Animated,
+    Dimensions,
 } from "react-native";
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useUser } from "../../services/UserContext";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -23,6 +29,10 @@ export default function DetailedAnalyticsScreen() {
     const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [dropImpact, setDropImpact] = useState<any>(null);
+    const [showDropAnalysis, setShowDropAnalysis] = useState<boolean>(false);
+    const [showInfoModal, setShowInfoModal] = useState<boolean>(false);
+    const [modalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
+    const [backdropOpacity] = useState(new Animated.Value(0));
 
     const classIndex = activeClassIndex ? parseInt(activeClassIndex as string) : 0;
 
@@ -54,6 +64,90 @@ export default function DetailedAnalyticsScreen() {
 
         loadData();
     }, [studentID, classIndex]);
+
+    // Reset modal position when closed
+    useEffect(() => {
+        if (!showInfoModal) {
+            modalTranslateY.setValue(SCREEN_HEIGHT);
+            backdropOpacity.setValue(0);
+        }
+    }, [showInfoModal]);
+
+    // Modal animation functions
+    const openModal = () => {
+        setShowInfoModal(true);
+        // Small delay to ensure modal is mounted before animation
+        setTimeout(() => {
+            Animated.parallel([
+                Animated.spring(modalTranslateY, {
+                    toValue: 0,
+                    useNativeDriver: true,
+                    tension: 100,
+                    friction: 10,
+                }),
+                Animated.timing(backdropOpacity, {
+                    toValue: 1,
+                    duration: 300,
+                    useNativeDriver: true,
+                })
+            ]).start();
+        }, 50);
+    };
+
+    const closeModal = () => {
+        Animated.parallel([
+            Animated.spring(modalTranslateY, {
+                toValue: SCREEN_HEIGHT,
+                useNativeDriver: true,
+                tension: 100,
+                friction: 10,
+            }),
+            Animated.timing(backdropOpacity, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            })
+        ]).start(() => {
+            setShowInfoModal(false);
+        });
+    };
+
+    // Pan responder for swipe-to-dismiss (only for handle area)
+    const handlePanResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: (evt, gestureState) => {
+            // Only respond to clear downward swipes, not small movements
+            return gestureState.dy > 15 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx) * 2;
+        },
+        onPanResponderGrant: () => {
+            // User started dragging the handle
+        },
+        onPanResponderMove: (evt, gestureState) => {
+            if (gestureState.dy > 0) {
+                modalTranslateY.setValue(gestureState.dy);
+                // Fade backdrop as user drags
+                const opacity = Math.max(0, 1 - (gestureState.dy / SCREEN_HEIGHT));
+                backdropOpacity.setValue(opacity);
+            }
+        },
+        onPanResponderRelease: (evt, gestureState) => {
+            if (gestureState.dy > 100 || gestureState.vy > 1) {
+                closeModal();
+            } else {
+                Animated.parallel([
+                    Animated.spring(modalTranslateY, {
+                        toValue: 0,
+                        useNativeDriver: true,
+                    }),
+                    Animated.timing(backdropOpacity, {
+                        toValue: 1,
+                        duration: 200,
+                        useNativeDriver: true,
+                    })
+                ]).start();
+            }
+        },
+    });
 
     if (currentClasses.length === 0) {
         return (
@@ -100,22 +194,28 @@ export default function DetailedAnalyticsScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Pressable
-                style={styles.backButton}
-                onPress={() => router.back()}
-            >
-                <Text style={styles.chevron}>{"<"}</Text>
-                <Text style={styles.backText}>Back</Text>
-            </Pressable>
+            <View style={styles.headerContainer}>
+                <Pressable
+                    style={styles.backButton}
+                    onPress={() => router.back()}
+                >
+                    <Text style={styles.chevron}>{"<"}</Text>
+                    <Text style={styles.backText}>Back</Text>
+                </Pressable>
 
-            <Text style={styles.header}>Detailed Analytics</Text>
+                <Pressable
+                    style={styles.infoButton}
+                    onPress={openModal}
+                >
+                    <Text style={styles.infoIcon}>ℹ️</Text>
+                </Pressable>
+            </View>
+
+            <Text style={styles.header}>
+                {currentClass.class.course.id} - {currentClass.class.course.name}
+            </Text>
 
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-                {/* Class Information */}
-                <View style={styles.classInfo}>
-                    <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
-                    <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
-                </View>
 
                 {/* Grade Analysis */}
                 <View style={styles.section}>
@@ -180,7 +280,18 @@ export default function DetailedAnalyticsScreen() {
                                 </View>
                             )}
 
+                            {/* Should I Drop This Class Button */}
+                            <Pressable
+                                style={[styles.dropButton, showDropAnalysis && styles.dropButtonActive]}
+                                onPress={() => setShowDropAnalysis(!showDropAnalysis)}
+                            >
+                                <Text style={[styles.dropButtonText, showDropAnalysis && styles.dropButtonTextActive]}>
+                                    {showDropAnalysis ? "Hide Drop Analysis" : "Should I drop this class?"}
+                                </Text>
+                            </Pressable>
+
                             {/* Drop Class Impact Analysis */}
+                            {showDropAnalysis && (
                             <View style={styles.section}>
                                 <Text style={styles.sectionTitle}>Drop Class Analysis</Text>
 
@@ -235,11 +346,113 @@ export default function DetailedAnalyticsScreen() {
                                     </View>
                                 ) : (
                                     <Text style={styles.comingSoon}>Loading drop class analysis...</Text>
-                                )}</View>
+                                )}
+                            </View>
+                            )}
                         </>
                     )}
                 </View>
             </ScrollView>
+
+            {/* Info Modal */}
+            <Modal
+                animationType="fade"
+                transparent={true}
+                visible={showInfoModal}
+                onRequestClose={closeModal}
+            >
+                <Animated.View
+                    style={[
+                        styles.modalOverlay,
+                        { opacity: backdropOpacity }
+                    ]}
+                >
+                    <Pressable
+                        style={styles.modalOverlayPressable}
+                        onPress={closeModal}
+                    />
+                    <Animated.View
+                        style={[
+                            styles.modalContent,
+                            {
+                                transform: [{ translateY: modalTranslateY }]
+                            }
+                        ]}
+                    >
+                        {/* Modal Handle Area - with swipe to dismiss */}
+                        <View
+                            style={styles.modalHandleArea}
+                            {...handlePanResponder.panHandlers}
+                        >
+                            {/* Visual Handle - small gray bar */}
+                            <View style={styles.modalHandle} />
+                        </View>
+
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Analytics Explained</Text>
+                            <Pressable
+                                style={styles.modalCloseButton}
+                                onPress={closeModal}
+                            >
+                                <Text style={styles.modalCloseText}>✕</Text>
+                            </Pressable>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false}>
+
+                            <View style={styles.explanationSection}>
+                                <Text style={styles.explanationTitle}>📊 Predicted Overall Grade</Text>
+                                <Text style={styles.explanationText}>
+                                    Your estimated final grade based on current evaluation scores. When you have at least 2 grades entered,
+                                    the system calculates your average performance and predicts how you'll perform on remaining evaluations.
+                                </Text>
+                            </View>
+
+                            <View style={styles.explanationSection}>
+                                <Text style={styles.explanationTitle}>🎯 Trustworthiness</Text>
+                                <Text style={styles.explanationText}>
+                                    How reliable the prediction is, based on the percentage of your grade that's been completed.
+                                    Higher trustworthiness (closer to 100%) means more of your grade is finalized.
+                                </Text>
+                            </View>
+
+                            <View style={styles.explanationSection}>
+                                <Text style={styles.explanationTitle}>⚖️ Sheridan 50/50 Rule</Text>
+                                <Text style={styles.explanationText}>
+                                    Sheridan's academic policy requiring students to achieve at least 50% in both exam components
+                                    (midterm/final) AND other work (assignments/tests) to pass, regardless of overall average.
+                                </Text>
+                            </View>
+
+                            <View style={styles.explanationSection}>
+                                <Text style={styles.explanationTitle}>🎲 Probability Analysis</Text>
+                                <Text style={styles.explanationText}>
+                                    Uses statistical modeling to calculate your likelihood of passing based on current performance.
+                                    Shows the minimum grade needed on remaining work and assesses your risk level.
+                                </Text>
+                            </View>
+
+                            <View style={styles.explanationSection}>
+                                <Text style={styles.explanationTitle}>📈 Drop Class Analysis</Text>
+                                <Text style={styles.explanationText}>
+                                    Compares your predicted term and cumulative GPA in two scenarios: keeping the class vs. dropping it.
+                                    Factors in your historical academic performance to show the real impact on your overall standings.
+                                </Text>
+                            </View>
+
+                            <View style={styles.calculationNote}>
+                                <Text style={styles.calculationTitle}>How We Calculate</Text>
+                                <Text style={styles.calculationText}>
+                                    • Weighted averages based on evaluation percentages{'\n'}
+                                    • Performance prediction using your current grade trend{'\n'}
+                                    • GPA conversion using Sheridan's 4.0 scale{'\n'}
+                                    • Historical data integration for cumulative calculations
+                                </Text>
+                            </View>
+                        </ScrollView>
+                    </Animated.View>
+                </Animated.View>
+            </Modal>
         </SafeAreaView>
     );
 }
@@ -249,11 +462,24 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
-    backButton: {
+    headerContainer: {
         flexDirection: "row",
+        justifyContent: "space-between",
         alignItems: "center",
         marginBottom: 10,
         paddingHorizontal: 10,
+    },
+    backButton: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    infoButton: {
+        padding: 8,
+        borderRadius: 20,
+        backgroundColor: "#f0f0f0",
+    },
+    infoIcon: {
+        fontSize: 18,
     },
     chevron: {
         fontSize: 20,
@@ -265,10 +491,12 @@ const styles = StyleSheet.create({
         color: "#007AFF",
     },
     header: {
-        fontSize: 24,
+        fontSize: 20,
         fontWeight: "bold",
         marginBottom: 20,
         paddingHorizontal: 10,
+        textAlign: "center",
+        lineHeight: 28,
     },
     error: {
         color: "red",
@@ -279,24 +507,6 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         paddingHorizontal: 10,
-    },
-    classInfo: {
-        backgroundColor: "#f9f9f9",
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 20,
-        alignItems: "center",
-    },
-    courseCode: {
-        fontSize: 20,
-        fontWeight: "bold",
-        color: "#000",
-    },
-    courseName: {
-        fontSize: 16,
-        color: "#555",
-        marginTop: 4,
-        textAlign: "center",
     },
     section: {
         marginBottom: 20,
@@ -439,5 +649,107 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: "600",
         textAlign: "center",
+    },
+    dropButton: {
+        backgroundColor: "#007AFF",
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        borderRadius: 8,
+        marginVertical: 15,
+        alignItems: "center",
+    },
+    dropButtonActive: {
+        backgroundColor: "#ef4444",
+    },
+    dropButtonText: {
+        color: "#fff",
+        fontSize: 16,
+        fontWeight: "600",
+    },
+    dropButtonTextActive: {
+        color: "#fff",
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: "rgba(0, 0, 0, 0.5)",
+        justifyContent: "flex-end",
+    },
+    modalOverlayPressable: {
+        flex: 1,
+    },
+    modalContent: {
+        backgroundColor: "#fff",
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        padding: 0,
+        height: "90%",
+        width: "100%",
+    },
+    modalHandleArea: {
+        paddingVertical: 20,
+        paddingHorizontal: 50,
+        alignItems: "center",
+    },
+    modalHandle: {
+        width: 40,
+        height: 4,
+        backgroundColor: "#ccc",
+        borderRadius: 2,
+    },
+    modalHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: "#e0e0e0",
+    },
+    modalTitle: {
+        fontSize: 20,
+        fontWeight: "bold",
+        color: "#333",
+    },
+    modalCloseButton: {
+        padding: 8,
+        borderRadius: 20,
+        backgroundColor: "#f0f0f0",
+    },
+    modalCloseText: {
+        fontSize: 16,
+        color: "#666",
+        fontWeight: "bold",
+    },
+    explanationSection: {
+        padding: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: "#f0f0f0",
+    },
+    explanationTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#333",
+        marginBottom: 8,
+    },
+    explanationText: {
+        fontSize: 14,
+        color: "#666",
+        lineHeight: 20,
+    },
+    calculationNote: {
+        backgroundColor: "#f8f9fa",
+        padding: 20,
+        margin: 15,
+        borderRadius: 10,
+    },
+    calculationTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#333",
+        marginBottom: 8,
+    },
+    calculationText: {
+        fontSize: 14,
+        color: "#666",
+        lineHeight: 20,
     },
 });
