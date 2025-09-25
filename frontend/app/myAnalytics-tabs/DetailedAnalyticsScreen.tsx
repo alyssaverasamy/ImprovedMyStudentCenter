@@ -23,8 +23,10 @@ import {
     calculateCurrentGrade,
     calculateDropClassImpact,
     calculateComprehensiveDropAnalysis,
+    calculateMinimumEffortScenarios,
     CurrentClass,
     ComprehensiveDropAnalysis,
+    MinimumEffortAnalysis,
 } from "../../services/addGradesService";
 
 export default function DetailedAnalyticsScreen() {
@@ -40,6 +42,7 @@ export default function DetailedAnalyticsScreen() {
     const [showWhatIfScenarios, setShowWhatIfScenarios] = useState<boolean>(false);
     const [scenarioEvaluations, setScenarioEvaluations] = useState<any[]>([]);
     const [comprehensiveAnalysis, setComprehensiveAnalysis] = useState<ComprehensiveDropAnalysis | null>(null);
+    const [showMinimumEffort, setShowMinimumEffort] = useState<boolean>(false);
 
     const classIndex = activeClassIndex ? parseInt(activeClassIndex as string) : 0;
 
@@ -183,6 +186,28 @@ export default function DetailedAnalyticsScreen() {
     // Calculate scenario grade based on modified evaluations
     const scenarioResult = calculateCurrentGrade(scenarioEvaluations);
 
+    // Get current class and create evaluations array
+    const currentClass = currentClasses[classIndex];
+    if (!currentClass) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.error}>Class not found</Text>
+            </SafeAreaView>
+        );
+    }
+
+    const evaluations = [
+        currentClass.midterm,
+        currentClass.final,
+        ...currentClass.tests,
+        ...currentClass.assignments
+    ].filter(Boolean);
+
+    // Calculate minimum effort scenarios
+    console.log('🔍 DetailedAnalyticsScreen: About to calculate minimum effort with evaluations:', evaluations);
+    const minimumEffortAnalysis = calculateMinimumEffortScenarios(evaluations);
+    console.log('📊 DetailedAnalyticsScreen: Received analysis result:', minimumEffortAnalysis);
+
     if (currentClasses.length === 0) {
         return (
             <SafeAreaView style={styles.container}>
@@ -199,30 +224,6 @@ export default function DetailedAnalyticsScreen() {
             </SafeAreaView>
         );
     }
-
-    const currentClass = currentClasses[classIndex];
-    if (!currentClass) {
-        return (
-            <SafeAreaView style={styles.container}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                >
-                    <Text style={styles.chevron}>{"<"}</Text>
-                    <Text style={styles.backText}>Back</Text>
-                </Pressable>
-                <Text style={styles.header}>Detailed Analytics</Text>
-                <Text style={styles.error}>Class not found</Text>
-            </SafeAreaView>
-        );
-    }
-
-    const evaluations = [
-        currentClass.midterm,
-        currentClass.final,
-        ...currentClass.tests,
-        ...currentClass.assignments
-    ].filter(Boolean);
 
     const { grade, isPredicted, message, trustworthiness, probabilityAnalysis, rule50Validation } = calculateCurrentGrade(evaluations);
 
@@ -388,6 +389,81 @@ export default function DetailedAnalyticsScreen() {
                                             </View>
                                         ))}
                                     </View>
+                                </View>
+                            )}
+
+                            {/* Minimum Effort Button */}
+                            <Pressable
+                                style={[styles.dropButton, { backgroundColor: showMinimumEffort ? '#8b5cf6' : '#007AFF' }]}
+                                onPress={() => setShowMinimumEffort(!showMinimumEffort)}
+                            >
+                                <Text style={styles.dropButtonText}>
+                                    {showMinimumEffort ? "Hide Grade Targets" : "Grade Target Calculator"}
+                                </Text>
+                            </Pressable>
+
+                            {/* Minimum Effort Scenarios Section */}
+                            {showMinimumEffort && (
+                                <View style={styles.section}>
+                                    <Text style={styles.sectionTitle}>Grade Target Calculator</Text>
+
+                                    {minimumEffortAnalysis.scenarios.length > 0 ? (
+                                        <View style={styles.effortContainer}>
+                                            <View style={styles.effortHeader}>
+                                                <Text style={styles.effortHeaderText}>
+                                                    Current Progress: {minimumEffortAnalysis.currentGrade.toFixed(1)}%
+                                                </Text>
+                                                <Text style={styles.effortSubheader}>
+                                                    {minimumEffortAnalysis.remainingWeight.toFixed(0)}% of grade remaining
+                                                </Text>
+                                            </View>
+
+                                            {minimumEffortAnalysis.scenarios.map((scenario, index) => (
+                                                <View key={index} style={[
+                                                    styles.effortScenario,
+                                                    {
+                                                        backgroundColor: scenario.isAchievable ?
+                                                            (scenario.effort === "MINIMAL" ? "#f0f9f0" :
+                                                             scenario.effort === "LOW" ? "#f8f9fa" :
+                                                             scenario.effort === "MODERATE" ? "#fff8e1" :
+                                                             scenario.effort === "HIGH" ? "#fef0f0" : "#f3e5f5") :
+                                                            "#f5f5f5"
+                                                    }
+                                                ]}>
+                                                    <View style={styles.effortScenarioHeader}>
+                                                        <Text style={styles.effortTarget}>{scenario.targetLabel}</Text>
+                                                        <Text style={[
+                                                            styles.effortLevel,
+                                                            {
+                                                                color: !scenario.isAchievable ? "#666" :
+                                                                       scenario.effort === "MINIMAL" ? "#22c55e" :
+                                                                       scenario.effort === "LOW" ? "#3b82f6" :
+                                                                       scenario.effort === "MODERATE" ? "#f59e0b" :
+                                                                       scenario.effort === "HIGH" ? "#ef4444" : "#8b5cf6"
+                                                            }
+                                                        ]}>
+                                                            {scenario.effort}
+                                                        </Text>
+                                                    </View>
+                                                    <Text style={[
+                                                        styles.effortMessage,
+                                                        { color: scenario.isAchievable ? "#333" : "#666" }
+                                                    ]}>
+                                                        {scenario.message}
+                                                    </Text>
+                                                    {scenario.isAchievable && scenario.requiredGrade >= 0 && (
+                                                        <Text style={styles.effortDetail}>
+                                                            Required average: {scenario.requiredGrade.toFixed(1)}%
+                                                        </Text>
+                                                    )}
+                                                </View>
+                                            ))}
+                                        </View>
+                                    ) : (
+                                        <Text style={styles.comingSoon}>
+                                            Enter evaluation weights to see grade targets
+                                        </Text>
+                                    )}
                                 </View>
                             )}
 
@@ -1086,5 +1162,64 @@ const styles = StyleSheet.create({
         color: "#721c24",
         marginBottom: 5,
         lineHeight: 18,
+    },
+    effortContainer: {
+        backgroundColor: "#fff",
+        borderRadius: 12,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#e9ecef",
+    },
+    effortHeader: {
+        backgroundColor: "#f8f9fa",
+        borderRadius: 8,
+        padding: 15,
+        marginBottom: 15,
+        alignItems: "center",
+    },
+    effortHeaderText: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#333",
+        marginBottom: 5,
+    },
+    effortSubheader: {
+        fontSize: 14,
+        color: "#666",
+    },
+    effortScenario: {
+        borderRadius: 8,
+        padding: 12,
+        marginBottom: 10,
+        borderWidth: 1,
+        borderColor: "#e0e0e0",
+    },
+    effortScenarioHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 5,
+    },
+    effortTarget: {
+        fontSize: 16,
+        fontWeight: "600",
+        color: "#333",
+    },
+    effortLevel: {
+        fontSize: 12,
+        fontWeight: "bold",
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 4,
+        backgroundColor: "rgba(255,255,255,0.8)",
+    },
+    effortMessage: {
+        fontSize: 14,
+        marginBottom: 3,
+    },
+    effortDetail: {
+        fontSize: 12,
+        color: "#666",
+        fontStyle: "italic",
     },
 });

@@ -84,6 +84,22 @@ export type ComprehensiveDropAnalysis = {
     cons: string[];
 };
 
+export type MinimumEffortScenario = {
+    target: number;
+    targetLabel: string;
+    isAchievable: boolean;
+    requiredGrade: number;
+    remainingWeight: number;
+    effort: "MINIMAL" | "LOW" | "MODERATE" | "HIGH" | "EXTREME";
+    message: string;
+};
+
+export type MinimumEffortAnalysis = {
+    scenarios: MinimumEffortScenario[];
+    currentGrade: number;
+    remainingEvaluations: Evaluation[];
+};
+
 // Convert numerical grade to GPA points (Sheridan scale)
 const convertToGradePoint = (numericalGrade: number): number => {
     if (numericalGrade >= 95) return 4.0;
@@ -729,5 +745,141 @@ export const calculateComprehensiveDropAnalysis = async (
         },
         pros,
         cons
+    };
+};
+
+// Calculate minimum effort scenarios
+export const calculateMinimumEffortScenarios = (evaluations: Evaluation[]): MinimumEffortAnalysis => {
+    console.log('🎯 calculateMinimumEffortScenarios called with evaluations:', evaluations);
+
+    // Safety check for undefined evaluations
+    if (!evaluations || !Array.isArray(evaluations)) {
+        console.log('❌ Evaluations is undefined or not array');
+        return {
+            scenarios: [],
+            currentGrade: 0,
+            remainingWeight: 0
+        };
+    }
+
+    const targets = [
+        { value: 50, label: "Pass (50%)" },
+        { value: 60, label: "C (60%)" },
+        { value: 70, label: "B- (70%)" },
+        { value: 75, label: "B (75%)" },
+        { value: 80, label: "B+ (80%)" },
+        { value: 85, label: "A- (85%)" },
+        { value: 90, label: "A (90%)" },
+        { value: 95, label: "A+ (95%)" }
+    ];
+
+    // Separate completed and remaining evaluations
+    const completedEvaluations = evaluations.filter(evaluation => evaluation.grade && evaluation.grade.trim() !== "");
+    const remainingEvaluations = evaluations.filter(evaluation => !evaluation.grade || evaluation.grade.trim() === "");
+
+    console.log('✅ Completed evaluations:', completedEvaluations);
+    console.log('⏳ Remaining evaluations:', remainingEvaluations);
+
+    // Calculate current weighted grade from completed evaluations
+    let completedWeightedSum = 0;
+    let completedTotalWeight = 0;
+
+    completedEvaluations.forEach(evaluation => {
+        const weight = parseFloat(evaluation.weight) || 0;
+        const grade = parseFloat(evaluation.grade!) || 0;
+        completedWeightedSum += (weight * grade) / 100;
+        completedTotalWeight += weight;
+    });
+
+    // Calculate remaining weight
+    const remainingWeight = remainingEvaluations.reduce((sum, evaluation) => {
+        return sum + (parseFloat(evaluation.weight) || 0);
+    }, 0);
+
+    // Validate total weight
+    const totalWeight = completedTotalWeight + remainingWeight;
+    console.log('⚖️ Weight Analysis:');
+    console.log('   - Completed weight:', completedTotalWeight);
+    console.log('   - Remaining weight:', remainingWeight);
+    console.log('   - Total weight:', totalWeight);
+
+    if (totalWeight !== 100) {
+        console.log('❌ Total weight is not 100, returning empty scenarios');
+        return {
+            scenarios: [],
+            currentGrade: 0,
+            remainingWeight: 0
+        };
+    }
+
+    console.log('✅ Weight validation passed');
+
+    const currentGrade = completedTotalWeight > 0 ? (completedWeightedSum / completedTotalWeight) * 100 : 0;
+
+    console.log('📊 Current Grade Calculation:');
+    console.log('   - Completed weighted sum:', completedWeightedSum);
+    console.log('   - Current grade:', currentGrade);
+
+    // Calculate scenarios for each target
+    const scenarios: MinimumEffortScenario[] = targets.map(target => {
+        // Formula: (target.value - completedWeightedSum) / remainingWeight * 100
+        const requiredGrade = remainingWeight > 0 ?
+            (target.value - completedWeightedSum) / remainingWeight * 100 : 0;
+
+        console.log(`🧮 Calculation for ${target.label}:`);
+        console.log(`   Target: ${target.value} - CompletedSum: ${completedWeightedSum} = ${target.value - completedWeightedSum}`);
+        console.log(`   (${target.value - completedWeightedSum}) / ${remainingWeight} * 100 = ${requiredGrade}`);
+
+        const isAchievable = requiredGrade <= 100 && requiredGrade >= 0;
+
+        // Determine effort level
+        let effort: "MINIMAL" | "LOW" | "MODERATE" | "HIGH" | "EXTREME";
+        let message: string;
+
+        if (!isAchievable) {
+            if (requiredGrade < 0) {
+                effort = "MINIMAL";
+                message = "Already achieved!";
+            } else {
+                effort = "EXTREME";
+                message = "Not achievable with perfect scores";
+            }
+        } else if (requiredGrade <= 50) {
+            effort = "MINIMAL";
+            message = `Need ${requiredGrade.toFixed(1)}% average on remaining work`;
+        } else if (requiredGrade <= 65) {
+            effort = "LOW";
+            message = `Need ${requiredGrade.toFixed(1)}% average on remaining work`;
+        } else if (requiredGrade <= 80) {
+            effort = "MODERATE";
+            message = `Need ${requiredGrade.toFixed(1)}% average on remaining work`;
+        } else if (requiredGrade <= 95) {
+            effort = "HIGH";
+            message = `Need ${requiredGrade.toFixed(1)}% average on remaining work`;
+        } else {
+            effort = "EXTREME";
+            message = `Need ${requiredGrade.toFixed(1)}% average (very challenging)`;
+        }
+
+        console.log(`🎯 Target ${target.label}: Required grade = ${requiredGrade.toFixed(1)}%, Achievable = ${isAchievable}, Effort = ${effort}`);
+
+        return {
+            target: target.value,
+            targetLabel: target.label,
+            isAchievable: isAchievable && requiredGrade >= 0,
+            requiredGrade: Math.max(0, requiredGrade),
+            remainingWeight,
+            effort,
+            message
+        };
+    });
+
+    console.log(`🏁 Final result: ${scenarios.length} scenarios generated`);
+    console.log('📋 Scenarios:', scenarios);
+
+    return {
+        scenarios,
+        currentGrade,
+        remainingWeight
     };
 };
