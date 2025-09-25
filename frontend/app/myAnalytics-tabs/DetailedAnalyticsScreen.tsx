@@ -22,7 +22,9 @@ import {
     fetchCurrentClasses,
     calculateCurrentGrade,
     calculateDropClassImpact,
+    calculateComprehensiveDropAnalysis,
     CurrentClass,
+    ComprehensiveDropAnalysis,
 } from "../../services/addGradesService";
 
 export default function DetailedAnalyticsScreen() {
@@ -37,6 +39,7 @@ export default function DetailedAnalyticsScreen() {
     const [backdropOpacity] = useState(new Animated.Value(0));
     const [showWhatIfScenarios, setShowWhatIfScenarios] = useState<boolean>(false);
     const [scenarioEvaluations, setScenarioEvaluations] = useState<any[]>([]);
+    const [comprehensiveAnalysis, setComprehensiveAnalysis] = useState<ComprehensiveDropAnalysis | null>(null);
 
     const classIndex = activeClassIndex ? parseInt(activeClassIndex as string) : 0;
 
@@ -56,6 +59,10 @@ export default function DetailedAnalyticsScreen() {
                     try {
                         const impact = await calculateDropClassImpact(classes, classIndex, studentID);
                         setDropImpact(impact);
+
+                        // Calculate comprehensive drop analysis
+                        const comprehensive = await calculateComprehensiveDropAnalysis(classes, classIndex, studentID);
+                        setComprehensiveAnalysis(comprehensive);
 
                         // Initialize scenario evaluations with current grades
                         const currentClass = classes[classIndex];
@@ -394,62 +401,100 @@ export default function DetailedAnalyticsScreen() {
                                 </Text>
                             </Pressable>
 
-                            {/* Drop Class Impact Analysis */}
+                            {/* Comprehensive Drop Analysis */}
                             {showDropAnalysis && (
                             <View style={styles.section}>
-                                <Text style={styles.sectionTitle}>Drop Class Analysis</Text>
+                                <Text style={styles.sectionTitle}>Comprehensive Drop Analysis</Text>
 
-                                {dropImpact ? (
+                                {comprehensiveAnalysis ? (
                                     <View style={styles.dropAnalysisContainer}>
-                                        {/* Current Scenario */}
-                                        <View style={styles.scenarioSection}>
-                                            <Text style={styles.scenarioTitle}>Current Scenario (Keep Class)</Text>
-                                            <Text style={styles.scenarioDetail}>
-                                                Predicted Class Grade: {dropImpact.currentScenario.predictedClassGrade}%
+                                        {/* Decision & Confidence */}
+                                        <View style={styles.decisionContainer}>
+                                            <Text style={[
+                                                styles.decisionText,
+                                                { color: comprehensiveAnalysis.decision === 'DROP' ? '#ef4444' : '#22c55e' }
+                                            ]}>
+                                                Recommendation: {comprehensiveAnalysis.decision}
                                             </Text>
-                                            <Text style={styles.scenarioDetail}>
-                                                Term GPA: {dropImpact.currentScenario.termGPA.toFixed(2)}
-                                            </Text>
-                                            <Text style={styles.scenarioDetail}>
-                                                Cumulative GPA: {dropImpact.currentScenario.cumulativeGPA.toFixed(2)}
-                                            </Text>
-                                        </View>
-
-                                        {/* Drop Scenario */}
-                                        <View style={styles.scenarioSection}>
-                                            <Text style={styles.scenarioTitle}>Drop Scenario (Drop This Class)</Text>
-                                            <Text style={styles.scenarioDetail}>
-                                                Term GPA: {dropImpact.dropScenario.termGPA.toFixed(2)}
-                                                <Text style={[styles.impactIndicator, { color: dropImpact.impact.termGPAChange >= 0 ? '#22c55e' : '#ef4444' }]}>
-                                                    {dropImpact.impact.termGPAChange >= 0 ? ' (+' : ' ('}
-                                                    {Math.abs(dropImpact.impact.termGPAChange).toFixed(2)})
-                                                </Text>
-                                            </Text>
-                                            <Text style={styles.scenarioDetail}>
-                                                Cumulative GPA: {dropImpact.dropScenario.cumulativeGPA.toFixed(2)}
-                                                <Text style={[styles.impactIndicator, { color: dropImpact.impact.cumulativeGPAChange >= 0 ? '#22c55e' : '#ef4444' }]}>
-                                                    {dropImpact.impact.cumulativeGPAChange >= 0 ? ' (+' : ' ('}
-                                                    {Math.abs(dropImpact.impact.cumulativeGPAChange).toFixed(2)})
-                                                </Text>
-                                            </Text>
-                                            <Text style={styles.scenarioDetail}>
-                                                Credit Hours Lost: {dropImpact.dropScenario.creditHoursLost}
+                                            <Text style={styles.confidenceText}>
+                                                Confidence: {comprehensiveAnalysis.confidence.toFixed(0)}%
                                             </Text>
                                         </View>
 
-                                        {/* Recommendation */}
-                                        <View style={styles.recommendationSection}>
-                                            <Text style={styles.recommendationTitle}>Recommendation</Text>
-                                            <Text style={[styles.recommendationText, {
-                                                color: dropImpact.impact.termGPAChange > 0.1 ? '#22c55e' :
-                                                       dropImpact.impact.termGPAChange < -0.1 ? '#ef4444' : '#f59e0b'
-                                            }]}>
-                                                {dropImpact.impact.recommendation}
-                                            </Text>
+                                        {/* Factor Breakdown */}
+                                        <View style={styles.factorsContainer}>
+                                            <Text style={styles.factorsTitle}>Analysis Factors</Text>
+
+                                            <View style={styles.factorItem}>
+                                                <View style={styles.factorHeader}>
+                                                    <Text style={styles.factorName}>📊 GPA Impact</Text>
+                                                    <Text style={[
+                                                        styles.factorImpact,
+                                                        { color: comprehensiveAnalysis.factors.gpaImpact.impact === 'POSITIVE' ? '#22c55e' :
+                                                                comprehensiveAnalysis.factors.gpaImpact.impact === 'NEGATIVE' ? '#ef4444' : '#666' }
+                                                    ]}>
+                                                        {comprehensiveAnalysis.factors.gpaImpact.impact}
+                                                    </Text>
+                                                </View>
+                                                <Text style={styles.factorDetail}>
+                                                    Term: {comprehensiveAnalysis.factors.gpaImpact.termChange >= 0 ? '+' : ''}{comprehensiveAnalysis.factors.gpaImpact.termChange.toFixed(2)}
+                                                    {', '}Cumulative: {comprehensiveAnalysis.factors.gpaImpact.cumulativeChange >= 0 ? '+' : ''}{comprehensiveAnalysis.factors.gpaImpact.cumulativeChange.toFixed(2)}
+                                                </Text>
+                                            </View>
+
+                                            <View style={styles.factorItem}>
+                                                <View style={styles.factorHeader}>
+                                                    <Text style={styles.factorName}>📅 Course Availability</Text>
+                                                    <Text style={[
+                                                        styles.factorImpact,
+                                                        { color: comprehensiveAnalysis.factors.courseOffering.impact === 'POSITIVE' ? '#22c55e' :
+                                                                comprehensiveAnalysis.factors.courseOffering.impact === 'NEGATIVE' ? '#ef4444' : '#666' }
+                                                    ]}>
+                                                        {comprehensiveAnalysis.factors.courseOffering.impact}
+                                                    </Text>
+                                                </View>
+                                                <Text style={styles.factorDetail}>
+                                                    Next offered: {comprehensiveAnalysis.factors.courseOffering.nextOffering}
+                                                    {comprehensiveAnalysis.factors.courseOffering.isOncePerYear && ' (Once/year)'}
+                                                </Text>
+                                            </View>
+
+                                            <View style={styles.factorItem}>
+                                                <View style={styles.factorHeader}>
+                                                    <Text style={styles.factorName}>🔗 Prerequisites</Text>
+                                                    <Text style={[
+                                                        styles.factorImpact,
+                                                        { color: comprehensiveAnalysis.factors.prerequisiteChain.impact === 'POSITIVE' ? '#22c55e' :
+                                                                comprehensiveAnalysis.factors.prerequisiteChain.impact === 'NEGATIVE' ? '#ef4444' : '#666' }
+                                                    ]}>
+                                                        {comprehensiveAnalysis.factors.prerequisiteChain.impact}
+                                                    </Text>
+                                                </View>
+                                                <Text style={styles.factorDetail}>
+                                                    Blocked courses: {comprehensiveAnalysis.factors.prerequisiteChain.blockedCourses}
+                                                </Text>
+                                            </View>
+                                        </View>
+
+                                        {/* Pros and Cons */}
+                                        <View style={styles.prosConsContainer}>
+                                            <View style={styles.prosSection}>
+                                                <Text style={styles.prosTitle}>✅ Pros</Text>
+                                                {comprehensiveAnalysis.pros.map((pro, index) => (
+                                                    <Text key={index} style={styles.proText}>• {pro}</Text>
+                                                ))}
+                                            </View>
+
+                                            <View style={styles.consSection}>
+                                                <Text style={styles.consTitle}>❌ Cons</Text>
+                                                {comprehensiveAnalysis.cons.map((con, index) => (
+                                                    <Text key={index} style={styles.conText}>• {con}</Text>
+                                                ))}
+                                            </View>
                                         </View>
                                     </View>
                                 ) : (
-                                    <Text style={styles.comingSoon}>Loading drop class analysis...</Text>
+                                    <Text style={styles.comingSoon}>Loading comprehensive analysis...</Text>
                                 )}
                             </View>
                             )}
@@ -933,5 +978,113 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: "#666",
         marginLeft: 5,
+    },
+    decisionContainer: {
+        backgroundColor: "#f8f9fa",
+        borderRadius: 12,
+        padding: 20,
+        marginBottom: 20,
+        alignItems: "center",
+        borderWidth: 2,
+        borderColor: "#e9ecef",
+    },
+    decisionText: {
+        fontSize: 24,
+        fontWeight: "bold",
+        marginBottom: 8,
+    },
+    confidenceText: {
+        fontSize: 16,
+        color: "#666",
+        fontWeight: "600",
+    },
+    factorsContainer: {
+        backgroundColor: "#fff",
+        borderRadius: 12,
+        padding: 15,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: "#e9ecef",
+    },
+    factorsTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#333",
+        marginBottom: 15,
+        textAlign: "center",
+    },
+    factorItem: {
+        marginBottom: 15,
+        paddingBottom: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: "#f0f0f0",
+    },
+    factorHeader: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 5,
+    },
+    factorName: {
+        fontSize: 16,
+        fontWeight: "600",
+        color: "#333",
+    },
+    factorImpact: {
+        fontSize: 14,
+        fontWeight: "bold",
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 4,
+        backgroundColor: "#f0f0f0",
+    },
+    factorDetail: {
+        fontSize: 14,
+        color: "#666",
+        marginTop: 2,
+    },
+    prosConsContainer: {
+        flexDirection: "row",
+        gap: 15,
+    },
+    prosSection: {
+        flex: 1,
+        backgroundColor: "#f0f9f0",
+        borderRadius: 12,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#d4edda",
+    },
+    consSection: {
+        flex: 1,
+        backgroundColor: "#fef0f0",
+        borderRadius: 12,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#f5c6cb",
+    },
+    prosTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#155724",
+        marginBottom: 10,
+    },
+    consTitle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#721c24",
+        marginBottom: 10,
+    },
+    proText: {
+        fontSize: 14,
+        color: "#155724",
+        marginBottom: 5,
+        lineHeight: 18,
+    },
+    conText: {
+        fontSize: 14,
+        color: "#721c24",
+        marginBottom: 5,
+        lineHeight: 18,
     },
 });

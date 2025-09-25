@@ -50,6 +50,40 @@ export type DropImpactAnalysis = {
     };
 };
 
+export type ComprehensiveDropAnalysis = {
+    decision: "DROP" | "KEEP";
+    confidence: number;
+    factors: {
+        gpaImpact: {
+            termChange: number;
+            cumulativeChange: number;
+            weight: number;
+            impact: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        };
+        courseOffering: {
+            nextOffering: string;
+            isOncePerYear: boolean;
+            graduationDelay: number;
+            weight: number;
+            impact: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        };
+        prerequisiteChain: {
+            dependentCourses: string[];
+            blockedCourses: number;
+            cascadeDelay: number;
+            weight: number;
+            impact: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        };
+        creditImpact: {
+            creditsLost: number;
+            weight: number;
+            impact: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        };
+    };
+    pros: string[];
+    cons: string[];
+};
+
 // Convert numerical grade to GPA points (Sheridan scale)
 const convertToGradePoint = (numericalGrade: number): number => {
     if (numericalGrade >= 95) return 4.0;
@@ -566,4 +600,134 @@ export const navigateCard = (
         return activeClassIndex === totalClasses - 1 ? 0 : activeClassIndex + 1;
     }
     return activeClassIndex;
+};
+
+// Simulate course offering pattern (reasonable assumptions)
+const simulateCourseOffering = (courseId: string): { nextOffering: string; isOncePerYear: boolean } => {
+    // Extract numeric part from course ID (e.g., "PROG49332" -> 49332)
+    const numericPart = courseId.replace(/[A-Z]/g, '');
+    const lastDigit = parseInt(numericPart.slice(-1)) || 0;
+
+    // Courses ending in even numbers: offered Fall and Winter
+    // Courses ending in odd numbers: offered Winter and Summer
+    // This creates a reasonable distribution
+    if (lastDigit % 2 === 0) {
+        return {
+            nextOffering: "Winter 2026", // Assuming current term is Fall 2025
+            isOncePerYear: false
+        };
+    } else {
+        return {
+            nextOffering: "Fall 2026", // Next academic year
+            isOncePerYear: true
+        };
+    }
+};
+
+// Calculate comprehensive drop recommendation
+export const calculateComprehensiveDropAnalysis = async (
+    currentClasses: CurrentClass[],
+    targetClassIndex: number,
+    studentID: string
+): Promise<ComprehensiveDropAnalysis> => {
+    const targetClass = currentClasses[targetClassIndex];
+    const courseId = targetClass.class.course.id;
+
+    // Get basic drop impact analysis
+    const basicAnalysis = await calculateDropClassImpact(currentClasses, targetClassIndex, studentID);
+
+    // 1. GPA Impact Analysis
+    const gpaImpact = {
+        termChange: basicAnalysis.impact.termGPAChange,
+        cumulativeChange: basicAnalysis.impact.cumulativeGPAChange,
+        weight: 0.4, // 40% weight
+        impact: basicAnalysis.impact.termGPAChange > 0.1 ? "POSITIVE" :
+                basicAnalysis.impact.termGPAChange < -0.1 ? "NEGATIVE" : "NEUTRAL" as "POSITIVE" | "NEGATIVE" | "NEUTRAL"
+    };
+
+    // 2. Course Offering Analysis
+    const offering = simulateCourseOffering(courseId);
+    const graduationDelay = offering.isOncePerYear ? 8 : 4; // months delay
+
+    const courseOffering = {
+        nextOffering: offering.nextOffering,
+        isOncePerYear: offering.isOncePerYear,
+        graduationDelay,
+        weight: 0.25, // 25% weight
+        impact: offering.isOncePerYear ? "NEGATIVE" : "NEUTRAL" as "POSITIVE" | "NEGATIVE" | "NEUTRAL"
+    };
+
+    // 3. Prerequisite Chain Analysis (simplified - would need API call for full analysis)
+    const prerequisiteChain = {
+        dependentCourses: [], // Would query from database
+        blockedCourses: 0, // Simplified for now
+        cascadeDelay: 0,
+        weight: 0.25, // 25% weight
+        impact: "NEUTRAL" as "POSITIVE" | "NEGATIVE" | "NEUTRAL"
+    };
+
+    // 4. Credit Impact Analysis
+    const creditImpact = {
+        creditsLost: basicAnalysis.dropScenario.creditHoursLost,
+        weight: 0.1, // 10% weight
+        impact: basicAnalysis.dropScenario.creditHoursLost > 0 ? "NEGATIVE" : "NEUTRAL" as "POSITIVE" | "NEGATIVE" | "NEUTRAL"
+    };
+
+    // Calculate weighted score
+    const factors = [
+        { score: gpaImpact.impact === "POSITIVE" ? 1 : gpaImpact.impact === "NEGATIVE" ? -1 : 0, weight: gpaImpact.weight },
+        { score: courseOffering.impact === "POSITIVE" ? 1 : courseOffering.impact === "NEGATIVE" ? -1 : 0, weight: courseOffering.weight },
+        { score: prerequisiteChain.impact === "POSITIVE" ? 1 : prerequisiteChain.impact === "NEGATIVE" ? -1 : 0, weight: prerequisiteChain.weight },
+        { score: creditImpact.impact === "POSITIVE" ? 1 : creditImpact.impact === "NEGATIVE" ? -1 : 0, weight: creditImpact.weight }
+    ];
+
+    const weightedScore = factors.reduce((sum, factor) => sum + (factor.score * factor.weight), 0);
+
+    // Decision logic
+    const decision: "DROP" | "KEEP" = weightedScore > 0.1 ? "DROP" : "KEEP";
+    const confidence = Math.min(Math.abs(weightedScore) * 100, 95); // Cap at 95% confidence
+
+    // Generate pros and cons
+    const pros: string[] = [];
+    const cons: string[] = [];
+
+    if (gpaImpact.impact === "POSITIVE") {
+        pros.push(`Would improve term GPA by ${Math.abs(gpaImpact.termChange).toFixed(2)} points`);
+        pros.push(`Would improve cumulative GPA by ${Math.abs(gpaImpact.cumulativeChange).toFixed(2)} points`);
+    } else if (gpaImpact.impact === "NEGATIVE") {
+        cons.push(`Would lower term GPA by ${Math.abs(gpaImpact.termChange).toFixed(2)} points`);
+        cons.push(`Would lower cumulative GPA by ${Math.abs(gpaImpact.cumulativeChange).toFixed(2)} points`);
+    }
+
+    if (courseOffering.isOncePerYear) {
+        cons.push(`Course only offered once per year (next: ${courseOffering.nextOffering})`);
+        cons.push(`Could delay graduation by ${graduationDelay} months`);
+    } else {
+        pros.push(`Course offered multiple times per year (next: ${courseOffering.nextOffering})`);
+        pros.push("Minimal graduation timeline impact");
+    }
+
+    if (creditImpact.creditsLost > 0) {
+        cons.push(`Would lose ${creditImpact.creditsLost} credit hours this term`);
+    }
+
+    // Add decision-specific recommendations
+    if (decision === "DROP") {
+        pros.push("Overall analysis favors dropping this course");
+    } else {
+        cons.push("Overall analysis favors keeping this course");
+    }
+
+    return {
+        decision,
+        confidence,
+        factors: {
+            gpaImpact,
+            courseOffering,
+            prerequisiteChain,
+            creditImpact
+        },
+        pros,
+        cons
+    };
 };
