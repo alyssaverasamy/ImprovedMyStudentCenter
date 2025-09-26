@@ -15,7 +15,6 @@ import {
     loadEvaluations,
     fetchCurrentClasses,
     saveEvaluations,
-    calculateCurrentGrade,
     addEvaluation,
     removeEvaluation,
     navigateCard,

@@ -21,9 +21,10 @@ import {
     loadEvaluations,
     fetchCurrentClasses,
     calculateCurrentGrade,
-    calculateDropClassImpact,
-    calculateComprehensiveDropAnalysis,
-    calculateMinimumEffortScenarios,
+    calculateCurrentGradeAPI,
+    calculateDropClassImpactAPI,
+    calculateComprehensiveDropAnalysisAPI,
+    calculateMinimumEffortScenariosAPI,
     CurrentClass,
     ComprehensiveDropAnalysis,
     MinimumEffortAnalysis,
@@ -43,6 +44,28 @@ export default function DetailedAnalyticsScreen() {
     const [scenarioEvaluations, setScenarioEvaluations] = useState<any[]>([]);
     const [comprehensiveAnalysis, setComprehensiveAnalysis] = useState<ComprehensiveDropAnalysis | null>(null);
     const [showMinimumEffort, setShowMinimumEffort] = useState<boolean>(false);
+    const [gradeResult, setGradeResult] = useState<{
+        grade: string;
+        isPredicted: boolean;
+        message?: string;
+        trustworthiness?: string;
+        probabilityAnalysis?: any;
+        rule50Validation?: any;
+    } | null>(null);
+    const [minimumEffortAnalysis, setMinimumEffortAnalysis] = useState<MinimumEffortAnalysis>({
+        scenarios: [],
+        currentGrade: 0,
+        remainingWeight: 0
+    });
+    const [scenarioResult, setScenarioResult] = useState<{
+        grade: string;
+        isPredicted: boolean;
+        message?: string;
+        trustworthiness?: string;
+    }>({
+        grade: "Loading...",
+        isPredicted: false
+    });
 
     const classIndex = activeClassIndex ? parseInt(activeClassIndex as string) : 0;
 
@@ -60,11 +83,11 @@ export default function DetailedAnalyticsScreen() {
                 // Calculate drop impact once classes are loaded
                 if (classes.length > 0 && classIndex < classes.length) {
                     try {
-                        const impact = await calculateDropClassImpact(classes, classIndex, studentID);
+                        const impact = await calculateDropClassImpactAPI(studentID, classes, classIndex);
                         setDropImpact(impact);
 
                         // Calculate comprehensive drop analysis
-                        const comprehensive = await calculateComprehensiveDropAnalysis(classes, classIndex, studentID);
+                        const comprehensive = await calculateComprehensiveDropAnalysisAPI(studentID, classes, classIndex);
                         setComprehensiveAnalysis(comprehensive);
 
                         // Initialize scenario evaluations with current grades
@@ -96,6 +119,97 @@ export default function DetailedAnalyticsScreen() {
             backdropOpacity.setValue(0);
         }
     }, [showInfoModal]);
+
+    // Calculate grade using backend API
+    useEffect(() => {
+        const calculateGrade = async () => {
+            if (studentID && currentClasses.length > 0 && classIndex < currentClasses.length) {
+                const currentClass = currentClasses[classIndex];
+                const evaluations = [
+                    currentClass.midterm,
+                    currentClass.final,
+                    ...currentClass.tests,
+                    ...currentClass.assignments
+                ].filter(Boolean);
+
+                if (evaluations.length > 0) {
+                    try {
+                        const result = await calculateCurrentGradeAPI(studentID, evaluations);
+                        console.log('🎯 DetailedAnalyticsScreen: Setting grade result:', result);
+                        setGradeResult(result);
+                    } catch (error) {
+                        console.error("Error calculating grade:", error);
+                        setGradeResult({
+                            grade: "Error loading grade",
+                            isPredicted: false,
+                            message: "Failed to calculate grade - check backend connection"
+                        });
+                    }
+                }
+            }
+        };
+
+        calculateGrade();
+    }, [studentID, currentClasses, classIndex]);
+
+    // Calculate minimum effort scenarios using backend API
+    useEffect(() => {
+        const calculateMinimumEffort = async () => {
+            if (studentID && currentClasses.length > 0 && classIndex < currentClasses.length) {
+                const currentClass = currentClasses[classIndex];
+                const evaluations = [
+                    currentClass.midterm,
+                    currentClass.final,
+                    ...currentClass.tests,
+                    ...currentClass.assignments
+                ].filter(Boolean);
+
+                if (evaluations.length > 0) {
+                    try {
+                        console.log('🔍 DetailedAnalyticsScreen: About to calculate minimum effort with evaluations:', evaluations);
+                        const result = await calculateMinimumEffortScenariosAPI(studentID, evaluations);
+                        console.log('📊 DetailedAnalyticsScreen: Received analysis result:', result);
+                        setMinimumEffortAnalysis(result);
+                    } catch (error) {
+                        console.error("Error calculating minimum effort scenarios:", error);
+                        setMinimumEffortAnalysis({
+                            scenarios: [],
+                            currentGrade: 0,
+                            remainingWeight: 0
+                        });
+                    }
+                }
+            }
+        };
+
+        calculateMinimumEffort();
+    }, [studentID, currentClasses, classIndex]);
+
+    // Calculate scenario result using backend API when scenarioEvaluations change
+    useEffect(() => {
+        const calculateScenarioResult = async () => {
+            if (studentID && scenarioEvaluations.length > 0) {
+                try {
+                    const result = await calculateCurrentGradeAPI(studentID, scenarioEvaluations);
+                    setScenarioResult({
+                        grade: result.grade,
+                        isPredicted: result.isPredicted,
+                        message: result.message,
+                        trustworthiness: result.trustworthiness
+                    });
+                } catch (error) {
+                    console.error("Error calculating scenario result:", error);
+                    setScenarioResult({
+                        grade: "Error",
+                        isPredicted: false,
+                        message: "Failed to calculate scenario"
+                    });
+                }
+            }
+        };
+
+        calculateScenarioResult();
+    }, [studentID, scenarioEvaluations]);
 
     // Modal animation functions
     const openModal = () => {
@@ -183,8 +297,6 @@ export default function DetailedAnalyticsScreen() {
         setScenarioEvaluations(updatedEvaluations);
     };
 
-    // Calculate scenario grade based on modified evaluations
-    const scenarioResult = calculateCurrentGrade(scenarioEvaluations);
 
     // Get current class and create evaluations array
     const currentClass = currentClasses[classIndex];
@@ -203,10 +315,7 @@ export default function DetailedAnalyticsScreen() {
         ...currentClass.assignments
     ].filter(Boolean);
 
-    // Calculate minimum effort scenarios
-    console.log('🔍 DetailedAnalyticsScreen: About to calculate minimum effort with evaluations:', evaluations);
-    const minimumEffortAnalysis = calculateMinimumEffortScenarios(evaluations);
-    console.log('📊 DetailedAnalyticsScreen: Received analysis result:', minimumEffortAnalysis);
+
 
     if (currentClasses.length === 0) {
         return (
@@ -225,7 +334,16 @@ export default function DetailedAnalyticsScreen() {
         );
     }
 
-    const { grade, isPredicted, message, trustworthiness, probabilityAnalysis, rule50Validation } = calculateCurrentGrade(evaluations);
+    // Use grade result from state (calculated asynchronously via backend API)
+    const { grade, isPredicted, message, trustworthiness, probabilityAnalysis, rule50Validation } =
+        gradeResult || {
+            grade: "Loading...",
+            isPredicted: false,
+            message: "Calculating grade...",
+            trustworthiness: "0",
+            probabilityAnalysis: null,
+            rule50Validation: { isValid: true, message: null }
+        };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -254,13 +372,18 @@ export default function DetailedAnalyticsScreen() {
 
                 {/* Grade Analysis */}
                 <View style={styles.section}>
-                    {message ? (
+                    {grade === "Error loading grade" ? (
                         <Text style={styles.error}>{message}</Text>
                     ) : (
                         <>
                             <Text style={styles.currentGrade}>
-                                {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}%
+                                {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}
                             </Text>
+                            {message && (
+                                <Text style={styles.trustworthiness}>
+                                    {message}
+                                </Text>
+                            )}
                             {isPredicted && trustworthiness && (
                                 <Text style={styles.trustworthiness}>
                                     Trustworthiness: {trustworthiness}
@@ -301,7 +424,7 @@ export default function DetailedAnalyticsScreen() {
                                 <View style={styles.probabilityContainer}>
                                     <Text style={styles.sectionTitle}>Probability Analysis</Text>
                                     <Text style={[styles.passProb, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
-                                        Pass Probability: {(probabilityAnalysis.passProb * 100).toFixed(1)}%
+                                        Pass Probability: {probabilityAnalysis.passProbability.toFixed(1)}%
                                     </Text>
                                     <Text style={styles.gradeNeeded}>
                                         Grade needed to pass: {probabilityAnalysis.gradeNeededToPass.toFixed(1)}%
@@ -310,7 +433,7 @@ export default function DetailedAnalyticsScreen() {
                                         Risk Level: {probabilityAnalysis.riskLevel}
                                     </Text>
                                     <Text style={styles.confidence}>
-                                        Confidence: {probabilityAnalysis.confidenceLevel}
+                                        Confidence: {probabilityAnalysis.confidence}
                                     </Text>
                                 </View>
                             )}

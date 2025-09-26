@@ -13,7 +13,7 @@ import { router } from "expo-router";
 import {
     loadEvaluations,
     fetchCurrentClasses,
-    calculateCurrentGrade,
+    calculateCurrentGradeAPI,
     CurrentClass,
 } from "../../services/addGradesService";
 
@@ -21,6 +21,7 @@ export default function ClassAnalyticsScreen() {
     const { studentID } = useUser();
     const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [classGrades, setClassGrades] = useState<{ [key: number]: string }>({});
 
     useEffect(() => {
         if (!studentID) {
@@ -40,6 +41,41 @@ export default function ClassAnalyticsScreen() {
 
         loadData();
     }, [studentID]);
+
+    // Calculate grades for all classes using backend API
+    useEffect(() => {
+        const calculateGrades = async () => {
+            if (studentID && currentClasses.length > 0) {
+                const grades: { [key: number]: string } = {};
+
+                for (let i = 0; i < currentClasses.length; i++) {
+                    const currentClass = currentClasses[i];
+                    const evaluations = [
+                        currentClass.midterm,
+                        currentClass.final,
+                        ...currentClass.tests,
+                        ...currentClass.assignments
+                    ].filter(Boolean);
+
+                    if (evaluations.length > 0) {
+                        try {
+                            const result = await calculateCurrentGradeAPI(studentID, evaluations);
+                            grades[i] = result.grade;
+                        } catch (error) {
+                            console.error(`Error calculating grade for class ${i}:`, error);
+                            grades[i] = "Error";
+                        }
+                    } else {
+                        grades[i] = "No grades";
+                    }
+                }
+
+                setClassGrades(grades);
+            }
+        };
+
+        calculateGrades();
+    }, [studentID, currentClasses]);
 
     const handleAddGrades = (classIndex: number) => {
         // Navigate to Add Grades screen with the class index
@@ -86,7 +122,7 @@ export default function ClassAnalyticsScreen() {
             ...currentClass.assignments
         ].filter(Boolean);
 
-        const { grade } = calculateCurrentGrade(evaluations);
+        const grade = classGrades[index] || "Loading...";
 
         // Check if analytics should be enabled
         const hasAllWeights = evaluations.every(evaluation =>
