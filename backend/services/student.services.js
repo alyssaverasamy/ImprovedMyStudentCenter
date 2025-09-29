@@ -240,3 +240,12 @@ export const getOpenClassesData = async () => {
     
     return { data, error };
 }
+
+export const getCreditTypeData = async (course_id) => {
+    let { data, error } = await supabase
+    .from("program_requirement")
+    .select(`credit_type`)
+    .eq("course_id", course_id);
+
+    return { data, error };
+}

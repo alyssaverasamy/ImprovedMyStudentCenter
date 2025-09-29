@@ -14,7 +14,8 @@ import {
     getPrerequisiteCompletionData,
     getClassTimesData,
     getScheduleData,
-    enrollStudentData
+    enrollStudentData,
+    getCreditTypeData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -525,3 +526,26 @@ export const getOpenClasses = async (req, res) => {
         })
     }
 };
+
+export const getCurrentClassBlock = async (req, res) => {
+    const student_id = req.params.id;
+    const enrollment_data = await getStudentEnrollmentRows(student_id);
+    let current_block = [];
+
+    if(enrollment_data) {
+        for (let course of enrollment_data.data) {
+            const course_type_data= await getCreditTypeData(course.section.class.course.id);
+
+            if(course_type_data){
+                if(course_type_data.data[0].credit_type == "core"){
+                    current_block.push(course);
+                }
+            }
+        }
+    }
+    console.log(current_block);
+}
+
+export const updateClassBlock = async (req, res) => {
+    
+}
