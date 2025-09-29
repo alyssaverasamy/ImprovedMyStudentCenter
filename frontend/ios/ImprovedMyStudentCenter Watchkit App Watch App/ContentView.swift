@@ -10,14 +10,18 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Text("⌚ MyStudentCenter Watch App")
+                .padding()
+
+            Button("Enroll in classes in cart") {
+                WatchSessionManager.shared.sendMessageToPhone([
+                    "text": "Hello from Watch!"
+                ])
+            }
         }
-        .padding()
     }
 }
+
 
 #Preview {
     ContentView()
