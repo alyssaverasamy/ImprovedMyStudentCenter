@@ -23,3 +23,19 @@ export const getOpenClassesData = async () => {
     
     return { data, error };
 }
+
+
+export const getCurrentSectionsOfClass = async (class_id) => {
+    let { data, error } = await supabase
+    .from("section")
+    .select(`
+        *,
+        class (
+            *,
+            course (*)
+        )
+    `)
+    .eq("class_id", class_id);
+
+    return { data, error };
+}

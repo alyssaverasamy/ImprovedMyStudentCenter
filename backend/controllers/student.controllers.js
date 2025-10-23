@@ -17,7 +17,8 @@ import {
     enrollStudentData,
     getCreditTypeData,
     getCurrentClassBlockData,
-    getAvailableClassBlockData
+    getAvailableClassBlockData,
+    getAllClassBlockData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 

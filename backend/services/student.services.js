@@ -1,5 +1,6 @@
 import { supabase } from '../supabase/client.js';
-import { getAllClassBlockCourses } from './program.services.js';
+import { getCurrentSectionsOfClass } from './course.services.js';
+import { getAllClassBlockCourses, getClassBlockCoursesFromRequirement } from './program.services.js';
 
 export const getClassHistoryRows = async (student_id) => {
     let { data, error } = await supabase
@@ -315,44 +316,38 @@ export const getCurrentClassBlockData = async (student_id) => {
 }
 
 export const getAvailableClassBlockData = async (student_id) => {
-
     const current_block = await getCurrentClassBlockData(student_id);
-    let other_blocks = [];
-    const openClasses = await getOpenClassesData();
-    let availableClasses = [];
-    let data = [];
+    const class_blocks = await getAllClassBlockData(student_id);
+
+    let data = null;
     let error = null;
+    let available = true;
 
-    if (current_block.data.section_id) {
-        
-        const program = await getStudentProgramRow(student_id);
+    if (current_block.data) {
+        if (class_blocks.data) {
 
-        if (program.data) {
-            const allBlocks = await getAllClassBlockCourses(program.data.program_id);
+            data = [];
 
-            if (allBlocks.data) {
-                if (openClasses.data) {
-                    for (let enrolled of current_block.data.classes) {
-                        availableClasses = [];
-                        for (let section of openClasses.data) {
-                            if (section.id != enrolled.section_id && section.class_id == enrolled.class_id) {
-                                availableClasses.push(section);
-                            }
+            for (let block of class_blocks.data) {
+                if (block.block_id != current_block.data.section_id) {
+                    available = true;
+
+                    for (let section of block.sections) {
+                        if (section.enrollment_status != "open") {
+                            available = false;
                         }
-                        data.push({class: enrolled.class_id, available: availableClasses});
                     }
 
-                } else {
-                    error = openClasses.error;
-                }
-            } else {
-                error = allBlocks.error;
-            }
-            
-        } else {
-            error = program.error;
-        }
+                    if (available) {
+                        data.push(block);
+                    }
 
+                }
+            }
+
+        } else {
+            error = class_blocks.error;
+        }
     } else {
         error = current_block.error;
     }
@@ -361,3 +356,55 @@ export const getAvailableClassBlockData = async (student_id) => {
 
 }
 
+export const getAllClassBlockData = async (student_id) => {
+
+    const program = await getStudentProgramRow(student_id);
+    const current_block = await getCurrentClassBlockData(student_id);
+    let data = null;
+    let error = null;
+    let sections = null;
+    let found = false;
+
+    if (program.data) {
+        if (current_block.data.section_id) {
+
+            data = [];
+
+            for (let course of current_block.data.classes) {
+                sections = await getCurrentSectionsOfClass(course.class_id);
+
+                if (sections.data) {
+                    
+                    for (let section of sections.data) {
+                        found = false;
+                        for (let block of data) {
+                            if (block.block_id == section.id) {
+                                block.sections.push(section);
+                                found = true;
+                            }
+                        }
+
+                        if (!found) {
+                            data.push({ block_id: section.id, sections: [section]})
+                        }
+
+                    }
+
+                } else {
+                    return { data: null, error: sections.error };
+                }
+            }
+
+
+        } else {
+            error = current_block.error;
+        }
+
+    } else {
+        error = program.error;
+    }
+
+    console.log(data);
+
+    return { data, error };
+}
