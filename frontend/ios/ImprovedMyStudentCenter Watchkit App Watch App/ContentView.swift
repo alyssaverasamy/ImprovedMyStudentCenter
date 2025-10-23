@@ -8,21 +8,17 @@
 import SwiftUI
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Text("⌚ MyStudentCenter Watch App")
-                .padding()
+    @AppStorage("studentID") var studentID: String = ""
 
-            Button("Enroll in classes in cart") {
-                WatchSessionManager.shared.sendMessageToPhone([
-                    "text": "Hello from Watch!"
-                ])
+    var body: some View {
+        NavigationStack {
+            if studentID.isEmpty {
+                LoginView()
+            } else {
+                DashboardView()
             }
         }
     }
 }
 
 
-#Preview {
-    ContentView()
-}

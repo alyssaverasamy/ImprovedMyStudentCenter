@@ -8,6 +8,9 @@ import {
   Pressable,
   Image,
   TouchableOpacity,
+  Alert,
+  NativeEventEmitter,
+  NativeModules,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -15,6 +18,9 @@ import { Href, Link, router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { EnrollmentCart } from "@/interfaces/EnrollmentCart.interface";
+
+const { WatchBridge } = NativeModules;
+const watchEmitter = new NativeEventEmitter(WatchBridge);
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -94,6 +100,49 @@ const getCurrentEnrollments = async () => {
   useEffect(() => {
     getCurrentEnrollments();
   }, []);
+
+  // 🔹 WATCH COMMUNICATION START
+  useEffect(() => {
+    const subscription = watchEmitter.addListener("WatchMessage", async (message: any) => {
+      if (message.event === "cartCheckout") {
+        console.log("🕹️ Checkout initiated from Watch:", message);
+        await handleWatchCheckout(message);
+      }
+    });
+
+    return () => subscription.remove();
+  }, [studentID]);
+
+  const handleWatchCheckout = async (msg: any) => {
+    try {
+      const response = await Axios.post(`${api}/student/${studentID}/checkout`, {
+        student_id: studentID,
+        totalCredits: msg.totalCredits,
+        classCount: msg.count,
+      });
+
+      console.log("✅ Checkout response:", response.data);
+
+      Alert.alert("Checkout Successful", "Your classes have been enrolled.");
+
+      await WatchBridge.sendCartStatusToWatch(
+        JSON.stringify({
+          type: "cart.checkout.complete",
+          status: "success",
+          enrolled: response.data.enrolledCount ?? msg.count,
+        })
+      );
+    } catch (error) {
+      console.error("❌ Checkout failed:", error);
+      await WatchBridge.sendCartStatusToWatch(
+        JSON.stringify({
+          type: "cart.checkout.complete",
+          status: "failed",
+        })
+      );
+    }
+  };
+  // 🔹 WATCH COMMUNICATION END
 
   
   const renderClassItem = ({
@@ -272,3 +321,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
+

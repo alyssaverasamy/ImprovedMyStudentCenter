@@ -6,12 +6,14 @@
 //
 
 import SwiftUI
+import WatchKit
 
 @main
-struct ImprovedMyStudentCenter_Watchkit_App_Watch_AppApp: App {
+struct ImprovedMyStudentCenter_Watch_AppApp: App {
     var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
+        WindowGroup { ContentView() }
+        // Register the scene for pushes with this category:
+        WKNotificationScene(controller: NotificationController.self, category: "SCHEDULE_UPDATE")
     }
 }
+

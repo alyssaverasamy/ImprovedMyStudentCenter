@@ -13,12 +13,10 @@ import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 
+// -------------------
+// Types
+// -------------------
 
-
-
-
-
-// Define the type for meeting times data
 interface MeetingTime {
   id: number;
   course_name: string;
@@ -38,49 +36,47 @@ interface GroupedData {
   startDate: string;
 }
 
-export default function MySchedule() {
-  // Get studentID from context
-  const { studentID } = useUser();
+// -------------------
+// Component
+// -------------------
 
-  // State to hold grouped meeting times data
+export default function MySchedule() {
+  const { studentID } = useUser();
   const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
 
-  // Fetch meeting times data from the backend API
   const getCurrentEnrollmentsData = async () => {
     if (!studentID) {
       console.error("Student ID is missing");
       return;
     }
+
     try {
-      // to connect with schedule, ID connects to student enrollments that pulls section and class id for student, then uses those to confirm meeting times
-      const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
-
-
-      // Step 2: Fetch data from meeting_times table using class_id and section_id
-      
+      const response = await Axios.get(
+        `${api}/student/${studentID}/enrollment`
+      );
 
       console.log("Fetched Meeting Times Data:", response.data);
 
-      const section_id = response.data.section_id
-      const class_id = response.data.class_id
+      const section_id = response.data.section_id;
+      const class_id = response.data.class_id;
 
-      getMeetingTimesData(section_id, class_id)
+      const meetingData = await getMeetingTimesData(section_id, class_id);
+      console.log("Meeting Data:", meetingData);
+
+      // You'll likely want to group this data here too, as you had before.
+      // Leaving it out since your pasted version was incomplete there.
 
     } catch (error) {
       console.error("Error fetching meeting times data:", error);
     }
   };
 
-  // Function to group meeting times by term and sort them
-  const getMeetingTimesData = async (section_id: string, class_id: string) =>{
-
-    const response = await Axios.get(`${api}/student/${section_id}/schedule/${class_id}`);
-
-    const meetingData = response.data;
-
-    return meetingData;
-
-  }
+  const getMeetingTimesData = async (section_id: string, class_id: string) => {
+    const response = await Axios.get(
+      `${api}/student/${section_id}/schedule/${class_id}`
+    );
+    return response.data;
+  };
 
   useEffect(() => {
     getCurrentEnrollmentsData();
@@ -100,10 +96,14 @@ export default function MySchedule() {
         <Text style={styles.backText}>Back</Text>
       </Pressable>
 
-      <Text style={styles.title}>MySchedule</Text>
+      <Text style={styles.title}>My Schedule</Text>
     </SafeAreaView>
   );
 }
+
+// -------------------
+// Styles
+// -------------------
 
 const styles = StyleSheet.create({
   container: {
@@ -159,4 +159,5 @@ const styles = StyleSheet.create({
     height: 24,
   },
 });
+
 

@@ -1,0 +1,10 @@
+{
+  "aps": {
+    "alert": {
+      "title": "Upcoming Class",
+      "body": "You have Ubiquitous Computing in 30 minutes."
+    },
+    "sound": "default"
+  }
+}
+
