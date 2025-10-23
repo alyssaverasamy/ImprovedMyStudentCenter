@@ -19,7 +19,8 @@ import {
     getSchedule,
     enrollStudent,
     getCurrentClassBlock,
-    updateClassBlock
+    updateClassBlock,
+    getAvailableClassBlocks
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -35,6 +36,7 @@ router.get('/:id/program', getStudentProgram);
 
 router.get('/:id/current-block', getCurrentClassBlock);
 router.post('/:id/swap-block', updateClassBlock);
+router.get('/:id/available-blocks', getAvailableClassBlocks);
 
 // gpa tracker/calculator
 router.get('/:id/gpa', calculateGPA);

@@ -15,9 +15,14 @@ import {
     getClassTimesData,
     getScheduleData,
     enrollStudentData,
-    getCreditTypeData
+    getCreditTypeData,
+    getCurrentClassBlockData,
+    getAvailableClassBlockData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
+
+import { GoTrueClient } from '@supabase/supabase-js';
+import { getAllClassBlockCourses } from '../services/program.services.js';
 
 export const getCurrentSemesterClasses = async (req, res) => {
     const student_id = req.params.id;
@@ -529,23 +534,43 @@ export const getOpenClasses = async (req, res) => {
 
 export const getCurrentClassBlock = async (req, res) => {
     const student_id = req.params.id;
-    const enrollment_data = await getStudentEnrollmentRows(student_id);
-    let current_block = [];
+    const { data, error } = await getCurrentClassBlockData(student_id);
 
-    if(enrollment_data) {
-        for (let course of enrollment_data.data) {
-            const course_type_data= await getCreditTypeData(course.section.class.course.id);
-
-            if(course_type_data){
-                if(course_type_data.data[0].credit_type == "core"){
-                    current_block.push(course);
-                }
-            }
-        }
+    if (data) {
+        console.log("current block: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
     }
-    console.log(current_block);
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}
+
+
+export const getAvailableClassBlocks = async (req, res) => {
+    const student_id = req.params.id;
+    const { data, error } = await getAvailableClassBlockData(student_id);
+
+    if (data) {
+        console.log("available blocks: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
 }
 
 export const updateClassBlock = async (req, res) => {
-    
+
 }

@@ -1,4 +1,5 @@
 import { supabase } from '../supabase/client.js';
+import { getAllClassBlockCourses } from './program.services.js';
 
 export const getClassHistoryRows = async (student_id) => {
     let { data, error } = await supabase
@@ -249,3 +250,114 @@ export const getCreditTypeData = async (course_id) => {
 
     return { data, error };
 }
+
+
+export const getCurrentClassBlockData = async (student_id) => {
+
+    let enrollment = await getStudentEnrollmentRows(student_id);
+    let program =  await getStudentProgramRow(student_id);
+    let current_block = [];
+    let block_data = { requirement_type: null, section_id: null, classes: [] };
+    
+    if (!enrollment.data) {
+        return { data: null, error: enrollment.error };
+    }
+
+    if(!program.data) {
+        return { data: null, error: program.error };
+    }
+
+    let class_block = await getAllClassBlockCourses(program.data.program_id);
+
+    if (!class_block.data) {
+        return { data: null, error: class_block.error };
+    }
+
+    for (let course of class_block.data) {
+        for (let enrolled of enrollment.data) {
+            if (enrolled.section.class.course.id == course.course_id) {
+                current_block.push({ course_id: course.course_id, class_id: enrolled.section.class.id, requirement_type: course.requirement_type, section_id: enrolled.section.id });
+            }
+        }
+    }
+
+    if (current_block.length > 0) {
+        let block_id = current_block[0].section_id;
+        let block_type = current_block[0].requirement_type;
+
+        for (let section of current_block) {
+            if (block_id != section.section_id || block_type != section.requirement_type) {
+                
+                return { data: block_data, error: null };
+            }
+        }
+
+        let full_block = [];
+
+        for (let course of class_block.data) {
+            if (course.requirement_type == block_type) {
+                full_block.push({ course_id: course.course_id, requirement_type: course.requirement_type });
+            }
+        }
+
+        if (full_block.length == current_block.length) {
+            block_data.requirement_type = block_type;
+            block_data.section_id = block_id;
+            block_data.classes = current_block;
+
+            return { data: block_data, error: null };
+        }
+
+    } else {
+        return { data: block_data, error: null };
+    }
+
+}
+
+export const getAvailableClassBlockData = async (student_id) => {
+
+    const current_block = await getCurrentClassBlockData(student_id);
+    let other_blocks = [];
+    const openClasses = await getOpenClassesData();
+    let availableClasses = [];
+    let data = [];
+    let error = null;
+
+    if (current_block.data.section_id) {
+        
+        const program = await getStudentProgramRow(student_id);
+
+        if (program.data) {
+            const allBlocks = await getAllClassBlockCourses(program.data.program_id);
+
+            if (allBlocks.data) {
+                if (openClasses.data) {
+                    for (let enrolled of current_block.data.classes) {
+                        availableClasses = [];
+                        for (let section of openClasses.data) {
+                            if (section.id != enrolled.section_id && section.class_id == enrolled.class_id) {
+                                availableClasses.push(section);
+                            }
+                        }
+                        data.push({class: enrolled.class_id, available: availableClasses});
+                    }
+
+                } else {
+                    error = openClasses.error;
+                }
+            } else {
+                error = allBlocks.error;
+            }
+            
+        } else {
+            error = program.error;
+        }
+
+    } else {
+        error = current_block.error;
+    }
+
+    return { data, error };
+
+}
+
