@@ -18,7 +18,8 @@ import {
     getCreditTypeData,
     getCurrentClassBlockData,
     getAvailableClassBlockData,
-    getAllClassBlockData
+    getAllClassBlockData,
+    updateClassBlockData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -573,5 +574,22 @@ export const getAvailableClassBlocks = async (req, res) => {
 }
 
 export const updateClassBlock = async (req, res) => {
+    const student_id = req.params.id;
+    const { new_block_id } = req.body;
+
+    const updateResponse = await updateClassBlockData(student_id, new_block_id);
+
+    if (updateResponse) {
+        console.log("swap successful");
+        return res.status(200).json({
+            message: "Found"
+        })
+    }
+    else {
+        console.log("swap failed");
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
 
 }

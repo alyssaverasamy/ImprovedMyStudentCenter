@@ -74,6 +74,7 @@ export const addRowToClassHistory = async (student_id, class_id, grade, status) 
     return { data, error };
 }
 
+
 export const addRowToStudentEnrollment = async (student_id, class_id, section_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")
@@ -151,6 +152,15 @@ export const deleteRowFromClassHistory = async (student_id, class_id) => {
     return { data, error };
 }
 
+export const deleteRowFromStudentEnrollment = async (student_id, class_id, section_id) => {
+    let { data, error } = await supabase
+    .from("student_enrollment")
+    .delete()
+    .match({student_id: student_id, class_id: class_id, section_id: section_id})
+    .select();
+
+    return { data, error };
+}
 
 
 export const getPrerequisites = async(course_id) => {
@@ -214,7 +224,18 @@ export const enrollStudentData = async(student_id, section_id, class_id) => {
     } else {
         return true;
     }
-    
+
+}
+
+export const deleteStudentEnrollmentData = async (student_id, section_id, class_id) => {
+    const enrollResponse = await deleteRowFromStudentEnrollment(student_id, class_id, section_id);
+    const histResponse = await deleteRowFromClassHistory(student_id, class_id);
+
+    if (enrollResponse.error || histResponse.error) {
+        return false;
+    } else {
+        return true;
+    }
 
 }
 
@@ -407,4 +428,39 @@ export const getAllClassBlockData = async (student_id) => {
     console.log(data);
 
     return { data, error };
+}
+
+
+export const updateClassBlockData = async (student_id, new_block_id) => {
+
+    const current_block = await getCurrentClassBlockData(student_id);
+    let enrollResponse, deleteResponse = null;
+    let classes_swapped = [];
+
+
+    if (current_block.data) {
+        for (let section of current_block.data.classes) {
+            deleteResponse = await deleteRowFromStudentEnrollment(student_id, section.class_id, section.section_id);
+
+            if (deleteResponse) {
+                enrollResponse = await addRowToStudentEnrollment(student_id, section.class_id, new_block_id);
+
+                if (!enrollResponse) {
+                    for (let dropped of classes_swapped) {
+                        enrollResponse = await addRowToStudentEnrollment(student_id, dropped.class_id, dropped.section_id);
+                    }
+                    return false;
+                } else {
+                    classes_swapped.push({section_id: new_block_id, class_id: section.class_id});
+                }
+            } else {
+                return false;
+            }
+        }
+    } else {
+        return false;
+    }
+
+    return true;
+
 }
