@@ -273,67 +273,58 @@ export const getCreditTypeData = async (course_id) => {
     return { data, error };
 }
 
-
 export const getCurrentClassBlockData = async (student_id) => {
 
     let enrollment = await getStudentEnrollmentRows(student_id);
-    let program =  await getStudentProgramRow(student_id);
+    let program = await getStudentProgramRow(student_id);
     let current_block = [];
-    let block_data = { requirement_type: null, section_id: null, classes: [] };
-    
-    if (!enrollment.data) {
-        return { data: null, error: enrollment.error };
-    }
-
-    if(!program.data) {
-        return { data: null, error: program.error };
-    }
+    let data, error = null;
 
     let class_block = await getAllClassBlockCourses(program.data.program_id);
 
-    if (!class_block.data) {
-        return { data: null, error: class_block.error };
-    }
+    if (enrollment.data) {
+        if (program.data) {
+            if (class_block.data) {
+                for (let course of class_block.data) {
+                    for (let enrolled of enrollment.data) {
+                        if (enrolled.section.class.course.id == course.course_id) {
+                            current_block.push({ course_id: course.course_id, class_id: enrolled.section.class.id, requirement_type: course.requirement_type, section_id: enrolled.section.id });
+                        }
+                    }
+                }
 
-    for (let course of class_block.data) {
-        for (let enrolled of enrollment.data) {
-            if (enrolled.section.class.course.id == course.course_id) {
-                current_block.push({ course_id: course.course_id, class_id: enrolled.section.class.id, requirement_type: course.requirement_type, section_id: enrolled.section.id });
+                if (current_block.length > 0) {
+                    let block_id = current_block[0].section_id;
+                    let block_type = current_block[0].requirement_type;
+
+                    for (let section of current_block) {
+                        if (block_id != section.section_id || block_type != section.requirement_type) {
+
+                            return { data, error };
+                        }
+                    }
+
+                    let full_block = [];
+
+                    for (let course of class_block.data) {
+                        if (course.requirement_type == block_type) {
+                            full_block.push({ course_id: course.course_id, requirement_type: course.requirement_type });
+                        }
+                    }
+                    if (full_block.length == current_block.length) {
+                        data = { requirement_type: block_type, section_id: block_id, classes: current_block };
+                    }
+                }
+            } else {
+                error = class_block.error;
             }
+        } else {
+            error = program.error;
         }
-    }
-
-    if (current_block.length > 0) {
-        let block_id = current_block[0].section_id;
-        let block_type = current_block[0].requirement_type;
-
-        for (let section of current_block) {
-            if (block_id != section.section_id || block_type != section.requirement_type) {
-                
-                return { data: block_data, error: null };
-            }
-        }
-
-        let full_block = [];
-
-        for (let course of class_block.data) {
-            if (course.requirement_type == block_type) {
-                full_block.push({ course_id: course.course_id, requirement_type: course.requirement_type });
-            }
-        }
-
-        if (full_block.length == current_block.length) {
-            block_data.requirement_type = block_type;
-            block_data.section_id = block_id;
-            block_data.classes = current_block;
-
-            return { data: block_data, error: null };
-        }
-
     } else {
-        return { data: block_data, error: null };
+        error = enrollment.error;
     }
-
+    return { data, error };
 }
 
 export const getAvailableClassBlockData = async (student_id) => {
