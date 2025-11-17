@@ -10,9 +10,7 @@ import {
     PanResponder,
     Animated,
     Dimensions,
-    TextInput,
 } from "react-native";
-import Slider from '@react-native-community/slider';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { useUser } from "../../services/UserContext";
@@ -20,7 +18,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import {
     loadEvaluations,
     fetchCurrentClasses,
-    calculateCurrentGrade,
     calculateCurrentGradeAPI,
     calculateDropClassImpactAPI,
     calculateComprehensiveDropAnalysisAPI,
@@ -30,20 +27,31 @@ import {
     MinimumEffortAnalysis,
 } from "../../services/addGradesService";
 
+import GradePredictionCard from "../../components/analytics/GradePredictionCard";
+import WhatIfScenariosCard from "../../components/analytics/WhatIfScenariosCard";
+import GradeTargetCard from "../../components/analytics/GradeTargetCard";
+import DropAnalysisCard from "../../components/analytics/DropAnalysisCard";
+
 export default function DetailedAnalyticsScreen() {
     const { studentID } = useUser();
     const { activeClassIndex } = useLocalSearchParams();
     const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [dropImpact, setDropImpact] = useState<any>(null);
-    const [showDropAnalysis, setShowDropAnalysis] = useState<boolean>(false);
     const [showInfoModal, setShowInfoModal] = useState<boolean>(false);
-    const [modalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
-    const [backdropOpacity] = useState(new Animated.Value(0));
-    const [showWhatIfScenarios, setShowWhatIfScenarios] = useState<boolean>(false);
+    const [showWhatIfModal, setShowWhatIfModal] = useState<boolean>(false);
+    const [showTargetsModal, setShowTargetsModal] = useState<boolean>(false);
+    const [showDropModal, setShowDropModal] = useState<boolean>(false);
+    const [infoModalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
+    const [whatIfModalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
+    const [targetsModalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
+    const [dropModalTranslateY] = useState(new Animated.Value(SCREEN_HEIGHT));
+    const [infoBackdropOpacity] = useState(new Animated.Value(0));
+    const [whatIfBackdropOpacity] = useState(new Animated.Value(0));
+    const [targetsBackdropOpacity] = useState(new Animated.Value(0));
+    const [dropBackdropOpacity] = useState(new Animated.Value(0));
     const [scenarioEvaluations, setScenarioEvaluations] = useState<any[]>([]);
     const [comprehensiveAnalysis, setComprehensiveAnalysis] = useState<ComprehensiveDropAnalysis | null>(null);
-    const [showMinimumEffort, setShowMinimumEffort] = useState<boolean>(false);
     const [gradeResult, setGradeResult] = useState<{
         grade: string;
         isPredicted: boolean;
@@ -112,13 +120,34 @@ export default function DetailedAnalyticsScreen() {
         loadData();
     }, [studentID, classIndex]);
 
-    // Reset modal position when closed
+    // Reset modal positions when closed
     useEffect(() => {
         if (!showInfoModal) {
-            modalTranslateY.setValue(SCREEN_HEIGHT);
-            backdropOpacity.setValue(0);
+            infoModalTranslateY.setValue(SCREEN_HEIGHT);
+            infoBackdropOpacity.setValue(0);
         }
     }, [showInfoModal]);
+
+    useEffect(() => {
+        if (!showWhatIfModal) {
+            whatIfModalTranslateY.setValue(SCREEN_HEIGHT);
+            whatIfBackdropOpacity.setValue(0);
+        }
+    }, [showWhatIfModal]);
+
+    useEffect(() => {
+        if (!showTargetsModal) {
+            targetsModalTranslateY.setValue(SCREEN_HEIGHT);
+            targetsBackdropOpacity.setValue(0);
+        }
+    }, [showTargetsModal]);
+
+    useEffect(() => {
+        if (!showDropModal) {
+            dropModalTranslateY.setValue(SCREEN_HEIGHT);
+            dropBackdropOpacity.setValue(0);
+        }
+    }, [showDropModal]);
 
     // Calculate grade using backend API
     useEffect(() => {
@@ -212,18 +241,17 @@ export default function DetailedAnalyticsScreen() {
     }, [studentID, scenarioEvaluations]);
 
     // Modal animation functions
-    const openModal = () => {
+    const openInfoModal = () => {
         setShowInfoModal(true);
-        // Small delay to ensure modal is mounted before animation
         setTimeout(() => {
             Animated.parallel([
-                Animated.spring(modalTranslateY, {
+                Animated.spring(infoModalTranslateY, {
                     toValue: 0,
                     useNativeDriver: true,
                     tension: 100,
                     friction: 10,
                 }),
-                Animated.timing(backdropOpacity, {
+                Animated.timing(infoBackdropOpacity, {
                     toValue: 1,
                     duration: 300,
                     useNativeDriver: true,
@@ -232,15 +260,15 @@ export default function DetailedAnalyticsScreen() {
         }, 50);
     };
 
-    const closeModal = () => {
+    const closeInfoModal = () => {
         Animated.parallel([
-            Animated.spring(modalTranslateY, {
+            Animated.spring(infoModalTranslateY, {
                 toValue: SCREEN_HEIGHT,
                 useNativeDriver: true,
                 tension: 100,
                 friction: 10,
             }),
-            Animated.timing(backdropOpacity, {
+            Animated.timing(infoBackdropOpacity, {
                 toValue: 0,
                 duration: 300,
                 useNativeDriver: true,
@@ -248,6 +276,126 @@ export default function DetailedAnalyticsScreen() {
         ]).start(() => {
             setShowInfoModal(false);
         });
+    };
+
+    const openWhatIfModal = () => {
+        setShowWhatIfModal(true);
+        setTimeout(() => {
+            Animated.parallel([
+                Animated.spring(whatIfModalTranslateY, {
+                    toValue: 0,
+                    useNativeDriver: true,
+                    tension: 100,
+                    friction: 10,
+                }),
+                Animated.timing(whatIfBackdropOpacity, {
+                    toValue: 1,
+                    duration: 300,
+                    useNativeDriver: true,
+                })
+            ]).start();
+        }, 50);
+    };
+
+    const closeWhatIfModal = () => {
+        Animated.parallel([
+            Animated.spring(whatIfModalTranslateY, {
+                toValue: SCREEN_HEIGHT,
+                useNativeDriver: true,
+                tension: 100,
+                friction: 10,
+            }),
+            Animated.timing(whatIfBackdropOpacity, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            })
+        ]).start(() => {
+            setShowWhatIfModal(false);
+        });
+    };
+
+    const openTargetsModal = () => {
+        setShowTargetsModal(true);
+        setTimeout(() => {
+            Animated.parallel([
+                Animated.spring(targetsModalTranslateY, {
+                    toValue: 0,
+                    useNativeDriver: true,
+                    tension: 100,
+                    friction: 10,
+                }),
+                Animated.timing(targetsBackdropOpacity, {
+                    toValue: 1,
+                    duration: 300,
+                    useNativeDriver: true,
+                })
+            ]).start();
+        }, 50);
+    };
+
+    const closeTargetsModal = () => {
+        Animated.parallel([
+            Animated.spring(targetsModalTranslateY, {
+                toValue: SCREEN_HEIGHT,
+                useNativeDriver: true,
+                tension: 100,
+                friction: 10,
+            }),
+            Animated.timing(targetsBackdropOpacity, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            })
+        ]).start(() => {
+            setShowTargetsModal(false);
+        });
+    };
+
+    const openDropModal = () => {
+        setShowDropModal(true);
+        setTimeout(() => {
+            Animated.parallel([
+                Animated.spring(dropModalTranslateY, {
+                    toValue: 0,
+                    useNativeDriver: true,
+                    tension: 100,
+                    friction: 10,
+                }),
+                Animated.timing(dropBackdropOpacity, {
+                    toValue: 1,
+                    duration: 300,
+                    useNativeDriver: true,
+                })
+            ]).start();
+        }, 50);
+    };
+
+    const closeDropModal = () => {
+        Animated.parallel([
+            Animated.spring(dropModalTranslateY, {
+                toValue: SCREEN_HEIGHT,
+                useNativeDriver: true,
+                tension: 100,
+                friction: 10,
+            }),
+            Animated.timing(dropBackdropOpacity, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            })
+        ]).start(() => {
+            setShowDropModal(false);
+        });
+    };
+
+    // Helper to get current modal's animated values
+    const getCurrentModalValues = () => {
+        if (showInfoModal) return { translateY: infoModalTranslateY, backdrop: infoBackdropOpacity, close: closeInfoModal };
+        if (showWhatIfModal) return { translateY: whatIfModalTranslateY, backdrop: whatIfBackdropOpacity, close: closeWhatIfModal };
+        if (showTargetsModal) return { translateY: targetsModalTranslateY, backdrop: targetsBackdropOpacity, close: closeTargetsModal };
+        if (showDropModal) return { translateY: dropModalTranslateY, backdrop: dropBackdropOpacity, close: closeDropModal };
+        return null;
     };
 
     // Pan responder for swipe-to-dismiss (only for handle area)
@@ -261,23 +409,27 @@ export default function DetailedAnalyticsScreen() {
             // User started dragging the handle
         },
         onPanResponderMove: (evt, gestureState) => {
-            if (gestureState.dy > 0) {
-                modalTranslateY.setValue(gestureState.dy);
+            const modalValues = getCurrentModalValues();
+            if (modalValues && gestureState.dy > 0) {
+                modalValues.translateY.setValue(gestureState.dy);
                 // Fade backdrop as user drags
                 const opacity = Math.max(0, 1 - (gestureState.dy / SCREEN_HEIGHT));
-                backdropOpacity.setValue(opacity);
+                modalValues.backdrop.setValue(opacity);
             }
         },
         onPanResponderRelease: (evt, gestureState) => {
+            const modalValues = getCurrentModalValues();
+            if (!modalValues) return;
+
             if (gestureState.dy > 100 || gestureState.vy > 1) {
-                closeModal();
+                modalValues.close();
             } else {
                 Animated.parallel([
-                    Animated.spring(modalTranslateY, {
+                    Animated.spring(modalValues.translateY, {
                         toValue: 0,
                         useNativeDriver: true,
                     }),
-                    Animated.timing(backdropOpacity, {
+                    Animated.timing(modalValues.backdrop, {
                         toValue: 1,
                         duration: 200,
                         useNativeDriver: true,
@@ -358,7 +510,7 @@ export default function DetailedAnalyticsScreen() {
 
                 <Pressable
                     style={styles.infoButton}
-                    onPress={openModal}
+                    onPress={openInfoModal}
                 >
                     <Text style={styles.infoIcon}>ℹ️</Text>
                 </Pressable>
@@ -369,337 +521,43 @@ export default function DetailedAnalyticsScreen() {
             </Text>
 
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+                {grade === "Error loading grade" ? (
+                    <Text style={styles.error}>{message}</Text>
+                ) : (
+                    <>
+                        <GradePredictionCard gradeResult={gradeResult || {
+                            grade: "Loading...",
+                            isPredicted: false,
+                            message: "Calculating grade...",
+                            trustworthiness: "0",
+                            probabilityAnalysis: null,
+                            rule50Validation: { isValid: true, message: null }
+                        }} />
 
-                {/* Grade Analysis */}
-                <View style={styles.section}>
-                    {grade === "Error loading grade" ? (
-                        <Text style={styles.error}>{message}</Text>
-                    ) : (
-                        <>
-                            <Text style={styles.currentGrade}>
-                                {isPredicted ? "Predicted Overall Grade" : "Overall Grade"}: {grade}
-                            </Text>
-                            {message && (
-                                <Text style={styles.trustworthiness}>
-                                    {message}
-                                </Text>
-                            )}
-                            {isPredicted && trustworthiness && (
-                                <Text style={styles.trustworthiness}>
-                                    Trustworthiness: {trustworthiness}
-                                </Text>
-                            )}
-
-                            {/* 50/50 Rule Validation */}
-                            {rule50Validation && (
-                                <View style={styles.ruleContainer}>
-                                    <Text style={[styles.ruleTitle, { color: rule50Validation.isValid ? '#22c55e' : '#ef4444' }]}>
-                                        Sheridan 50/50 Rule: {rule50Validation.isValid ? "PASSED" : "VIOLATED"}
-                                    </Text>
-                                    {!rule50Validation.isValid && rule50Validation.message && (
-                                        <Text style={[styles.ruleError, { color: '#ef4444' }]}>
-                                            {rule50Validation.message}
-                                        </Text>
-                                    )}
-                                    {rule50Validation.examAvg !== undefined && (
-                                        <Text style={styles.ruleDetail}>
-                                            Exam Average: {rule50Validation.examAvg.toFixed(1)}%
-                                        </Text>
-                                    )}
-                                    {rule50Validation.otherAvg !== undefined && (
-                                        <Text style={styles.ruleDetail}>
-                                            Other Work Average: {rule50Validation.otherAvg.toFixed(1)}%
-                                        </Text>
-                                    )}
-                                    {rule50Validation.overallAvg !== undefined && (
-                                        <Text style={styles.ruleDetail}>
-                                            Overall Average: {rule50Validation.overallAvg.toFixed(1)}%
-                                        </Text>
-                                    )}
-                                </View>
-                            )}
-
-                            {/* Pass/Fail Probability Analysis */}
-                            {probabilityAnalysis && (
-                                <View style={styles.probabilityContainer}>
-                                    <Text style={styles.sectionTitle}>Probability Analysis</Text>
-                                    <Text style={[styles.passProb, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
-                                        Pass Probability: {probabilityAnalysis.passProbability.toFixed(1)}%
-                                    </Text>
-                                    <Text style={styles.gradeNeeded}>
-                                        Grade needed to pass: {probabilityAnalysis.gradeNeededToPass.toFixed(1)}%
-                                    </Text>
-                                    <Text style={[styles.riskLevel, { color: probabilityAnalysis.riskLevel === 'LOW' ? '#22c55e' : probabilityAnalysis.riskLevel === 'MEDIUM' ? '#f59e0b' : '#ef4444' }]}>
-                                        Risk Level: {probabilityAnalysis.riskLevel}
-                                    </Text>
-                                    <Text style={styles.confidence}>
-                                        Confidence: {probabilityAnalysis.confidence}
-                                    </Text>
-                                </View>
-                            )}
-
-                            {/* What-If Scenarios Button */}
+                        <View style={styles.actionsContainer}>
                             <Pressable
-                                style={[styles.dropButton, { backgroundColor: showWhatIfScenarios ? '#f59e0b' : '#007AFF' }]}
-                                onPress={() => setShowWhatIfScenarios(!showWhatIfScenarios)}
+                                style={[styles.actionButton, { backgroundColor: '#3b82f6' }]}
+                                onPress={openWhatIfModal}
                             >
-                                <Text style={styles.dropButtonText}>
-                                    {showWhatIfScenarios ? "Hide What-If Scenarios" : "What-If Scenarios"}
-                                </Text>
+                                <Text style={styles.actionButtonText}>What-If Scenarios</Text>
                             </Pressable>
 
-                            {/* What-If Scenarios Section */}
-                            {showWhatIfScenarios && (
-                                <View style={styles.section}>
-                                    <Text style={styles.sectionTitle}>What-If Scenarios</Text>
-
-                                    {/* Scenario Result Display */}
-                                    <View style={styles.scenarioResultContainer}>
-                                        <Text style={styles.scenarioResultTitle}>Scenario Overall Grade:</Text>
-                                        <Text style={styles.scenarioResultGrade}>
-                                            {scenarioResult.grade}%
-                                            {scenarioResult.isPredicted && (
-                                                <Text style={styles.scenarioResultPredicted}> (Predicted)</Text>
-                                            )}
-                                        </Text>
-                                        {scenarioResult.trustworthiness && (
-                                            <Text style={styles.scenarioResultTrust}>
-                                                Trustworthiness: {scenarioResult.trustworthiness}
-                                            </Text>
-                                        )}
-                                    </View>
-
-                                    {/* Grade Sliders */}
-                                    <View style={styles.slidersContainer}>
-                                        {scenarioEvaluations.map((evaluation, index) => (
-                                            <View key={index} style={styles.sliderRow}>
-                                                <View style={styles.sliderHeader}>
-                                                    <Text style={styles.evaluationName}>
-                                                        {evaluation.evaluation}
-                                                    </Text>
-                                                    <Text style={styles.evaluationWeight}>
-                                                        ({evaluation.weight}%)
-                                                    </Text>
-                                                </View>
-
-                                                <View style={styles.sliderControls}>
-                                                    <Slider
-                                                        style={styles.slider}
-                                                        minimumValue={0}
-                                                        maximumValue={100}
-                                                        value={parseFloat(evaluation.grade) || 0}
-                                                        onValueChange={(value) => updateScenarioGrade(index, value.toFixed(1))}
-                                                        minimumTrackTintColor="#007AFF"
-                                                        maximumTrackTintColor="#d3d3d3"
-                                                        thumbTintColor="#007AFF"
-                                                    />
-                                                    <TextInput
-                                                        style={styles.gradeInput}
-                                                        value={evaluation.grade || ""}
-                                                        onChangeText={(text) => {
-                                                            const numericValue = parseFloat(text);
-                                                            if (!isNaN(numericValue) && numericValue >= 0 && numericValue <= 100) {
-                                                                updateScenarioGrade(index, text);
-                                                            } else if (text === "") {
-                                                                updateScenarioGrade(index, "");
-                                                            }
-                                                        }}
-                                                        keyboardType="numeric"
-                                                        placeholder="0"
-                                                    />
-                                                    <Text style={styles.percentSymbol}>%</Text>
-                                                </View>
-                                            </View>
-                                        ))}
-                                    </View>
-                                </View>
-                            )}
-
-                            {/* Minimum Effort Button */}
                             <Pressable
-                                style={[styles.dropButton, { backgroundColor: showMinimumEffort ? '#8b5cf6' : '#007AFF' }]}
-                                onPress={() => setShowMinimumEffort(!showMinimumEffort)}
+                                style={[styles.actionButton, { backgroundColor: '#3b82f6' }]}
+                                onPress={openTargetsModal}
                             >
-                                <Text style={styles.dropButtonText}>
-                                    {showMinimumEffort ? "Hide Grade Targets" : "Grade Target Calculator"}
-                                </Text>
+                                <Text style={styles.actionButtonText}>Grade Target Calculator</Text>
                             </Pressable>
 
-                            {/* Minimum Effort Scenarios Section */}
-                            {showMinimumEffort && (
-                                <View style={styles.section}>
-                                    <Text style={styles.sectionTitle}>Grade Target Calculator</Text>
-
-                                    {minimumEffortAnalysis.scenarios.length > 0 ? (
-                                        <View style={styles.effortContainer}>
-                                            <View style={styles.effortHeader}>
-                                                <Text style={styles.effortHeaderText}>
-                                                    Current Progress: {minimumEffortAnalysis.currentGrade.toFixed(1)}%
-                                                </Text>
-                                                <Text style={styles.effortSubheader}>
-                                                    {minimumEffortAnalysis.remainingWeight.toFixed(0)}% of grade remaining
-                                                </Text>
-                                            </View>
-
-                                            {minimumEffortAnalysis.scenarios.map((scenario, index) => (
-                                                <View key={index} style={[
-                                                    styles.effortScenario,
-                                                    {
-                                                        backgroundColor: scenario.isAchievable ?
-                                                            (scenario.effort === "MINIMAL" ? "#f0f9f0" :
-                                                             scenario.effort === "LOW" ? "#f8f9fa" :
-                                                             scenario.effort === "MODERATE" ? "#fff8e1" :
-                                                             scenario.effort === "HIGH" ? "#fef0f0" : "#f3e5f5") :
-                                                            "#f5f5f5"
-                                                    }
-                                                ]}>
-                                                    <View style={styles.effortScenarioHeader}>
-                                                        <Text style={styles.effortTarget}>{scenario.targetLabel}</Text>
-                                                        <Text style={[
-                                                            styles.effortLevel,
-                                                            {
-                                                                color: !scenario.isAchievable ? "#666" :
-                                                                       scenario.effort === "MINIMAL" ? "#22c55e" :
-                                                                       scenario.effort === "LOW" ? "#3b82f6" :
-                                                                       scenario.effort === "MODERATE" ? "#f59e0b" :
-                                                                       scenario.effort === "HIGH" ? "#ef4444" : "#8b5cf6"
-                                                            }
-                                                        ]}>
-                                                            {scenario.effort}
-                                                        </Text>
-                                                    </View>
-                                                    <Text style={[
-                                                        styles.effortMessage,
-                                                        { color: scenario.isAchievable ? "#333" : "#666" }
-                                                    ]}>
-                                                        {scenario.message}
-                                                    </Text>
-                                                    {scenario.isAchievable && scenario.requiredGrade >= 0 && (
-                                                        <Text style={styles.effortDetail}>
-                                                            Required average: {scenario.requiredGrade.toFixed(1)}%
-                                                        </Text>
-                                                    )}
-                                                </View>
-                                            ))}
-                                        </View>
-                                    ) : (
-                                        <Text style={styles.comingSoon}>
-                                            Enter evaluation weights to see grade targets
-                                        </Text>
-                                    )}
-                                </View>
-                            )}
-
-                            {/* Should I Drop This Class Button */}
                             <Pressable
-                                style={[styles.dropButton, showDropAnalysis && styles.dropButtonActive]}
-                                onPress={() => setShowDropAnalysis(!showDropAnalysis)}
+                                style={[styles.actionButton, { backgroundColor: '#3b82f6' }]}
+                                onPress={openDropModal}
                             >
-                                <Text style={[styles.dropButtonText, showDropAnalysis && styles.dropButtonTextActive]}>
-                                    {showDropAnalysis ? "Hide Drop Analysis" : "Should I drop this class?"}
-                                </Text>
+                                <Text style={styles.actionButtonText}>Should I drop this class?</Text>
                             </Pressable>
-
-                            {/* Comprehensive Drop Analysis */}
-                            {showDropAnalysis && (
-                            <View style={styles.section}>
-                                <Text style={styles.sectionTitle}>Comprehensive Drop Analysis</Text>
-
-                                {comprehensiveAnalysis ? (
-                                    <View style={styles.dropAnalysisContainer}>
-                                        {/* Decision & Confidence */}
-                                        <View style={styles.decisionContainer}>
-                                            <Text style={[
-                                                styles.decisionText,
-                                                { color: comprehensiveAnalysis.decision === 'DROP' ? '#ef4444' : '#22c55e' }
-                                            ]}>
-                                                Recommendation: {comprehensiveAnalysis.decision}
-                                            </Text>
-                                            <Text style={styles.confidenceText}>
-                                                Confidence: {comprehensiveAnalysis.confidence.toFixed(0)}%
-                                            </Text>
-                                        </View>
-
-                                        {/* Factor Breakdown */}
-                                        <View style={styles.factorsContainer}>
-                                            <Text style={styles.factorsTitle}>Analysis Factors</Text>
-
-                                            <View style={styles.factorItem}>
-                                                <View style={styles.factorHeader}>
-                                                    <Text style={styles.factorName}>📊 GPA Impact</Text>
-                                                    <Text style={[
-                                                        styles.factorImpact,
-                                                        { color: comprehensiveAnalysis.factors.gpaImpact.impact === 'POSITIVE' ? '#22c55e' :
-                                                                comprehensiveAnalysis.factors.gpaImpact.impact === 'NEGATIVE' ? '#ef4444' : '#666' }
-                                                    ]}>
-                                                        {comprehensiveAnalysis.factors.gpaImpact.impact}
-                                                    </Text>
-                                                </View>
-                                                <Text style={styles.factorDetail}>
-                                                    Term: {comprehensiveAnalysis.factors.gpaImpact.termChange >= 0 ? '+' : ''}{comprehensiveAnalysis.factors.gpaImpact.termChange.toFixed(2)}
-                                                    {', '}Cumulative: {comprehensiveAnalysis.factors.gpaImpact.cumulativeChange >= 0 ? '+' : ''}{comprehensiveAnalysis.factors.gpaImpact.cumulativeChange.toFixed(2)}
-                                                </Text>
-                                            </View>
-
-                                            <View style={styles.factorItem}>
-                                                <View style={styles.factorHeader}>
-                                                    <Text style={styles.factorName}>📅 Course Availability</Text>
-                                                    <Text style={[
-                                                        styles.factorImpact,
-                                                        { color: comprehensiveAnalysis.factors.courseOffering.impact === 'POSITIVE' ? '#22c55e' :
-                                                                comprehensiveAnalysis.factors.courseOffering.impact === 'NEGATIVE' ? '#ef4444' : '#666' }
-                                                    ]}>
-                                                        {comprehensiveAnalysis.factors.courseOffering.impact}
-                                                    </Text>
-                                                </View>
-                                                <Text style={styles.factorDetail}>
-                                                    Next offered: {comprehensiveAnalysis.factors.courseOffering.nextOffering}
-                                                    {comprehensiveAnalysis.factors.courseOffering.isOncePerYear && ' (Once/year)'}
-                                                </Text>
-                                            </View>
-
-                                            <View style={styles.factorItem}>
-                                                <View style={styles.factorHeader}>
-                                                    <Text style={styles.factorName}>🔗 Prerequisites</Text>
-                                                    <Text style={[
-                                                        styles.factorImpact,
-                                                        { color: comprehensiveAnalysis.factors.prerequisiteChain.impact === 'POSITIVE' ? '#22c55e' :
-                                                                comprehensiveAnalysis.factors.prerequisiteChain.impact === 'NEGATIVE' ? '#ef4444' : '#666' }
-                                                    ]}>
-                                                        {comprehensiveAnalysis.factors.prerequisiteChain.impact}
-                                                    </Text>
-                                                </View>
-                                                <Text style={styles.factorDetail}>
-                                                    Blocked courses: {comprehensiveAnalysis.factors.prerequisiteChain.blockedCourses}
-                                                </Text>
-                                            </View>
-                                        </View>
-
-                                        {/* Pros and Cons */}
-                                        <View style={styles.prosConsContainer}>
-                                            <View style={styles.prosSection}>
-                                                <Text style={styles.prosTitle}>✅ Pros</Text>
-                                                {comprehensiveAnalysis.pros.map((pro, index) => (
-                                                    <Text key={index} style={styles.proText}>• {pro}</Text>
-                                                ))}
-                                            </View>
-
-                                            <View style={styles.consSection}>
-                                                <Text style={styles.consTitle}>❌ Cons</Text>
-                                                {comprehensiveAnalysis.cons.map((con, index) => (
-                                                    <Text key={index} style={styles.conText}>• {con}</Text>
-                                                ))}
-                                            </View>
-                                        </View>
-                                    </View>
-                                ) : (
-                                    <Text style={styles.comingSoon}>Loading comprehensive analysis...</Text>
-                                )}
-                            </View>
-                            )}
-                        </>
-                    )}
-                </View>
+                        </View>
+                    </>
+                )}
             </ScrollView>
 
             {/* Info Modal */}
@@ -707,32 +565,30 @@ export default function DetailedAnalyticsScreen() {
                 animationType="fade"
                 transparent={true}
                 visible={showInfoModal}
-                onRequestClose={closeModal}
+                onRequestClose={closeInfoModal}
             >
                 <Animated.View
                     style={[
                         styles.modalOverlay,
-                        { opacity: backdropOpacity }
+                        { opacity: infoBackdropOpacity }
                     ]}
                 >
                     <Pressable
                         style={styles.modalOverlayPressable}
-                        onPress={closeModal}
+                        onPress={closeInfoModal}
                     />
                     <Animated.View
                         style={[
                             styles.modalContent,
                             {
-                                transform: [{ translateY: modalTranslateY }]
+                                transform: [{ translateY: infoModalTranslateY }]
                             }
                         ]}
                     >
-                        {/* Modal Handle Area - with swipe to dismiss */}
                         <View
                             style={styles.modalHandleArea}
                             {...handlePanResponder.panHandlers}
                         >
-                            {/* Visual Handle - small gray bar */}
                             <View style={styles.modalHandle} />
                         </View>
 
@@ -740,14 +596,13 @@ export default function DetailedAnalyticsScreen() {
                             <Text style={styles.modalTitle}>Analytics Explained</Text>
                             <Pressable
                                 style={styles.modalCloseButton}
-                                onPress={closeModal}
+                                onPress={closeInfoModal}
                             >
                                 <Text style={styles.modalCloseText}>✕</Text>
                             </Pressable>
                         </View>
 
                         <ScrollView showsVerticalScrollIndicator={false}>
-
                             <View style={styles.explanationSection}>
                                 <Text style={styles.explanationTitle}>📊 Predicted Overall Grade</Text>
                                 <Text style={styles.explanationText}>
@@ -801,6 +656,159 @@ export default function DetailedAnalyticsScreen() {
                     </Animated.View>
                 </Animated.View>
             </Modal>
+
+            {/* What-If Modal */}
+            <Modal
+                animationType="fade"
+                transparent={true}
+                visible={showWhatIfModal}
+                onRequestClose={closeWhatIfModal}
+            >
+                <Animated.View
+                    style={[
+                        styles.modalOverlay,
+                        { opacity: whatIfBackdropOpacity }
+                    ]}
+                >
+                    <Pressable
+                        style={styles.modalOverlayPressable}
+                        onPress={closeWhatIfModal}
+                    />
+                    <Animated.View
+                        style={[
+                            styles.modalContent,
+                            {
+                                transform: [{ translateY: whatIfModalTranslateY }]
+                            }
+                        ]}
+                    >
+                        <View style={styles.modalHandleArea}>
+                            <View style={styles.modalHandle} />
+                        </View>
+
+                        <View style={styles.modalHeader}>
+                            <View style={styles.modalTitleContainer}>
+                                <Text style={styles.modalTitle}>What-If Scenarios</Text>
+                                <Text style={styles.modalSubtitle}>Adjust evaluation grades to see how they impact your overall grade</Text>
+                            </View>
+                            <Pressable
+                                style={styles.modalCloseButton}
+                                onPress={closeWhatIfModal}
+                            >
+                                <Text style={styles.modalCloseText}>✕</Text>
+                            </Pressable>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false} style={styles.modalScrollContent}>
+                            <WhatIfScenariosCard
+                                scenarioEvaluations={scenarioEvaluations}
+                                scenarioResult={scenarioResult}
+                                onUpdateScenarioGrade={updateScenarioGrade}
+                            />
+                        </ScrollView>
+                    </Animated.View>
+                </Animated.View>
+            </Modal>
+
+            {/* Targets Modal */}
+            <Modal
+                animationType="fade"
+                transparent={true}
+                visible={showTargetsModal}
+                onRequestClose={closeTargetsModal}
+            >
+                <Animated.View
+                    style={[
+                        styles.modalOverlay,
+                        { opacity: targetsBackdropOpacity }
+                    ]}
+                >
+                    <Pressable
+                        style={styles.modalOverlayPressable}
+                        onPress={closeTargetsModal}
+                    />
+                    <Animated.View
+                        style={[
+                            styles.modalContent,
+                            {
+                                transform: [{ translateY: targetsModalTranslateY }]
+                            }
+                        ]}
+                    >
+                        <View style={styles.modalHandleArea}>
+                            <View style={styles.modalHandle} />
+                        </View>
+
+                        <View style={styles.modalHeader}>
+                            <View style={styles.modalTitleContainer}>
+                                <Text style={styles.modalTitle}>Grade Target Calculator</Text>
+                                <Text style={styles.modalSubtitle}>See what grades you need on remaining evaluations to achieve your target</Text>
+                            </View>
+                            <Pressable
+                                style={styles.modalCloseButton}
+                                onPress={closeTargetsModal}
+                            >
+                                <Text style={styles.modalCloseText}>✕</Text>
+                            </Pressable>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false} style={styles.modalScrollContent}>
+                            <GradeTargetCard minimumEffortAnalysis={minimumEffortAnalysis} />
+                        </ScrollView>
+                    </Animated.View>
+                </Animated.View>
+            </Modal>
+
+            {/* Drop Analysis Modal */}
+            <Modal
+                animationType="fade"
+                transparent={true}
+                visible={showDropModal}
+                onRequestClose={closeDropModal}
+            >
+                <Animated.View
+                    style={[
+                        styles.modalOverlay,
+                        { opacity: dropBackdropOpacity }
+                    ]}
+                >
+                    <Pressable
+                        style={styles.modalOverlayPressable}
+                        onPress={closeDropModal}
+                    />
+                    <Animated.View
+                        style={[
+                            styles.modalContent,
+                            {
+                                transform: [{ translateY: dropModalTranslateY }]
+                            }
+                        ]}
+                    >
+                        <View style={styles.modalHandleArea}>
+                            <View style={styles.modalHandle} />
+                        </View>
+
+                        <View style={styles.modalHeader}>
+                            <View style={styles.modalTitleContainer}>
+                                <Text style={styles.modalTitle}>Should I drop this class?</Text>
+                                <Text style={styles.modalSubtitle}>Comprehensive analysis considering GPA impact, course availability, and prerequisites</Text>
+                            </View>
+                            <Pressable
+                                style={styles.modalCloseButton}
+                                onPress={closeDropModal}
+                            >
+                                <Text style={styles.modalCloseText}>✕</Text>
+                            </Pressable>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false} style={styles.modalScrollContent}>
+                            {comprehensiveAnalysis && (
+                                <DropAnalysisCard comprehensiveAnalysis={comprehensiveAnalysis} />
+                            )}
+                        </ScrollView>
+                    </Animated.View>
+                </Animated.View>
+            </Modal>
         </SafeAreaView>
     );
 }
@@ -808,214 +816,81 @@ export default function DetailedAnalyticsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#fff",
+        backgroundColor: "#f8fafc",
     },
     headerContainer: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        marginBottom: 10,
-        paddingHorizontal: 10,
+        marginBottom: 16,
+        paddingHorizontal: 16,
     },
     backButton: {
         flexDirection: "row",
         alignItems: "center",
     },
     infoButton: {
-        padding: 8,
+        padding: 10,
         borderRadius: 20,
-        backgroundColor: "#f0f0f0",
+        backgroundColor: "#f1f5f9",
     },
     infoIcon: {
         fontSize: 18,
     },
     chevron: {
         fontSize: 20,
-        color: "#007AFF",
+        color: "#3b82f6",
         marginRight: 5,
     },
     backText: {
         fontSize: 16,
-        color: "#007AFF",
+        color: "#3b82f6",
     },
     header: {
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: "bold",
         marginBottom: 20,
-        paddingHorizontal: 10,
+        paddingHorizontal: 16,
         textAlign: "center",
         lineHeight: 28,
+        color: "#1e293b",
     },
     error: {
-        color: "red",
-        marginBottom: 10,
-        paddingHorizontal: 10,
+        color: "#ef4444",
+        marginBottom: 16,
+        paddingHorizontal: 16,
         textAlign: "center",
+        fontSize: 16,
     },
     content: {
         flex: 1,
-        paddingHorizontal: 10,
+        paddingHorizontal: 16,
     },
-    section: {
+    actionsContainer: {
+        flexDirection: "row",
+        justifyContent: "space-between",
         marginBottom: 20,
+        gap: 12,
     },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: "bold",
-        marginBottom: 12,
-        color: "#333",
-    },
-    currentGrade: {
-        fontSize: 18,
-        fontWeight: "bold",
-        marginBottom: 10,
-        color: "#000",
-        textAlign: "center",
-    },
-    trustworthiness: {
-        fontSize: 16,
-        color: "#555",
-        marginBottom: 15,
-        textAlign: "center",
-    },
-    ruleContainer: {
-        backgroundColor: "#f8f9fa",
-        borderRadius: 12,
-        padding: 15,
-        marginBottom: 20,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    ruleTitle: {
-        fontSize: 16,
-        fontWeight: "bold",
-        marginBottom: 8,
-        textAlign: "center",
-    },
-    ruleError: {
-        fontSize: 14,
-        fontWeight: "600",
-        marginBottom: 8,
-        textAlign: "center",
-    },
-    ruleDetail: {
-        fontSize: 14,
-        color: "#333",
-        marginBottom: 4,
-        textAlign: "center",
-    },
-    probabilityContainer: {
-        backgroundColor: "#f8f9fa",
-        borderRadius: 12,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    passProb: {
-        fontSize: 16,
-        fontWeight: "bold",
-        marginBottom: 8,
-        textAlign: "center",
-    },
-    gradeNeeded: {
-        fontSize: 14,
-        color: "#333",
-        marginBottom: 8,
-        textAlign: "center",
-    },
-    riskLevel: {
-        fontSize: 14,
-        fontWeight: "600",
-        marginBottom: 8,
-        textAlign: "center",
-    },
-    confidence: {
-        fontSize: 12,
-        color: "#666",
-        fontStyle: "italic",
-        textAlign: "center",
-    },
-    comingSoon: {
-        fontSize: 14,
-        color: "#999",
-        textAlign: "center",
-        fontStyle: "italic",
-        padding: 20,
-        backgroundColor: "#f8f9fa",
-        borderRadius: 8,
-    },
-    noData: {
-        textAlign: "center",
-        fontSize: 16,
-        color: "#999",
-        marginTop: 50,
-    },
-    dropAnalysisContainer: {
-        backgroundColor: "#f8f9fa",
-        borderRadius: 12,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    scenarioSection: {
-        marginBottom: 15,
-        paddingBottom: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: "#e9ecef",
-    },
-    scenarioTitle: {
-        fontSize: 16,
-        fontWeight: "bold",
-        color: "#333",
-        marginBottom: 8,
-    },
-    scenarioDetail: {
-        fontSize: 14,
-        color: "#555",
-        marginBottom: 4,
-        lineHeight: 20,
-    },
-    impactIndicator: {
-        fontSize: 12,
-        fontWeight: "600",
-    },
-    recommendationSection: {
-        backgroundColor: "#fff",
-        borderRadius: 8,
-        padding: 12,
-        borderWidth: 1,
-        borderColor: "#ddd",
-        marginTop: 5,
-    },
-    recommendationTitle: {
-        fontSize: 16,
-        fontWeight: "bold",
-        color: "#333",
-        marginBottom: 6,
-    },
-    recommendationText: {
-        fontSize: 14,
-        fontWeight: "600",
-        textAlign: "center",
-    },
-    dropButton: {
-        backgroundColor: "#007AFF",
-        paddingVertical: 12,
-        paddingHorizontal: 20,
-        borderRadius: 8,
-        marginVertical: 15,
+    actionButton: {
+        flex: 1,
+        flexDirection: "column",
         alignItems: "center",
+        paddingVertical: 16,
+        paddingHorizontal: 12,
+        borderRadius: 12,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
     },
-    dropButtonActive: {
-        backgroundColor: "#ef4444",
-    },
-    dropButtonText: {
+    actionButtonText: {
         color: "#fff",
-        fontSize: 16,
+        fontSize: 13,
         fontWeight: "600",
-    },
-    dropButtonTextActive: {
-        color: "#fff",
+        textAlign: "center",
+        lineHeight: 16,
     },
     modalOverlay: {
         flex: 1,
@@ -1041,50 +916,60 @@ const styles = StyleSheet.create({
     modalHandle: {
         width: 40,
         height: 4,
-        backgroundColor: "#ccc",
+        backgroundColor: "#cbd5e1",
         borderRadius: 2,
     },
     modalHeader: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: 20,
+        padding: 12,
         borderBottomWidth: 1,
-        borderBottomColor: "#e0e0e0",
+        borderBottomColor: "#e2e8f0",
+    },
+    modalTitleContainer: {
+        flex: 1,
+        marginRight: 12,
     },
     modalTitle: {
         fontSize: 20,
         fontWeight: "bold",
-        color: "#333",
+        color: "#1e293b",
+        marginBottom: 4,
+    },
+    modalSubtitle: {
+        fontSize: 14,
+        color: "#64748b",
+        lineHeight: 18,
     },
     modalCloseButton: {
         padding: 8,
         borderRadius: 20,
-        backgroundColor: "#f0f0f0",
+        backgroundColor: "#f1f5f9",
     },
     modalCloseText: {
         fontSize: 16,
-        color: "#666",
+        color: "#64748b",
         fontWeight: "bold",
     },
     explanationSection: {
         padding: 20,
         borderBottomWidth: 1,
-        borderBottomColor: "#f0f0f0",
+        borderBottomColor: "#f1f5f9",
     },
     explanationTitle: {
         fontSize: 16,
         fontWeight: "bold",
-        color: "#333",
+        color: "#1e293b",
         marginBottom: 8,
     },
     explanationText: {
         fontSize: 14,
-        color: "#666",
+        color: "#64748b",
         lineHeight: 20,
     },
     calculationNote: {
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "#f8fafc",
         padding: 20,
         margin: 15,
         borderRadius: 10,
@@ -1092,257 +977,15 @@ const styles = StyleSheet.create({
     calculationTitle: {
         fontSize: 16,
         fontWeight: "bold",
-        color: "#333",
+        color: "#1e293b",
         marginBottom: 8,
     },
     calculationText: {
         fontSize: 14,
-        color: "#666",
+        color: "#64748b",
         lineHeight: 20,
     },
-    scenarioResultContainer: {
-        backgroundColor: "#f8f9fa",
-        borderRadius: 12,
-        padding: 15,
-        marginBottom: 20,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-        alignItems: "center",
-    },
-    scenarioResultTitle: {
-        fontSize: 14,
-        color: "#666",
-        marginBottom: 5,
-    },
-    scenarioResultGrade: {
-        fontSize: 24,
-        fontWeight: "bold",
-        color: "#007AFF",
-    },
-    scenarioResultPredicted: {
-        fontSize: 14,
-        color: "#666",
-        fontWeight: "normal",
-    },
-    scenarioResultTrust: {
-        fontSize: 12,
-        color: "#666",
-        marginTop: 5,
-    },
-    slidersContainer: {
-        backgroundColor: "#fff",
-        borderRadius: 12,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    sliderRow: {
-        marginBottom: 20,
-    },
-    sliderHeader: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 10,
-    },
-    evaluationName: {
-        fontSize: 16,
-        fontWeight: "600",
-        color: "#333",
-    },
-    evaluationWeight: {
-        fontSize: 14,
-        color: "#666",
-    },
-    sliderControls: {
-        flexDirection: "row",
-        alignItems: "center",
-    },
-    slider: {
-        flex: 1,
-        height: 40,
-        marginRight: 15,
-    },
-    gradeInput: {
-        width: 60,
-        height: 40,
-        borderWidth: 1,
-        borderColor: "#ddd",
-        borderRadius: 6,
-        textAlign: "center",
-        fontSize: 16,
-        backgroundColor: "#fff",
-    },
-    percentSymbol: {
-        fontSize: 16,
-        color: "#666",
-        marginLeft: 5,
-    },
-    decisionContainer: {
-        backgroundColor: "#f8f9fa",
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 20,
-        alignItems: "center",
-        borderWidth: 2,
-        borderColor: "#e9ecef",
-    },
-    decisionText: {
-        fontSize: 24,
-        fontWeight: "bold",
-        marginBottom: 8,
-    },
-    confidenceText: {
-        fontSize: 16,
-        color: "#666",
-        fontWeight: "600",
-    },
-    factorsContainer: {
-        backgroundColor: "#fff",
-        borderRadius: 12,
-        padding: 15,
-        marginBottom: 20,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    factorsTitle: {
-        fontSize: 18,
-        fontWeight: "bold",
-        color: "#333",
-        marginBottom: 15,
-        textAlign: "center",
-    },
-    factorItem: {
-        marginBottom: 15,
-        paddingBottom: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: "#f0f0f0",
-    },
-    factorHeader: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 5,
-    },
-    factorName: {
-        fontSize: 16,
-        fontWeight: "600",
-        color: "#333",
-    },
-    factorImpact: {
-        fontSize: 14,
-        fontWeight: "bold",
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 4,
-        backgroundColor: "#f0f0f0",
-    },
-    factorDetail: {
-        fontSize: 14,
-        color: "#666",
-        marginTop: 2,
-    },
-    prosConsContainer: {
-        flexDirection: "row",
-        gap: 15,
-    },
-    prosSection: {
-        flex: 1,
-        backgroundColor: "#f0f9f0",
-        borderRadius: 12,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#d4edda",
-    },
-    consSection: {
-        flex: 1,
-        backgroundColor: "#fef0f0",
-        borderRadius: 12,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#f5c6cb",
-    },
-    prosTitle: {
-        fontSize: 16,
-        fontWeight: "bold",
-        color: "#155724",
-        marginBottom: 10,
-    },
-    consTitle: {
-        fontSize: 16,
-        fontWeight: "bold",
-        color: "#721c24",
-        marginBottom: 10,
-    },
-    proText: {
-        fontSize: 14,
-        color: "#155724",
-        marginBottom: 5,
-        lineHeight: 18,
-    },
-    conText: {
-        fontSize: 14,
-        color: "#721c24",
-        marginBottom: 5,
-        lineHeight: 18,
-    },
-    effortContainer: {
-        backgroundColor: "#fff",
-        borderRadius: 12,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#e9ecef",
-    },
-    effortHeader: {
-        backgroundColor: "#f8f9fa",
-        borderRadius: 8,
-        padding: 15,
-        marginBottom: 15,
-        alignItems: "center",
-    },
-    effortHeaderText: {
-        fontSize: 18,
-        fontWeight: "bold",
-        color: "#333",
-        marginBottom: 5,
-    },
-    effortSubheader: {
-        fontSize: 14,
-        color: "#666",
-    },
-    effortScenario: {
-        borderRadius: 8,
-        padding: 12,
-        marginBottom: 10,
-        borderWidth: 1,
-        borderColor: "#e0e0e0",
-    },
-    effortScenarioHeader: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 5,
-    },
-    effortTarget: {
-        fontSize: 16,
-        fontWeight: "600",
-        color: "#333",
-    },
-    effortLevel: {
-        fontSize: 12,
-        fontWeight: "bold",
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 4,
-        backgroundColor: "rgba(255,255,255,0.8)",
-    },
-    effortMessage: {
-        fontSize: 14,
-        marginBottom: 3,
-    },
-    effortDetail: {
-        fontSize: 12,
-        color: "#666",
-        fontStyle: "italic",
+    modalScrollContent: {
+        padding: 16,
     },
 });
