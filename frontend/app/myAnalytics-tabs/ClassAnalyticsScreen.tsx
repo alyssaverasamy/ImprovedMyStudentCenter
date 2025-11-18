@@ -16,6 +16,7 @@ import {
     calculateCurrentGradeAPI,
     CurrentClass,
 } from "../../services/addGradesService";
+import CustomBackButton from "../../components/CustomBackButton";
 
 export default function ClassAnalyticsScreen() {
     const { studentID } = useUser();
@@ -169,14 +170,7 @@ export default function ClassAnalyticsScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Pressable
-                style={styles.backButton}
-                onPress={() => router.back()}
-            >
-                <Text style={styles.chevron}>{"<"}</Text>
-                <Text style={styles.backText}>Back</Text>
-            </Pressable>
-
+            <CustomBackButton />
             <Text style={styles.header}>Class Analytics</Text>
 
             {error && <Text style={styles.error}>{error}</Text>}
@@ -197,26 +191,12 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#fff",
     },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 10,
-        paddingHorizontal: 10,
-    },
-    chevron: {
-        fontSize: 20,
-        color: "#007AFF",
-        marginRight: 5,
-    },
-    backText: {
-        fontSize: 16,
-        color: "#007AFF",
-    },
     header: {
         fontSize: 24,
         fontWeight: "bold",
+        textAlign: "center",
         marginBottom: 20,
-        paddingHorizontal: 10,
+        marginTop: 8,
     },
     error: {
         color: "red",

@@ -14,6 +14,7 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { TermGPA } from "@/interfaces/TermGPA.interface";
 import GPATrackerGraph from "@/components/GPATrackerGraph";
+import CustomBackButton from "../../components/CustomBackButton";
 
 export default function GPATrackerScreen() {
     const { studentID } = useUser(); // Get the student ID from context
@@ -94,19 +95,8 @@ export default function GPATrackerScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => {
-                        router.back();
-                        console.log("Back button pressed");
-                    }}
-                >
-                    <Text style={styles.chevron}>{"<"}</Text>
-                    <Text style={styles.backText}>Back</Text>
-                </Pressable>
-                <Text style={styles.title}>GPA Tracker</Text>
-            </View>
+            <CustomBackButton />
+            <Text style={styles.title}>GPA Tracker</Text>
 
             {error && <Text style={styles.error}>{error}</Text>}
 
@@ -192,33 +182,13 @@ const styles = StyleSheet.create({
         padding: 20,
         backgroundColor: "#fff",
     },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        marginBottom: 16,
-        position: "relative",
-    },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        position: "absolute",
-        left: 0,
-    },
-    chevron: {
-        fontSize: 20,
-        color: "#007AFF",
-        marginRight: 5,
-        marginLeft: 15,
-    },
-    backText: {
-        fontSize: 16,
-        color: "#007AFF",
-    },
     title: {
-        fontSize: 20,
+        fontSize: 24,
         fontWeight: "bold",
         color: "#1f2937",
+        textAlign: "center",
+        marginBottom: 16,
+        marginTop: 8,
     },
     goalContainer: {
         backgroundColor: "#f8fafc",

@@ -13,6 +13,7 @@ import { ClassHistory } from "../../interfaces/ClassHistory.interface";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
+import CustomBackButton from "../../components/CustomBackButton";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -127,18 +128,7 @@ const getClassHistory = async () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Custom Back Button */}
-      <Pressable
-        style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
-      >
-        <Text style={styles.chevron}>{"<"}</Text>
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
-
+      <CustomBackButton />
       <Text style={styles.title}>Class History</Text>
       <SectionList
         sections={groupedData}
@@ -158,25 +148,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#f9f9f9",
     margin: 0,
   },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  chevron: {
-    fontSize: 20,
-    color: "#007AFF",
-    marginRight: 5,
-    marginLeft: 15,
-  },
-  backText: {
-    fontSize: 16,
-    color: "#007AFF",
-  },
   title: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 20,
+    marginTop: 8,
     textAlign: "center",
   },
   termHeader: {

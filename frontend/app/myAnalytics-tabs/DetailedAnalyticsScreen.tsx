@@ -31,6 +31,7 @@ import GradePredictionCard from "../../components/analytics/GradePredictionCard"
 import WhatIfScenariosCard from "../../components/analytics/WhatIfScenariosCard";
 import GradeTargetCard from "../../components/analytics/GradeTargetCard";
 import DropAnalysisCard from "../../components/analytics/DropAnalysisCard";
+import CustomBackButton from "../../components/CustomBackButton";
 
 export default function DetailedAnalyticsScreen() {
     const { studentID } = useUser();
@@ -472,13 +473,7 @@ export default function DetailedAnalyticsScreen() {
     if (currentClasses.length === 0) {
         return (
             <SafeAreaView style={styles.container}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                >
-                    <Text style={styles.chevron}>{"<"}</Text>
-                    <Text style={styles.backText}>Back</Text>
-                </Pressable>
+                <CustomBackButton text="Class Analytics" />
                 <Text style={styles.header}>Detailed Analytics</Text>
                 {error && <Text style={styles.error}>{error}</Text>}
                 <Text style={styles.noData}>Loading class data...</Text>
@@ -499,15 +494,8 @@ export default function DetailedAnalyticsScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.headerContainer}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                >
-                    <Text style={styles.chevron}>{"<"}</Text>
-                    <Text style={styles.backText}>Back</Text>
-                </Pressable>
-
+            <View style={styles.headerRow}>
+                <CustomBackButton text="Class Analytics" />
                 <Pressable
                     style={styles.infoButton}
                     onPress={openInfoModal}
@@ -818,16 +806,12 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#f8fafc",
     },
-    headerContainer: {
+    headerRow: {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
+        paddingRight: 16,
         marginBottom: 16,
-        paddingHorizontal: 16,
-    },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
     },
     infoButton: {
         padding: 10,
@@ -836,15 +820,6 @@ const styles = StyleSheet.create({
     },
     infoIcon: {
         fontSize: 18,
-    },
-    chevron: {
-        fontSize: 20,
-        color: "#3b82f6",
-        marginRight: 5,
-    },
-    backText: {
-        fontSize: 16,
-        color: "#3b82f6",
     },
     header: {
         fontSize: 22,
