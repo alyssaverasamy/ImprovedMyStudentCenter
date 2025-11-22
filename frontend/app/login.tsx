@@ -7,7 +7,7 @@ import { useUser } from "../services/UserContext";
 export default function LoginScreen() {
   const [studentID, setStudentIDInput] = useState('');
   const [password, setPassword] = useState('');
-  const { setStudentID } = useUser(); // Access setUser from UserContext
+  const { setStudentID, setFirstName } = useUser(); // Access setUser from UserContext
   const router = useRouter();
 
   const handleLogin = async () => {
@@ -22,6 +22,7 @@ export default function LoginScreen() {
       console.log(result);
       if (result.success) {
         setStudentID(studentID); // Store the id throughout the app :)
+        setFirstName(result.firstName || result.first_name); // Store the first name
         router.push('/dashboard');
       } else {
         Alert.alert('Error', 'Invalid Student ID or Password');
