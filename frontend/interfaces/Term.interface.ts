@@ -1,5 +1,5 @@
 export interface Term {
-    desc: string;
+    id: string;
     end_date: string;
     start_date: string;
 }

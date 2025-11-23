@@ -38,7 +38,8 @@ export const getStudentEnrollmentRows = async (student_id) => {
                 id,
                 class (
                     id, 
-                    course (id, name)
+                    course (id, name),
+                    term (*)
                 )
             )
         `)
