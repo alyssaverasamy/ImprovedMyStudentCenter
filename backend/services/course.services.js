@@ -39,3 +39,24 @@ export const getCurrentSectionsOfClass = async (class_id) => {
 
     return { data, error };
 }
+
+export const getNumEnrolledStudents = async (section_id, class_id) => {
+    let { data, error } = await supabase
+    .from("section")
+    .select("num_enrolled_students")
+    .match({id: section_id, class_id: class_id})
+    .single();
+
+    return { data, error };
+}
+
+export const incrementNumEnrolledStudentsRow = async (section_id, class_id, increment) => {
+    let current = await getNumEnrolledStudents(section_id, class_id);
+
+    let { data, error } = await supabase
+    .from("section")
+    .update({num_enrolled_students: current.data.num_enrolled_students+increment})
+    .match({id: section_id, class_id: class_id});
+
+    return { data, error };
+}

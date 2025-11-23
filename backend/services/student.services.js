@@ -1,5 +1,5 @@
 import { supabase } from '../supabase/client.js';
-import { getCurrentSectionsOfClass } from './course.services.js';
+import { getCurrentSectionsOfClass, incrementNumEnrolledStudentsRow } from './course.services.js';
 import { getAllClassBlockCourses, getClassBlockCoursesFromRequirement } from './program.services.js';
 
 export const getClassHistoryRows = async (student_id) => {
@@ -219,8 +219,13 @@ export const enrollStudentData = async(student_id, section_id, class_id) => {
     const histResponse = await addRowToClassHistory(student_id, class_id, null, "in progress");
     const enrollResponse = await addRowToStudentEnrollment(student_id, class_id, section_id);
     const deleteResponse = await deleteRowFromCart(student_id, section_id, class_id);
+    const incrementResponse = await incrementNumEnrolledStudentsRow(section_id, class_id, 1);
 
-    if (histResponse.error || enrollResponse.error || deleteResponse.error) {
+    if (histResponse.error || enrollResponse.error || deleteResponse.error || incrementResponse.error) {
+        console.log("hist: ", histResponse.error);
+        console.log("enroll: ", enrollResponse.error);
+        console.log("delete: ", deleteResponse.error);
+        console.log("increment: ", incrementResponse.error);
         return false;
     } else {
         return true;
@@ -231,8 +236,12 @@ export const enrollStudentData = async(student_id, section_id, class_id) => {
 export const deleteStudentEnrollmentData = async (student_id, section_id, class_id) => {
     const enrollResponse = await deleteRowFromStudentEnrollment(student_id, class_id, section_id);
     const histResponse = await deleteRowFromClassHistory(student_id, class_id);
+    const incrementResponse = await incrementNumEnrolledStudentsRow(section_id, class_id, -1);
 
-    if (enrollResponse.error || histResponse.error) {
+    if (enrollResponse.error || histResponse.error || incrementResponse.error) {
+        console.log("hist: ", histResponse.error);
+        console.log("enroll: ", enrollResponse.error);
+        console.log("increment: ", incrementResponse.error);
         return false;
     } else {
         return true;
