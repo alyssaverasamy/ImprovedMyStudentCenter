@@ -93,7 +93,7 @@ export const addRowToStudentEnrollment = async (student_id, class_id, section_id
 export const loginData = async (student_id, password) => {
     let { data, error } = await supabase
         .from("student")
-        .select("id, password")
+        .select("id, password, first_name")
         .eq("id", student_id)
         .eq("password", password)
         .single();

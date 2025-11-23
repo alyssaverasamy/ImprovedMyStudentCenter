@@ -3,8 +3,10 @@ import { View, Text, StyleSheet, ScrollView, FlatList, TouchableOpacity, Image }
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, Href } from 'expo-router';
 import { Card } from '@/interfaces/Card.interface';
+import { useUser } from '@/services/UserContext';
 
 export default function DashboardScreen() {
+  const { firstName } = useUser();
 
   // Cards for mySchedule
   const myScheduleCards: Card[] = [
@@ -141,7 +143,7 @@ export default function DashboardScreen() {
 
         {/* The purple backdrop section thing*/}
         <View style={styles.header}>
-          <Text style={styles.greeting}>Hi, Student!</Text>
+          <Text style={styles.greeting}>Hi, {firstName || 'Student'}!</Text>
         </View>
 
         {/* My Schedule Section */}

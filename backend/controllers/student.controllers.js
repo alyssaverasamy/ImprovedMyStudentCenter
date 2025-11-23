@@ -315,9 +315,14 @@ export const login = async (req, res) => {
 
     if (data) {
         console.log("student successfully logged in");
+        // Capitalize first letter of first name
+        const capitalizedFirstName = data.first_name ?
+            data.first_name.charAt(0).toUpperCase() + data.first_name.slice(1).toLowerCase() : null;
+
         return res.status(200).json({
             success: true,
-            message: "student successfully logged in"
+            message: "student successfully logged in",
+            firstName: capitalizedFirstName
         })
     }
     else {

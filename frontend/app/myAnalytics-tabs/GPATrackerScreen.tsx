@@ -14,6 +14,7 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { TermGPA } from "@/interfaces/TermGPA.interface";
 import GPATrackerGraph from "@/components/GPATrackerGraph";
+import CustomBackButton from "../../components/CustomBackButton";
 
 export default function GPATrackerScreen() {
     const { studentID } = useUser(); // Get the student ID from context
@@ -45,18 +46,33 @@ export default function GPATrackerScreen() {
         fetchAllGPAs();
     }, []);
 
+    useEffect(() => {
+        if (goalGPA && gpaData.length > 0) {
+            handleGPAChange(goalGPA);
+        }
+    }, [gpaData]);
+
     // Handle GPA Goal Input and Extrapolation
     const handleGPAChange = (value: string) => {
+        console.log("handleGPAChange called with:", value);
+        console.log("gpaData length:", gpaData.length);
+
         const numericGoal = parseFloat(value);
         if (!isNaN(numericGoal) && numericGoal >= 0 && numericGoal <= 4) {
             setGoalGPA(value);
 
-            // Extrapolate data points
-            const remainingSemesters: TermGPA[] = [
-                { term_id: "Fall 2024", term_gpa: numericGoal, cumulative_gpa: numericGoal },
-                { term_id: "Fall 2025", term_gpa: numericGoal, cumulative_gpa: numericGoal },
-              ];
-            setExtrapolatedData(remainingSemesters);
+            // Generate realistic future projection based on current GPA
+            if (gpaData.length > 0) {
+                const currentGPA = gpaData[gpaData.length - 1].cumulative_gpa;
+                const projectedSemesters: TermGPA[] = [
+                    { term_id: "Winter 2025", term_gpa: numericGoal, cumulative_gpa: (currentGPA + numericGoal) / 2 },
+                    { term_id: "Fall 2025", term_gpa: numericGoal, cumulative_gpa: numericGoal },
+                ];
+                console.log("Setting extrapolated data:", projectedSemesters);
+                setExtrapolatedData(projectedSemesters);
+            } else {
+                console.log("No GPA data available yet");
+            }
         } else {
             setGoalGPA("");
             setExtrapolatedData([]);
@@ -79,46 +95,82 @@ export default function GPATrackerScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Pressable
-                style={styles.backButton}
-                onPress={() => {
-                    router.back();
-                    console.log("Back button pressed");
-                }}
-            >
-                <Text style={styles.chevron}>{"<"}</Text>
-                <Text style={styles.backText}>Back</Text>
-            </Pressable>
-
+            <CustomBackButton />
             <Text style={styles.title}>GPA Tracker</Text>
 
             {error && <Text style={styles.error}>{error}</Text>}
 
-            <View style={styles.inputContainer}>
-                <Text style={styles.label}>Graduation GPA Goal (0.0 - 4.0):</Text>
-                <TextInput
-                    style={styles.input}
-                    keyboardType="numeric"
-                    placeholder="Enter your goal GPA"
-                    value={goalGPA}
-                    onChangeText={handleGPAChange}
-                />
+            <View style={styles.goalContainer}>
+                <Text style={styles.goalTitle}>Set Your Graduation GPA Goal</Text>
+                <Text style={styles.goalSubtitle}>Track your progress towards your target (0.0 - 4.0)</Text>
+                <View style={styles.inputRow}>
+                    <TextInput
+                        style={styles.goalInput}
+                        keyboardType="numeric"
+                        placeholder="3.8"
+                        value={goalGPA}
+                        onChangeText={handleGPAChange}
+                        maxLength={3}
+                    />
+                    <Text style={styles.inputLabel}>GPA</Text>
+                </View>
+                {goalGPA && parseFloat(goalGPA) > 0 && gpaData.length > 0 && (
+                    <View style={styles.goalFeedbackContainer}>
+                        <Text style={[
+                            styles.goalFeedback,
+                            {
+                                color: parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
+                                    ? "#059669" // Green for achievable/improvement
+                                    : "#dc2626" // Red for decline
+                            }
+                        ]}>
+                            {parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
+                                ? `Projecting improvement to ${goalGPA} GPA`
+                                : `Showing decline scenario to ${goalGPA} GPA`
+                            }
+                        </Text>
+                        <Text style={styles.goalDifference}>
+                            {parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
+                                ? `+${(parseFloat(goalGPA) - gpaData[gpaData.length - 1].cumulative_gpa).toFixed(2)} point increase`
+                                : `${(parseFloat(goalGPA) - gpaData[gpaData.length - 1].cumulative_gpa).toFixed(2)} point decrease`
+                            }
+                        </Text>
+                    </View>
+                )}
             </View>
 
-            {gpaData.length > 0 ? (
+            {error ? (
+                <View style={styles.errorContainer}>
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            ) : gpaData.length > 0 ? (
                 <View>
-                    {/* Render GPA Graph */}
                     <GPATrackerGraph gpaData={gpaData} extrapolatedData={extrapolatedData} />
 
-                    {/* Render GPA List */}
-                    {/* <FlatList
-                        data={gpaData}
-                        keyExtractor={(item, index) => `${item.term_id}-${index}`}
-                        renderItem={renderTermGPA}
-                    /> */}
+                    {/* Summary Stats */}
+                    <View style={styles.statsContainer}>
+                        <View style={styles.statItem}>
+                            <Text style={styles.statValue}>{gpaData[gpaData.length - 1]?.cumulative_gpa.toFixed(2)}</Text>
+                            <Text style={styles.statLabel}>Current GPA</Text>
+                        </View>
+                        <View style={styles.statItem}>
+                            <Text style={styles.statValue}>{gpaData.length}</Text>
+                            <Text style={styles.statLabel}>Terms Completed</Text>
+                        </View>
+                        {goalGPA && (
+                            <View style={styles.statItem}>
+                                <Text style={[styles.statValue, { color: parseFloat(goalGPA) > gpaData[gpaData.length - 1]?.cumulative_gpa ? "#ef4444" : "#22c55e" }]}>
+                                    {goalGPA}
+                                </Text>
+                                <Text style={styles.statLabel}>Target GPA</Text>
+                            </View>
+                        )}
+                    </View>
                 </View>
             ) : (
-                <Text>Loading GPA data...</Text>
+                <View style={styles.loadingContainer}>
+                    <Text style={styles.loadingText}>Loading your GPA data...</Text>
+                </View>
             )}
         </SafeAreaView>
     );
@@ -128,44 +180,130 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 20,
-        backgroundColor: "#f9f9f9",
-    },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 10,
-    },
-    chevron: {
-        fontSize: 20,
-        color: "#007AFF",
-        marginRight: 5,
-        marginLeft: 15,
-    },
-    backText: {
-        fontSize: 16,
-        color: "#007AFF",
+        backgroundColor: "#fff",
     },
     title: {
         fontSize: 24,
         fontWeight: "bold",
-        marginBottom: 20,
+        color: "#1f2937",
+        textAlign: "center",
+        marginBottom: 16,
+        marginTop: 8,
+    },
+    goalContainer: {
+        backgroundColor: "#f8fafc",
+        borderRadius: 8,
+        padding: 16,
+        marginBottom: 16,
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+    },
+    goalTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        color: "#1f2937",
+        marginBottom: 4,
+    },
+    goalSubtitle: {
+        fontSize: 14,
+        color: "#6b7280",
+        marginBottom: 16,
+    },
+    inputRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+    },
+    goalInput: {
+        borderWidth: 2,
+        borderColor: "#e5e7eb",
+        borderRadius: 8,
+        padding: 12,
+        fontSize: 18,
+        fontWeight: "600",
+        backgroundColor: "#f9fafb",
+        textAlign: "center",
+        width: 80,
+        color: "#1f2937",
+    },
+    inputLabel: {
+        fontSize: 16,
+        fontWeight: "500",
+        color: "#6b7280",
+    },
+    goalFeedbackContainer: {
+        marginTop: 16,
+        padding: 12,
+        backgroundColor: "#f8fafc",
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+    },
+    goalFeedback: {
+        fontSize: 14,
+        fontWeight: "600",
+        marginBottom: 4,
+    },
+    goalDifference: {
+        fontSize: 12,
+        color: "#6b7280",
+        fontWeight: "500",
+    },
+    statsContainer: {
+        backgroundColor: "#f8fafc",
+        borderRadius: 8,
+        padding: 16,
+        marginTop: 16,
+        flexDirection: "row",
+        justifyContent: "space-around",
+        borderWidth: 1,
+        borderColor: "#e2e8f0",
+    },
+    statItem: {
+        alignItems: "center",
+    },
+    statValue: {
+        fontSize: 24,
+        fontWeight: "bold",
+        color: "#3b82f6",
+        marginBottom: 4,
+    },
+    statLabel: {
+        fontSize: 12,
+        color: "#6b7280",
+        fontWeight: "500",
         textAlign: "center",
     },
-    inputContainer: {
-        marginBottom: 20,
-    },
-    label: {
-        fontSize: 16,
-        fontWeight: "bold",
-        marginBottom: 5,
-    },
-    input: {
+    errorContainer: {
+        backgroundColor: "#fee2e2",
+        borderRadius: 12,
+        padding: 20,
+        marginVertical: 20,
         borderWidth: 1,
-        borderColor: "#ddd",
-        borderRadius: 5,
-        padding: 10,
+        borderColor: "#fecaca",
+    },
+    errorText: {
         fontSize: 16,
+        color: "#dc2626",
+        textAlign: "center",
+        fontWeight: "500",
+    },
+    loadingContainer: {
         backgroundColor: "#fff",
+        borderRadius: 12,
+        padding: 40,
+        marginVertical: 20,
+        alignItems: "center",
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    loadingText: {
+        fontSize: 16,
+        color: "#6b7280",
+        fontWeight: "500",
     },
     gpaItem: {
         marginBottom: 10,
