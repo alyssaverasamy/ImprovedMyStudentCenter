@@ -1,6 +1,6 @@
 import { supabase } from '../supabase/client.js';
-import { getCurrentSectionsOfClass, incrementNumEnrolledStudentsRow } from './course.services.js';
-import { getAllClassBlockCourses, getClassBlockCoursesFromRequirement } from './program.services.js';
+import { getCoursesByRequirementData, getCurrentSectionsOfClass, incrementNumEnrolledStudentsRow } from './course.services.js';
+import { getAllClassBlockCourses, getClassBlockCoursesFromRequirement, getProgramPlanData, getProgramRequirementsData } from './program.services.js';
 
 export const getClassHistoryRows = async (student_id) => {
     let { data, error } = await supabase
@@ -464,4 +464,87 @@ export const updateClassBlockData = async (student_id, new_block_id) => {
 
     return true;
 
+}
+
+
+
+export const getProgramCompletionData = async(student_id) => {
+    let program_id = await getStudentProgramRow(student_id);
+
+    let data = null;
+    let error = null;
+
+    if (program_id.data) {
+        let program_plan = await getProgramPlanData(program_id.data.program_id);
+        
+        if (program_plan.data) {
+
+            let class_history = await getClassHistoryRows(student_id);
+
+            if (class_history.data) {
+
+                 let completed = [];
+
+                    for (let course of class_history.data) {
+                        if (course.status == "completed" || course.status == "in progress") {
+                            completed.push({
+                                status: course.status,
+                                course_id: course.class.course.id
+                            });
+                        }
+                    }
+                    console.log("completed: ", completed);
+
+                    let requirements = [];
+
+                    for (let requirement of program_plan.data) {
+                        
+                        let eligible_courses = await getCoursesByRequirementData(program_id.data.program_id, requirement.requirement_type);
+                        let num_taken = 0;
+
+                        if (eligible_courses.data) {
+                            let courses = [];
+                            for (let course of eligible_courses.data) {
+                                let taken = false;
+                                for (let completed_course of completed) {
+                                    if (completed_course.course_id == course.course_id && !taken) {
+                                        courses.push(completed_course);
+                                        num_taken++;
+                                        taken = true;
+                                    }
+                                }
+                                if(!taken) {
+                                    courses.push({status: "incomplete", course_id: course.course_id});
+                                }
+
+                            }
+
+                            requirements.push({
+                                semester_code: requirement.semester_code,
+                                requirement_type: requirement.requirement_type,
+                                fulfilled: num_taken >= requirement.num_required,
+                                num_required: requirement.num_required,
+                                num_taken: num_taken,
+                                eligible_courses: courses
+
+                            });
+
+                        }
+                        
+                    }
+                    data = requirements;
+
+            } else {
+                error = class_history.error;
+            }
+
+        } else {
+            error = program_plan.error;
+        }
+
+    } else {
+        error = program_id.error;
+    }
+
+    return { data, error };
 }

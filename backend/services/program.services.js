@@ -45,4 +45,12 @@ export const getClassBlockCoursesFromRequirement = async (program_id, requiremen
   return { data, error };
 }
 
-  
+
+export const getProgramPlanData = async (program_id) => {
+  let { data, error } = await supabase
+  .from("program_plan")
+  .select(`*`)
+  .eq("program_id", program_id);
+
+  return { data, error };
+}

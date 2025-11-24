@@ -20,7 +20,8 @@ import {
     getAvailableClassBlockData,
     getAllClassBlockData,
     updateClassBlockData,
-    deleteStudentEnrollmentData
+    deleteStudentEnrollmentData,
+    getProgramCompletionData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
@@ -682,6 +683,24 @@ export const checkScheduleConflict = async (req, res) => {
 
     } else {
         console.log("error: ", times.error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}
+
+export const getProgramCompletion = async (req, res) => {
+    const student_id = req.params.id;
+    const { data, error } = await getProgramCompletionData(student_id);
+    if (data) {
+        console.log("completion: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("program error: ", error);
         return res.status(400).json({
             message: "Bad request"
         })

@@ -60,3 +60,13 @@ export const incrementNumEnrolledStudentsRow = async (section_id, class_id, incr
 
     return { data, error };
 }
+
+export const getCoursesByRequirementData = async (program_id, requirement_type) => {
+    let { data, error } = await supabase
+    .from("program_requirement")
+    .select("course_id")
+    .eq("program_id", program_id)
+    .eq("requirement_type", requirement_type)
+
+    return { data, error };
+}

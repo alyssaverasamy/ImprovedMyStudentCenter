@@ -22,7 +22,8 @@ import {
     updateClassBlock,
     getAvailableClassBlocks,
     checkScheduleConflict,
-    deleteStudentEnrollment
+    deleteStudentEnrollment,
+    getProgramCompletion
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
@@ -66,6 +67,8 @@ router.get('/open', getOpenClasses);
 router.get('/times', getClassTimes);
 
 router.get('/:id/conflict', checkScheduleConflict);
+
+router.get('/:id/program-completion', getProgramCompletion);
 
 // login and authentication
 router.post('/login', login);
