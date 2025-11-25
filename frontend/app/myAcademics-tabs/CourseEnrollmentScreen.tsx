@@ -8,7 +8,7 @@ export default function CourseEnrollmentScreen() {
   const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
     { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#8db0c0ff', icon: '📘' },
     { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: '#99c1b9', icon: '📋' },
-    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#f4a261', icon: '📊' },
+    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/SwapClassScreen', color: '#f4a261', icon: '📊' },
     { title: 'Swap Class Blocks', description: 'Swap to a different class block', link: '/myAcademics-tabs/SwapClassBlockScreen', color: '#f2c14e', icon: '📊' },
     { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/DropClassScreen', color: '#d88c9a', icon: '📜' },
   ];
