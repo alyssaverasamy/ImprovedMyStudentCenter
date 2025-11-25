@@ -8,29 +8,35 @@
 import Foundation
 
 struct CartItem: Identifiable, Decodable {
-    let id: Int
+    var id: String { "\(classID)_\(sectionID)" }
+
     let student_id: Int
-    let term: Term
-    let classInfo: ClassInfo
-
-    struct Term: Decodable {
-        let desc: String
-        let start_date: String
-    }
-
-    struct ClassInfo: Decodable {
-        let id: Int
-        let course: Course
-
-        struct Course: Decodable {
-            let name: String
-        }
-    }
+    let sectionID: String
+    let classID: String
+    let sectionInfo: SectionInfo
 
     enum CodingKeys: String, CodingKey {
-        case id, student_id
-        case term = "term_id"
-        case classInfo = "class_id"
+        case student_id
+        case sectionID = "section_id"
+        case classID = "class_id"
+        case sectionInfo = "section"
+    }
+
+    struct SectionInfo: Decodable {
+        let classInfo: ClassInfo
+
+        enum CodingKeys: String, CodingKey {
+            case classInfo = "class"
+        }
+
+        struct ClassInfo: Decodable {
+            let course: Course
+
+            struct Course: Decodable {
+                let id: String
+                let name: String
+            }
+        }
     }
 }
 
