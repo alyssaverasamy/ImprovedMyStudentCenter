@@ -15,6 +15,7 @@ import { Href, Link, router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
+import { useIsFocused } from "@react-navigation/native";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -26,6 +27,8 @@ interface GroupedData {
 export default function CurrentEnrollmentsScreen() {
    // Get studentID from context
   const { studentID } = useUser();
+
+  const isVisible = useIsFocused();
 
   // State to hold grouped class history data
   const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
@@ -86,8 +89,11 @@ const getCurrentEnrollments = async () => {
   };
 
   useEffect(() => {
-    getCurrentEnrollments();
-  }, []);
+    if (isVisible) {
+getCurrentEnrollments();
+    }
+    
+  }, [isVisible]);
 
   
   const renderClassItem = ({

@@ -19,6 +19,7 @@ import { api } from "../../constants/apiLinks";
 import { EnrollmentCart } from "@/interfaces/EnrollmentCart.interface";
 import { Overlay } from "react-native-elements";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { useIsFocused } from "@react-navigation/native";
 
 
 // interfaces
@@ -39,6 +40,8 @@ export default function EnrollmentCartScreen() {
 
   // uses student from context
   const { studentID } = useUser();
+
+  const isVisible = useIsFocused();
 
   // for overlay
   const [visible, setVisible] = useState(false);
@@ -91,8 +94,10 @@ export default function EnrollmentCartScreen() {
   };
 
   useEffect(() => {
+    if (isVisible) {
     getEnrollmentCart();
-  }, []);
+    }
+  }, [isVisible]);
 
 
   const renderClassItem = ({

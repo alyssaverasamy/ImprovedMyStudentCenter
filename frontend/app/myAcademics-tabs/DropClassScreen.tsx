@@ -18,10 +18,13 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { Overlay } from "react-native-elements";
+import { useIsFocused } from "@react-navigation/native";
 
 export default function DropClassScreen() {
     // Get studentID from context
     const { studentID } = useUser();
+
+    const isVisible = useIsFocused();
 
     // State to hold grouped class history data
     const [enrollmentData, setEnrollmentData] = useState<StudentEnrollment[]>([]);
@@ -35,12 +38,12 @@ export default function DropClassScreen() {
     };
 
     const showAlert = () => {
-              console.log("alert");
-              Alert.alert('success', 'class dropped',
-                  [{text: "ok"}]
-              );
-              
-          };
+        console.log("alert");
+        Alert.alert('success', 'class dropped',
+            [{ text: "ok" }]
+        );
+
+    };
 
     // Fetch class history data from the backend API
     const getCurrentEnrollments = async () => {
@@ -62,8 +65,10 @@ export default function DropClassScreen() {
     };
 
     useEffect(() => {
+        if (isVisible) {
         getCurrentEnrollments();
-    }, []);
+        }
+    }, [isVisible]);
 
 
     const renderClassItem = ({
@@ -73,18 +78,18 @@ export default function DropClassScreen() {
     }) => {
         return (
             <TouchableOpacity onPress={() => {
-                                    setSelectedClass(item);
-                                    toggleOverlay();
-                                }}>
-            <View style={styles.classHistoryItem}>
-                <View style={styles.classContent}>
-                    <View style={styles.textContainer}>
-                        <Text>
-                            {item.section.id || "N/A"} - {item.section.class.id || "N/A"} - {item.section.class.course.name || "N/A"}
-                        </Text>
+                setSelectedClass(item);
+                toggleOverlay();
+            }}>
+                <View style={styles.classHistoryItem}>
+                    <View style={styles.classContent}>
+                        <View style={styles.textContainer}>
+                            <Text>
+                                {item.section.id || "N/A"} - {item.section.class.id || "N/A"} - {item.section.class.course.name || "N/A"}
+                            </Text>
+                        </View>
                     </View>
                 </View>
-            </View>
             </TouchableOpacity>
         );
     };
@@ -108,25 +113,27 @@ export default function DropClassScreen() {
             <FlatList data={enrollmentData}
                 renderItem={renderClassItem}
             />
-                  <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-                          <View style={styles.overlayTitle}>
-                              <Text>drop {selectedClass?.section.class.course.id} - {selectedClass?.section.class.course.name}?</Text>
-                              <Pressable onPress={async() => {
-                                const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, { data: {
-                            section_id: selectedClass?.section.id,
-                            class_id: selectedClass?.section.class.id
+            <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
+                <View style={styles.overlayTitle}>
+                    <Text>drop {selectedClass?.section.class.course.id} - {selectedClass?.section.class.course.name}?</Text>
+                    <Pressable onPress={async () => {
+                        const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
+                            data: {
+                                section_id: selectedClass?.section.id,
+                                class_id: selectedClass?.section.class.id
 
-                        }});
+                            }
+                        });
                         showAlert();
                         toggleOverlay();
-                              }}>
-                                <Text>drop class</Text></Pressable>
-                              <Pressable onPress={() => toggleOverlay()}> 
-                                <Text>cancel</Text>
-                                </Pressable>
+                    }}>
+                        <Text>drop class</Text></Pressable>
+                    <Pressable onPress={() => toggleOverlay()}>
+                        <Text>cancel</Text>
+                    </Pressable>
 
-                          </View>
-                      </Overlay>
+                </View>
+            </Overlay>
         </SafeAreaView>
     );
 }
@@ -205,14 +212,14 @@ const styles = StyleSheet.create({
         width: 24,
         height: 24,
     },
-      overlay: {
-    width: '85%',
-    padding: 40,
-    borderRadius: 40,
-    flexDirection: 'column',
-    alignItems: 'center'
-  },
-      overlayTitle: {
+    overlay: {
+        width: '85%',
+        padding: 40,
+        borderRadius: 40,
+        flexDirection: 'column',
+        alignItems: 'center'
+    },
+    overlayTitle: {
         margin: 15
     },
 });
