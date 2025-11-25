@@ -76,11 +76,6 @@ target 'ImprovedMyStudentCenter' do
   end
 end
 
-# =========================
-# Watch Targets (no RN pods)
-# =========================
-target 'ImprovedMyStudentCenter Watchkit App Watch App' do
-end
 
 
 
