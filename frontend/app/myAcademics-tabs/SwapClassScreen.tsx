@@ -18,6 +18,7 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { Overlay } from "react-native-elements";
+import { useIsFocused } from "@react-navigation/native";
 
 interface CartItem {
   sectionID: string;
@@ -35,6 +36,8 @@ interface MeetingTimes {
 export default function SwapClassScreen() {
     // Get studentID from context
     const { studentID } = useUser();
+
+    const isVisible = useIsFocused();
 
     // State to hold grouped class history data
     const [enrollmentData, setEnrollmentData] = useState<StudentEnrollment[]>([]);
@@ -85,10 +88,13 @@ export default function SwapClassScreen() {
     };
 
     useEffect(() => {
-        getCurrentEnrollments();
+        if (isVisible) {
+getCurrentEnrollments();
         getEnrollmentCart();
+        }
         
-    }, []);
+        
+    }, [isVisible]);
 
     // fetches sections in cart
   const getEnrollmentCart = async () => {
@@ -193,9 +199,9 @@ export default function SwapClassScreen() {
                 renderItem={renderClassDropItem}
             />
             <Overlay style={styles.overlay} isVisible={visibleConfirm} onBackdropPress={toggleConfirmOverlay}>
-                <View style={styles.overlayTitle}>
-                    <Text>drop {selectedClassDrop?.section.class.course.id} - {selectedClassDrop?.section.class.course.name} and enroll in {selectedClassAdd?.courseCode} - {selectedClassAdd?.courseName}?</Text>
-                    <Pressable onPress={async () => {
+                <View>
+                    <Text style={styles.overlayTitle}>drop {selectedClassDrop?.section.class.course.id} - {selectedClassDrop?.section.class.course.name} and enroll in {selectedClassAdd?.courseCode} - {selectedClassAdd?.courseName}?</Text>
+                    <TouchableOpacity onPress={async () => {
                         
                         const dropResponse = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
                             data: {
@@ -217,11 +223,11 @@ export default function SwapClassScreen() {
                         showAlert();
                         //refreshes the list of enrollments
                         getCurrentEnrollments();
-                    }}>
-                        <Text>swap classes</Text></Pressable>
-                    <Pressable onPress={() => toggleConfirmOverlay()}>
-                        <Text>cancel</Text>
-                    </Pressable>
+                    }} style={styles.overlayButtonConfirm}>
+                        <Text style={styles.overlayButtonConfirmText}>swap classes</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={() => toggleConfirmOverlay()} style={styles.overlayButtonCancel}>
+                        <Text style={styles.overlayButtonCancelText}>cancel</Text>
+                    </TouchableOpacity>
 
                 </View>
             </Overlay>
@@ -232,8 +238,8 @@ export default function SwapClassScreen() {
 
                     <FlatList data={cart} renderItem={renderEnrollmentCartItem} />
 
-                    <Pressable onPress={() => toggleCartOverlay()}>
-                        <Text>cancel</Text>
+                    <Pressable onPress={() => toggleCartOverlay()} style={styles.overlayButtonCancel}>
+                        <Text style={styles.overlayButtonCancelText}>cancel</Text>
                     </Pressable>
 
                 </View>
@@ -326,4 +332,49 @@ const styles = StyleSheet.create({
     overlayTitle: {
         margin: 15
     },
+
+    overlayButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    backgroundColor: '#f3f3f3',
+    margin: 10,
+  },
+  overlayButtonText: {
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  overlayButtonConfirm: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    margin: 10,
+    backgroundColor: '#85AAF5',
+    color: '#fff',
+  },
+  overlayButtonCancel: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    margin: 10,
+    borderColor: '#f32f2f', 
+    borderWidth: 2, 
+    backgroundColor: '#fff'
+  },
+  overlayButtonConfirmText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#fff',
+  },
+  overlayButtonCancelText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#f32f2f',
+  },
 });
