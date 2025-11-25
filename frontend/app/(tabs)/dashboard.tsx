@@ -4,14 +4,104 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, Href } from 'expo-router';
 import { Card } from '@/interfaces/Card.interface';
 import { useUser } from '@/services/UserContext';
+import { useEffect, useState } from 'react';
+import Axios from 'axios';
+import { api } from '@/constants/apiLinks';
+import { parseISO, parse, format, addDays, isAfter } from 'date-fns';
 
 export default function DashboardScreen() {
-  const { firstName } = useUser();
+  const { firstName, studentID } = useUser();
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const [nextClass, setNextClass] = useState<any>(null); 
+  const dayToIndex = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+
+function getTodayName() {
+  return DAYS[new Date().getDay()].toLowerCase();
+}
+
+function formatScheduleTime(timeStr: string) {
+  const [hour, minute] = timeStr.split(":");
+  const date = new Date();
+  date.setHours(Number(hour));
+  date.setMinutes(Number(minute));
+  return date;
+}
+
+function getNextUpcomingClass(schedule: any[]): any | null {
+  const now = new Date();
+  const todayIndex = now.getDay();
+
+  // Convert each class to a full Date object
+  const upcomingWithDates = schedule.map(item => {
+    const classDayIndex = dayToIndex[item.day.toLowerCase() as keyof typeof dayToIndex];
+    let daysUntil = (classDayIndex - todayIndex + 7) % 7;
+
+    // If same day but time already passed, shift to next week
+    const classTime = parse(item.start_time, 'HH:mm:ss', new Date());
+    const isToday = daysUntil === 0;
+    if (isToday && classTime.getHours() < now.getHours()) {
+      daysUntil = 7; // skip to next week
+    }
+
+    const classDate = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()), daysUntil);
+    classDate.setHours(classTime.getHours());
+    classDate.setMinutes(classTime.getMinutes());
+
+    return {
+      ...item,
+      datetime: classDate,
+    };
+  });
+
+  // Sort by exact datetime
+  const sorted = upcomingWithDates
+    .filter(item => isAfter(item.datetime, now))
+    .sort((a, b) => a.datetime.getTime() - b.datetime.getTime());
+
+  return sorted[0] || null;
+}
+
+useEffect(() => {
+  const fetchSchedule = async () => {
+    try {
+      const { data } = await Axios.get(`${api}/student/${studentID}/schedule`);
+      const scheduleData = data.schedule.schedule;
+
+      const upcoming = getNextUpcomingClass(scheduleData);
+      setNextClass(upcoming);
+    } catch (err) {
+      console.error("Failed to fetch schedule", err);
+    }
+  };
+
+  fetchSchedule();
+}, []);
 
   // Cards for mySchedule
-  const myScheduleCards: Card[] = [
-    { title: 'Upcoming: Math 101', description: 'Time: 10:30 AM, 24 Apr', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: require('../../assets/images/upcoming-icon.png') },
-  ];
+  const myScheduleCards: Card[] = nextClass
+  ? [{
+      title: `Upcoming: ${nextClass.course_name}`,
+      description: `Time: ${formatScheduleTime(nextClass.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, ${nextClass.day.charAt(0).toUpperCase() + nextClass.day.slice(1)}`,
+      link: '/myAcademics-tabs/ClassHistoryScreen',
+      color: '#ffffff',
+      icon: require('../../assets/images/upcoming-icon.png')
+    }]
+  : [{
+      title: 'No more classes today',
+      description: 'You’re all caught up 🎉',
+      link: '/mySchedule',
+      color: '#ffffff',
+      icon: require('../../assets/images/upcoming-icon.png')
+    }];
+
 
   // Functional cards for myAcademics
   const myAcademicsCards: Card[] = [
