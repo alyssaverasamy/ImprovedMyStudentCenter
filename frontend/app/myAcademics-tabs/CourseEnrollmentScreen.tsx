@@ -6,10 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CourseEnrollmentScreen() {
   const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
-    { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#0068ff', icon: '📘' },
-    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: '#d075ff', icon: '📋' },
-    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#fbdb3a', icon: '📊' },
-    { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ec7070', icon: '📜' },
+    { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#8db0c0ff', icon: '📘' },
+    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: '#99c1b9', icon: '📋' },
+    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#f4a261', icon: '📊' },
+    { title: 'Swap Class Blocks', description: 'Swap to a different class block', link: '/myAcademics-tabs/SwapClassBlockScreen', color: '#f2c14e', icon: '📊' },
+    { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/DropClassScreen', color: '#d88c9a', icon: '📜' },
   ];
 
   return (
@@ -21,7 +22,7 @@ export default function CourseEnrollmentScreen() {
             <Link href={card.link} asChild key={index}>
                 <TouchableOpacity style={{ ...styles.card, backgroundColor: card.color }}>
                 <View style={styles.cardContent}>
-                    <Text style={styles.icon}>{card.icon}</Text>
+                    {/* <Text style={styles.icon}>{card.icon}</Text> */}
                     <View style={styles.textContainer}>
                     <Text
                         style={{
