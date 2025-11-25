@@ -64,6 +64,7 @@ struct DashboardView: View {
 
                 NavigationLink("📅 View Schedule", destination: ScheduleView())
                 NavigationLink("🛒 View Cart", destination: CartView())
+              NavigationLink("🔔 Preview Notification", destination: DebugNotificationView())
                 NavigationLink("🔔 Test Notification", destination: NotificationTestView())
 
                 Divider()
