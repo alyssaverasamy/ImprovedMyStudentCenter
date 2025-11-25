@@ -2,6 +2,18 @@ import { supabase } from '../supabase/client.js';
 import { getCoursesByRequirementData, getCurrentSectionsOfClass, incrementNumEnrolledStudentsRow } from './course.services.js';
 import { getAllClassBlockCourses, getClassBlockCoursesFromRequirement, getProgramPlanData, getProgramRequirementsData } from './program.services.js';
 
+// authentication
+export const loginData = async (student_id, password) => {
+    let { data, error } = await supabase
+        .from("student")
+        .select("id, password, first_name")
+        .eq("id", student_id)
+        .eq("password", password)
+        .single();
+    return { data, error };
+}
+
+// class history
 export const getClassHistoryRows = async (student_id) => {
     let { data, error } = await supabase
         .from("class_history")
@@ -30,6 +42,40 @@ export const getClassHistoryRows = async (student_id) => {
     return { data, error };
 };
 
+export const addRowToClassHistory = async (student_id, class_id, grade, status) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .insert(
+            {
+                student_id: student_id,
+                class_id: class_id,
+                grade: grade,
+                status: status
+            }
+        )
+        .select();
+    return { data, error };
+}
+
+export const updateClassHistoryRow = async (student_id, class_id, grade, class_status) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .update({grade: grade, status: class_status})
+        .match({student_id: student_id, class_id: class_id})
+        .select();
+    return { data, error };
+}
+
+export const deleteRowFromClassHistory = async (student_id, class_id) => {
+    let { data, error } = await supabase
+        .from("class_history")
+        .delete()
+        .match({student_id: student_id, class_id: class_id})
+        .select();
+    return { data, error };
+}
+
+// current enrollments
 export const getStudentEnrollmentRows = async (student_id) => {
     let { data, error } = await supabase
         .from("student_enrollment")
@@ -47,31 +93,14 @@ export const getStudentEnrollmentRows = async (student_id) => {
     return { data, error };
 }
 
-
-
 export const getStudentProgramRow = async (student_id) => {
     let { data, error } = await supabase
         .from("student")
         .select(`
             program_id
           `)
-        .eq("id", parseInt(student_id, 10)) // ensures integer for the id
+        .eq("id", parseInt(student_id, 10))
         .single();
-    return { data, error };
-}
-
-export const addRowToClassHistory = async (student_id, class_id, grade, status) => {
-    let { data, error } = await supabase
-        .from("class_history")
-        .insert(
-            {
-                student_id: student_id,
-                class_id: class_id,
-                grade: grade,
-                status: status
-            }
-        )
-        .select();
     return { data, error };
 }
 
@@ -90,17 +119,54 @@ export const addRowToStudentEnrollment = async (student_id, class_id, section_id
     return { data, error };
 }
 
-export const loginData = async (student_id, password) => {
+export const deleteRowFromStudentEnrollment = async (student_id, class_id, section_id) => {
     let { data, error } = await supabase
-        .from("student")
-        .select("id, password, first_name")
-        .eq("id", student_id)
-        .eq("password", password)
-        .single();
+    .from("student_enrollment")
+    .delete()
+    .match({student_id: student_id, class_id: class_id, section_id: section_id})
+    .select();
+
     return { data, error };
 }
 
+// main function for enrollment
+export const enrollStudentData = async(student_id, section_id, class_id) => {
+    const histResponse = await addRowToClassHistory(student_id, class_id, null, "in progress");
+    const enrollResponse = await addRowToStudentEnrollment(student_id, class_id, section_id);
+    const deleteResponse = await deleteRowFromCart(student_id, section_id, class_id);
+    const incrementResponse = await incrementNumEnrolledStudentsRow(section_id, class_id, 1);
 
+    if (histResponse.error || enrollResponse.error || deleteResponse.error || incrementResponse.error) {
+        console.log("hist: ", histResponse.error);
+        console.log("enroll: ", enrollResponse.error);
+        console.log("delete: ", deleteResponse.error);
+        console.log("increment: ", incrementResponse.error);
+        return false;
+    } else {
+        return true;
+    }
+
+}
+
+// main function for dropping class
+export const deleteStudentEnrollmentData = async (student_id, section_id, class_id) => {
+    const enrollResponse = await deleteRowFromStudentEnrollment(student_id, class_id, section_id);
+    const histResponse = await deleteRowFromClassHistory(student_id, class_id);
+    const incrementResponse = await incrementNumEnrolledStudentsRow(section_id, class_id, -1);
+
+    if (enrollResponse.error || histResponse.error || incrementResponse.error) {
+        console.log("hist: ", histResponse.error);
+        console.log("enroll: ", enrollResponse.error);
+        console.log("increment: ", incrementResponse.error);
+        return false;
+    } else {
+        return true;
+    }
+
+}
+
+
+// enrollment cart
 export const getEnrollmentCartRows = async (student_id) => {
     let { data, error } = await supabase
         .from("enrollment_cart")
@@ -135,34 +201,7 @@ export const deleteRowFromCart = async (student_id, section_id, class_id) => {
     return { data, error };
 }
 
-export const updateClassHistoryRow = async (student_id, class_id, grade, class_status) => {
-    let { data, error } = await supabase
-        .from("class_history")
-        .update({grade: grade, status: class_status})
-        .match({student_id: student_id, class_id: class_id})
-        .select();
-    return { data, error };
-}
-
-export const deleteRowFromClassHistory = async (student_id, class_id) => {
-    let { data, error } = await supabase
-        .from("class_history")
-        .delete()
-        .match({student_id: student_id, class_id: class_id})
-        .select();
-    return { data, error };
-}
-
-export const deleteRowFromStudentEnrollment = async (student_id, class_id, section_id) => {
-    let { data, error } = await supabase
-    .from("student_enrollment")
-    .delete()
-    .match({student_id: student_id, class_id: class_id, section_id: section_id})
-    .select();
-
-    return { data, error };
-}
-
+// prerequisites
 
 export const getPrerequisites = async(course_id) => {
     let { data, error } = await supabase
@@ -190,7 +229,7 @@ export const getPrerequisiteCompletionData = async(student_id, course_id) => {
     return { complete, incomplete };
 }
 
-
+// schedule
 
 export const getScheduleData = async(student_id) => {
     let sections = await getStudentEnrollmentRows(student_id);
@@ -215,74 +254,7 @@ export const getScheduleData = async(student_id) => {
     return { schedule };
 }
 
-export const enrollStudentData = async(student_id, section_id, class_id) => {
-    const histResponse = await addRowToClassHistory(student_id, class_id, null, "in progress");
-    const enrollResponse = await addRowToStudentEnrollment(student_id, class_id, section_id);
-    const deleteResponse = await deleteRowFromCart(student_id, section_id, class_id);
-    const incrementResponse = await incrementNumEnrolledStudentsRow(section_id, class_id, 1);
-
-    if (histResponse.error || enrollResponse.error || deleteResponse.error || incrementResponse.error) {
-        console.log("hist: ", histResponse.error);
-        console.log("enroll: ", enrollResponse.error);
-        console.log("delete: ", deleteResponse.error);
-        console.log("increment: ", incrementResponse.error);
-        return false;
-    } else {
-        return true;
-    }
-
-}
-
-export const deleteStudentEnrollmentData = async (student_id, section_id, class_id) => {
-    const enrollResponse = await deleteRowFromStudentEnrollment(student_id, class_id, section_id);
-    const histResponse = await deleteRowFromClassHistory(student_id, class_id);
-    const incrementResponse = await incrementNumEnrolledStudentsRow(section_id, class_id, -1);
-
-    if (enrollResponse.error || histResponse.error || incrementResponse.error) {
-        console.log("hist: ", histResponse.error);
-        console.log("enroll: ", enrollResponse.error);
-        console.log("increment: ", incrementResponse.error);
-        return false;
-    } else {
-        return true;
-    }
-
-}
-
-// these were moved to course services but left here to prevent possible errors before defense
-export const getClassTimesData = async(section_id, class_id) => {
-    let { data, error } = await supabase
-    .from("class_times")
-    .select(`day, start_time, end_time`)
-    .match({section_id: section_id, class_id: class_id});
-
-    return { data, error };
-}
-
-export const getOpenClassesData = async () => {
-    let { data, error } = await supabase
-    .from("section")
-    .select(`
-        *,
-        class (
-            *,
-            course (*)
-        )
-    `)
-    .eq("enrollment_status", "open");
-    
-    return { data, error };
-}
-
-export const getCreditTypeData = async (course_id) => {
-    let { data, error } = await supabase
-    .from("program_requirement")
-    .select(`credit_type`)
-    .eq("course_id", course_id);
-
-    return { data, error };
-}
-
+// class block
 export const getCurrentClassBlockData = async (student_id) => {
 
     let enrollment = await getStudentEnrollmentRows(student_id);
@@ -466,7 +438,7 @@ export const updateClassBlockData = async (student_id, new_block_id) => {
 
 }
 
-
+// program plan
 
 export const getProgramCompletionData = async(student_id) => {
     let program_id = await getStudentProgramRow(student_id);
@@ -545,6 +517,40 @@ export const getProgramCompletionData = async(student_id) => {
     } else {
         error = program_id.error;
     }
+
+    return { data, error };
+}
+
+// these were moved to course services but left here to prevent possible errors before defense
+export const getClassTimesData = async(section_id, class_id) => {
+    let { data, error } = await supabase
+    .from("class_times")
+    .select(`day, start_time, end_time`)
+    .match({section_id: section_id, class_id: class_id});
+
+    return { data, error };
+}
+
+export const getOpenClassesData = async () => {
+    let { data, error } = await supabase
+    .from("section")
+    .select(`
+        *,
+        class (
+            *,
+            course (*)
+        )
+    `)
+    .eq("enrollment_status", "open");
+    
+    return { data, error };
+}
+
+export const getCreditTypeData = async (course_id) => {
+    let { data, error } = await supabase
+    .from("program_requirement")
+    .select(`credit_type`)
+    .eq("course_id", course_id);
 
     return { data, error };
 }
