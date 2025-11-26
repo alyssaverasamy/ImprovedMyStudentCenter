@@ -11,23 +11,42 @@ struct ScheduleView: View {
     @State private var schedule: [ScheduleItem] = []
     @State private var errorMessage: String?
 
+    // Fixed weekday order
+    let orderedDays: [String] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
     var body: some View {
         VStack {
             if let error = errorMessage {
-                Text("❌ Error: \(error)").foregroundColor(.red)
+                Text("❌ Error: \(error)")
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
             } else if schedule.isEmpty {
                 ProgressView("Loading Schedule...")
             } else {
-                List(schedule.sorted(by: { $0.day < $1.day })) { item in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.courseName).font(.headline)
-                        Text("Day: \(item.day.capitalized)")
-                        Text("Time: \(formatTime(item.startTime)) - \(formatTime(item.endTime))")
-                        Text("Section: \(item.sectionID)")
+                List {
+                    ForEach(orderedDays, id: \.self) { day in
+                        let itemsForDay = schedule.filter { $0.day.lowercased() == day }
+
+                        Section(header: Text(day.capitalized).font(.headline)) {
+                            if itemsForDay.isEmpty {
+                                Text("No classes scheduled")
+                                    .foregroundColor(.gray)
+                            } else {
+                                ForEach(itemsForDay.sorted(by: { $0.startTime < $1.startTime })) { item in
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.courseName)
+                                            .font(.headline)
+                                        Text("Time: \(formatTime(item.startTime)) - \(formatTime(item.endTime))")
+                                            .font(.footnote)
+                                        Text("Section: \(item.sectionID)")
+                                            .font(.footnote)
+                                    }
+                                    .padding(.vertical, 2)
+                                }
+                            }
+                        }
                     }
-                    .padding(.vertical, 4)
                 }
-                .listStyle(.plain)
             }
         }
         .onAppear {
@@ -79,5 +98,6 @@ struct ScheduleView: View {
         return formatter.string(from: date)
     }
 }
+
 
 

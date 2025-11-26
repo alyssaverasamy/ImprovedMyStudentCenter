@@ -27,6 +27,7 @@
 		AA09F8C22EA9BAC100279DFC /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA09F8C12EA9BAC100279DFC /* LoginView.swift */; };
 		AA09F8C92EAAB06800279DFC /* notificationPayload.apns in Resources */ = {isa = PBXBuildFile; fileRef = AA09F8C82EAAB06800279DFC /* notificationPayload.apns */; };
 		AA09F8CB2EAAB2E500279DFC /* NotificationTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA09F8CA2EAAB2E500279DFC /* NotificationTestView.swift */; };
+		AA09F8CD2ED6599300279DFC /* DebugNotificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA09F8CC2ED6599300279DFC /* DebugNotificationView.swift */; };
 		AA91FC0E2E87898A008F1D93 /* ImprovedMyStudentCenter_Watchkit_AppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA91FC0D2E87898A008F1D93 /* ImprovedMyStudentCenter_Watchkit_AppApp.swift */; };
 		AA91FC102E87898A008F1D93 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA91FC0F2E87898A008F1D93 /* ContentView.swift */; };
 		AA91FC122E87898D008F1D93 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA91FC112E87898D008F1D93 /* Assets.xcassets */; };
@@ -71,6 +72,7 @@
 		AA09F8C12EA9BAC100279DFC /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		AA09F8C82EAAB06800279DFC /* notificationPayload.apns */ = {isa = PBXFileReference; lastKnownFileType = text; path = notificationPayload.apns; sourceTree = "<group>"; };
 		AA09F8CA2EAAB2E500279DFC /* NotificationTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationTestView.swift; sourceTree = "<group>"; };
+		AA09F8CC2ED6599300279DFC /* DebugNotificationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugNotificationView.swift; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = ImprovedMyStudentCenter/SplashScreen.storyboard; sourceTree = "<group>"; };
 		AA91FC0B2E87898A008F1D93 /* ImprovedMyStudentCenter Watchkit App Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ImprovedMyStudentCenter Watchkit App Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA91FC0D2E87898A008F1D93 /* ImprovedMyStudentCenter_Watchkit_AppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImprovedMyStudentCenter_Watchkit_AppApp.swift; sourceTree = "<group>"; };
@@ -191,6 +193,7 @@
 				AA09F8C12EA9BAC100279DFC /* LoginView.swift */,
 				AA09F8C82EAAB06800279DFC /* notificationPayload.apns */,
 				AA09F8CA2EAAB2E500279DFC /* NotificationTestView.swift */,
+				AA09F8CC2ED6599300279DFC /* DebugNotificationView.swift */,
 			);
 			path = "ImprovedMyStudentCenter Watchkit App Watch App";
 			sourceTree = "<group>";
@@ -507,6 +510,7 @@
 			files = (
 				AA09F8B12EA5F5DA00279DFC /* NotificationController.swift in Sources */,
 				AA91FC222E879491008F1D93 /* WatchSessionManager.swift in Sources */,
+				AA09F8CD2ED6599300279DFC /* DebugNotificationView.swift in Sources */,
 				AA09F8C22EA9BAC100279DFC /* LoginView.swift in Sources */,
 				AA09F8C02EA9BA5300279DFC /* ScheduleView.swift in Sources */,
 				AA09F8AB2EA476CF00279DFC /* CartView.swift in Sources */,
@@ -654,10 +658,7 @@
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -712,10 +713,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

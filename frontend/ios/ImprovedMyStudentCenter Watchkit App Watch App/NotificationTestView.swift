@@ -62,26 +62,26 @@ struct NotificationTestView: View {
         }
     }
 
-    func scheduleTestNotification() {
-        let content = UNMutableNotificationContent()
-        content.title = "Class Starting Reminder"
-        content.body = "Ubiqutous Computing is Starting in 30 Min"
-        content.sound = .default
+   func scheduleTestNotification() {
+      let content = UNMutableNotificationContent()
+      content.title = "Class Starting Reminder"
+      content.body = "Ubiquitous Computing is Starting in 30 Min"
+      content.sound = .default
 
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+      let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
 
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
-
-        UNUserNotificationCenter.current().add(request) { error in
-            DispatchQueue.main.async {
-                if let error = error {
-                    print("❌ Failed to schedule notification:", error)
-                    statusMessage = "❌ Failed to schedule notification"
-                } else {
-                    print("✅ Notification scheduled")
-                    statusMessage = "✅ Notification will appear in 5 seconds"
-                }
-            }
-        }
-    }
+      print("📨 Scheduling local notification…")
+      UNUserNotificationCenter.current().add(request) { error in
+          DispatchQueue.main.async {
+              if let error = error {
+                  print("❌ Failed to schedule notification: \(error.localizedDescription)")
+                  statusMessage = "❌ Failed to schedule notification"
+              } else {
+                  print("✅ Notification scheduled to fire in 5 seconds")
+                  statusMessage = "✅ Notification will appear in 5 seconds (on real device)"
+              }
+          }
+      }
+  }
 }
