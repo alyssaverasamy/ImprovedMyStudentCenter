@@ -105,11 +105,9 @@ useEffect(() => {
 
   // Functional cards for myAcademics
   const myAcademicsCards: Card[] = [
-    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#ffffff', icon: '📘' },
+    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/CourseEnrollmentScreen', color: '#ffffff', icon: '📘' },
     { title: 'Class History', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📜' },
-    { title: 'Intent to Register', description: 'Plan your upcoming term', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📋' },
-    { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📊' },
-    
+    { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ProgramRequirementsScreen', color: '#ffffff', icon: '📊' },
   ];
 
   // Functional cards for myAnalytics

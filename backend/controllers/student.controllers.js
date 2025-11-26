@@ -19,12 +19,15 @@ import {
     getCurrentClassBlockData,
     getAvailableClassBlockData,
     getAllClassBlockData,
-    updateClassBlockData
+    updateClassBlockData,
+    deleteStudentEnrollmentData,
+    getProgramCompletionData
 } from '../services/student.services.js';
 import { calculateTermGPA, convertToGradePoint } from "../services/calculateGPA.services.js";
 
 import { GoTrueClient } from '@supabase/supabase-js';
 import { getAllClassBlockCourses } from '../services/program.services.js';
+import { incrementNumEnrolledStudentsRow } from '../services/course.services.js';
 
 export const getCurrentSemesterClasses = async (req, res) => {
     const student_id = req.params.id;
@@ -294,11 +297,11 @@ export const addStudentEnrollment = async (req, res) => {
     const { data, error } = await addRowToStudentEnrollment(student_id, class_id, section_id);
 
     if (data) {
-        console.log("enrollment: ", data);
-        return res.status(200).json({
-            message: "Found",
-            data,
-        })
+            console.log("enrollment: ", data);
+            return res.status(200).json({
+                message: "Found",
+                data,
+            })
     }
     else {
         console.log("error: ", error);
@@ -487,6 +490,7 @@ export const enrollStudent = async (req, res) => {
     const { section_id, class_id } = req.body;
 
     const enrolled = await enrollStudentData(student_id, section_id, class_id);
+    
 
     if (enrolled) {
         return res.status(200).json({
@@ -498,6 +502,26 @@ export const enrollStudent = async (req, res) => {
         })
     }
 }
+
+
+export const deleteStudentEnrollment = async (req, res) => {
+    const student_id = req.params.id;
+    const { section_id, class_id } = req.body;
+
+    const unenrolled = await deleteStudentEnrollmentData(student_id, section_id, class_id);
+    
+
+    if (unenrolled) {
+        return res.status(200).json({
+            message: "unenrolled"
+        })
+    } else {
+        return res.status(400).json({
+            message: "bad request"
+        })
+    }
+}
+
 
 
 // these were moved to course controller but left here to prevent possible errors before defense
@@ -597,4 +621,88 @@ export const updateClassBlock = async (req, res) => {
         })
     }
 
+}
+
+
+export const checkScheduleConflict = async (req, res) => {
+    const student_id = req.params.id;
+    const section_id = req.query.section_id;
+    const class_id = req.query.class_id;
+
+    let times = await getClassTimesData(section_id, class_id);
+    let schedule = await getStudentEnrollmentRows(student_id);
+
+    if (times.data) {
+        if (schedule.data) {
+            let data = {
+                conflict: false
+            }
+            for(let section of schedule.data) {
+                let schedule_section_id = section.section.id;
+                let schedule_class_id = section.section.class.id;
+
+                let schedule_times = await getClassTimesData(schedule_section_id, schedule_class_id);
+
+                if (schedule_times.data) {
+
+                for (let day1 of times.data) {
+                for (let day2 of schedule_times.data) {
+                    if (day1.day == day2.day) {
+                        if (day1.end_time > day2.start_time && day2.end_time > day1.start_time) {
+                            data.conflict = true;
+                            data.conflict_section = {section_id: schedule_section_id, class_id: schedule_class_id, times: schedule_times.data};
+
+                            console.log("time conflict found: ", data);
+                            return res.status(200).json({
+                                message: "Found",
+                                data
+                            })
+                        }
+                    }
+                }
+            }
+        }
+
+            }
+            
+            
+            console.log("no time conflict: ", data);
+            return res.status(200).json({
+                message: "Found",
+                data
+            })
+
+        }
+        else {
+            console.log("error: ", schedule.error);
+            return res.status(400).json({
+                message: "Bad request"
+            })
+
+        }
+
+    } else {
+        console.log("error: ", times.error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}
+
+export const getProgramCompletion = async (req, res) => {
+    const student_id = req.params.id;
+    const { data, error } = await getProgramCompletionData(student_id);
+    if (data) {
+        console.log("completion: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("program error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
 }

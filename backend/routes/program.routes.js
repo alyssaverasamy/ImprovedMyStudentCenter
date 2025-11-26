@@ -1,8 +1,9 @@
 import express from "express";
-import { getProgramRequirements } from "../controllers/program.controllers.js";
+import { getProgramPlan, getProgramRequirements } from "../controllers/program.controllers.js";
 
 const router = express.Router(); 
 
 router.get('/:id/requirements', getProgramRequirements);
+router.get('/:id/plan', getProgramPlan);
 
 export { router as programRouter };

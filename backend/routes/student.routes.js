@@ -20,10 +20,14 @@ import {
     enrollStudent,
     getCurrentClassBlock,
     updateClassBlock,
-    getAvailableClassBlocks
+    getAvailableClassBlocks,
+    checkScheduleConflict,
+    deleteStudentEnrollment,
+    getProgramCompletion
 } from "../controllers/student.controllers.js";
 import { getGPADetails } from "../services/calculateGPA.services.js";
 import { calculateGPAForAllTerms } from "../controllers/student.controllers.js";
+import { deleteStudentEnrollmentData } from "../services/student.services.js";
 
 const router = express.Router();
 
@@ -49,7 +53,7 @@ router.post('/:id/history/update', updateClassHistory);
 // enrollment
 router.get('/:id/enrollment', getCurrentEnrollments);
 router.post('/:id/enrollment', enrollStudent);
-router.delete('/:id/enrollment', deleteClassFromHistory);
+router.delete('/:id/enrollment', deleteStudentEnrollment);
 
 // enrollment cart
 router.get('/:id/cart', getEnrollmentCart);
@@ -61,6 +65,10 @@ router.get('/:id/schedule', getSchedule);
 
 router.get('/open', getOpenClasses);
 router.get('/times', getClassTimes);
+
+router.get('/:id/conflict', checkScheduleConflict);
+
+router.get('/:id/program-completion', getProgramCompletion);
 
 // login and authentication
 router.post('/login', login);

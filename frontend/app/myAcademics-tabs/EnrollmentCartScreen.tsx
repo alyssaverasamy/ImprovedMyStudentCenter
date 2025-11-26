@@ -19,6 +19,8 @@ import { api } from "../../constants/apiLinks";
 import { EnrollmentCart } from "@/interfaces/EnrollmentCart.interface";
 import { Overlay } from "react-native-elements";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
+import { useIsFocused } from "@react-navigation/native";
+import CustomBackButton from "@/components/CustomBackButton";
 
 
 // interfaces
@@ -39,6 +41,8 @@ export default function EnrollmentCartScreen() {
 
   // uses student from context
   const { studentID } = useUser();
+
+  const isVisible = useIsFocused();
 
   // for overlay
   const [visible, setVisible] = useState(false);
@@ -91,8 +95,10 @@ export default function EnrollmentCartScreen() {
   };
 
   useEffect(() => {
+    if (isVisible) {
     getEnrollmentCart();
-  }, []);
+    }
+  }, [isVisible]);
 
 
   const renderClassItem = ({
@@ -213,17 +219,7 @@ export default function EnrollmentCartScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* Custom Back Button */}
-      <Pressable
-        style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
-      >
-        <Text style={styles.chevron}>{"<"}</Text>
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
+      <CustomBackButton />
 
       <Text style={styles.title}>Enrollment Cart</Text>
       <FlatList data={cart} renderItem={renderClassItem}></FlatList>
@@ -402,5 +398,39 @@ const styles = StyleSheet.create({
   sectionInfo: {
     flexDirection: 'column',
     alignItems: 'flex-start',
+  },
+
+  overlayButtonConfirm: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    backgroundColor: '#85AAF5',
+    margin: 10,
+  },
+  overlayButtonCancel: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    margin: 10,
+    borderColor: '#f32f2f', 
+    borderWidth: 2, 
+    backgroundColor: '#fff',
+
+  },
+  overlayButtonConfirmText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#fff',
+
+  },
+  overlayButtonCancelText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#f32f2f' ,
+
   },
 });
