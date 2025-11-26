@@ -18,6 +18,7 @@ import { api } from "../../constants/apiLinks";
 import { Overlay } from "react-native-elements";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { ClassBlock, Section } from "@/interfaces/ClassBlock.interface";
+import CustomBackButton from "@/components/CustomBackButton";
 
 
 export default function SwapClassBlockScreen() {
@@ -119,17 +120,7 @@ export default function SwapClassBlockScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* Custom Back Button */}
-      <Pressable
-        style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
-      >
-        <Text style={styles.chevron}>{"<"}</Text>
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
+      <CustomBackButton />
 
       <Text style={styles.title}>Available Class Blocks</Text>
       <FlatList data={blocks} renderItem={renderClassBlockItem}></FlatList>
@@ -137,17 +128,17 @@ export default function SwapClassBlockScreen() {
       <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
                           <View style={styles.overlayTitle}>
                               <Text>swap to {selectedBlock?.block_id}?</Text>
-                              <Pressable onPress={async() => {
+                              <TouchableOpacity onPress={async() => {
                                 const response = await Axios.post(`${api}/student/${studentID}/swap-block`, {
                             new_block_id: selectedBlock?.block_id
                         });
                         showAlert();
                         toggleOverlay();
-                              }}>
-                                <Text>swap</Text></Pressable>
-                              <Pressable onPress={() => toggleOverlay()}> 
-                                <Text>cancel</Text>
-                                </Pressable>
+                              }} style={styles.overlayButtonConfirm}>
+                                <Text style={styles.overlayButtonConfirmText}>swap</Text></TouchableOpacity>
+                              <TouchableOpacity onPress={() => toggleOverlay()} style={styles.overlayButtonCancel}> 
+                                <Text style={styles.overlayButtonCancelText}>cancel</Text>
+                                </TouchableOpacity>
 
                           </View>
                       </Overlay>
@@ -314,5 +305,38 @@ const styles = StyleSheet.create({
   sectionInfo: {
     flexDirection: 'column',
     alignItems: 'flex-start',
+  },
+    overlayButtonConfirm: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    backgroundColor: '#85AAF5',
+    margin: 10,
+  },
+  overlayButtonCancel: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    margin: 10,
+    borderColor: '#f32f2f', 
+    borderWidth: 2, 
+    backgroundColor: '#fff',
+
+  },
+  overlayButtonConfirmText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#fff',
+
+  },
+  overlayButtonCancelText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#f32f2f' ,
+
   },
 });

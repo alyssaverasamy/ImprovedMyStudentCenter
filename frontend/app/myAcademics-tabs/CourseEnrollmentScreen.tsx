@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Link, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import CustomBackButton from '@/components/CustomBackButton';
 
 
 export default function CourseEnrollmentScreen() {
@@ -16,6 +17,7 @@ export default function CourseEnrollmentScreen() {
   return (
     
     <SafeAreaView style={styles.container}>
+      <CustomBackButton />
         <Text style={styles.header}>Course Enrollment</Text>
         <View style={styles.cardsContainer}>
             {cards.map((card, index) => (
@@ -100,3 +102,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
+
+
+  
+  
+  
+  
+  

@@ -18,6 +18,7 @@ import { ClassHistory } from "../../interfaces/ClassHistory.interface";
 import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
+import CustomBackButton from "@/components/CustomBackButton";
 
 
 export default function ViewEligibleClassesScreen() {
@@ -274,16 +275,7 @@ export default function ViewEligibleClassesScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <Pressable
-        style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
-      >
-        <Text style={styles.chevron}>{"<"}</Text>
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
+            <CustomBackButton />
             <View style={styles.container}>
                 <View style={styles.titleContainer}>
                     <Text style={styles.title}>Add To Cart</Text></View>

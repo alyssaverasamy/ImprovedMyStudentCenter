@@ -19,6 +19,7 @@ import { api } from "../../constants/apiLinks";
 import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { Overlay } from "react-native-elements";
 import { useIsFocused } from "@react-navigation/native";
+import CustomBackButton from "@/components/CustomBackButton";
 
 interface CartItem {
   sectionID: string;
@@ -182,17 +183,7 @@ getCurrentEnrollments();
 
     return (
         <SafeAreaView style={styles.container}>
-            {/* Custom Back Button */}
-            <Pressable
-                style={styles.backButton}
-                onPress={() => {
-                    router.back();
-                    console.log("Back button pressed");
-                }}
-            >
-                <Text style={styles.chevron}>{"<"}</Text>
-                <Text style={styles.backText}>Back</Text>
-            </Pressable>
+            <CustomBackButton />
 
             <Text style={styles.title}>Swap a Class</Text>
             <FlatList data={enrollmentData}
@@ -238,9 +229,9 @@ getCurrentEnrollments();
 
                     <FlatList data={cart} renderItem={renderEnrollmentCartItem} />
 
-                    <Pressable onPress={() => toggleCartOverlay()} style={styles.overlayButtonCancel}>
+                    <TouchableOpacity onPress={() => toggleCartOverlay()} style={styles.overlayButtonCancel}>
                         <Text style={styles.overlayButtonCancelText}>cancel</Text>
-                    </Pressable>
+                    </TouchableOpacity>
 
                 </View>
             </Overlay>

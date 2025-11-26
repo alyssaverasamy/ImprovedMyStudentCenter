@@ -16,6 +16,7 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { useIsFocused } from "@react-navigation/native";
+import CustomBackButton from "@/components/CustomBackButton";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -122,17 +123,7 @@ getCurrentEnrollments();
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Custom Back Button */}
-      <Pressable
-        style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
-      >
-        <Text style={styles.chevron}>{"<"}</Text>
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
+      <CustomBackButton />
 
       <Text style={styles.title}>Current Enrollments</Text>
       <SectionList
@@ -142,16 +133,7 @@ getCurrentEnrollments();
         }
         renderItem={renderClassItem}
       />
-      <Link href='/myAcademics-tabs/EnrollmentCartScreen' asChild>
-        <TouchableOpacity style={styles.button}>
-          <Text style={styles.buttonText}>view enrollment cart</Text>
-        </TouchableOpacity>
-      </Link>
-      <Link href='/myAcademics-tabs/SwapClassBlockScreen' asChild>
-        <TouchableOpacity style={styles.button}>
-          <Text style={styles.buttonText}>swap class block</Text>
-        </TouchableOpacity>
-      </Link>
+      
     </SafeAreaView>
   );
 }

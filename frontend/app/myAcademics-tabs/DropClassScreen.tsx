@@ -19,6 +19,7 @@ import { api } from "../../constants/apiLinks";
 import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { Overlay } from "react-native-elements";
 import { useIsFocused } from "@react-navigation/native";
+import CustomBackButton from "@/components/CustomBackButton";
 
 export default function DropClassScreen() {
     // Get studentID from context
@@ -97,17 +98,7 @@ export default function DropClassScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            {/* Custom Back Button */}
-            <Pressable
-                style={styles.backButton}
-                onPress={() => {
-                    router.back();
-                    console.log("Back button pressed");
-                }}
-            >
-                <Text style={styles.chevron}>{"<"}</Text>
-                <Text style={styles.backText}>Back</Text>
-            </Pressable>
+            <CustomBackButton />
 
             <Text style={styles.title}>Drop a Class</Text>
             <FlatList data={enrollmentData}
@@ -116,7 +107,7 @@ export default function DropClassScreen() {
             <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
                 <View style={styles.overlayTitle}>
                     <Text>drop {selectedClass?.section.class.course.id} - {selectedClass?.section.class.course.name}?</Text>
-                    <Pressable onPress={async () => {
+                    <TouchableOpacity onPress={async () => {
                         const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
                             data: {
                                 section_id: selectedClass?.section.id,
@@ -126,11 +117,11 @@ export default function DropClassScreen() {
                         });
                         showAlert();
                         toggleOverlay();
-                    }}>
-                        <Text>drop class</Text></Pressable>
-                    <Pressable onPress={() => toggleOverlay()}>
-                        <Text>cancel</Text>
-                    </Pressable>
+                    }} style={styles.overlayButtonConfirm}>
+                        <Text style={styles.overlayButtonConfirmText}>drop class</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={() => toggleOverlay()} style={styles.overlayButtonCancel}>
+                        <Text style={styles.overlayButtonCancelText}>cancel</Text>
+                    </TouchableOpacity>
 
                 </View>
             </Overlay>
@@ -222,4 +213,37 @@ const styles = StyleSheet.create({
     overlayTitle: {
         margin: 15
     },
+      overlayButtonConfirm: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    backgroundColor: '#85AAF5',
+    margin: 10,
+  },
+  overlayButtonCancel: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    margin: 10,
+    borderColor: '#f32f2f', 
+    borderWidth: 2, 
+    backgroundColor: '#fff',
+
+  },
+  overlayButtonConfirmText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#fff',
+
+  },
+  overlayButtonCancelText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#f32f2f' ,
+
+  },
 });
