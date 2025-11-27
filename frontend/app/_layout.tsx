@@ -10,17 +10,17 @@ export const unstable_settings = {
   initialRouteName: "/(tabs)/dashboard"
 }
 
-const someTheme = {
-  dark: false,
-  colors: {
-    primary: '#009FBD',
-    background: '#f9f9f9',
-    card: '#f9f9f9',
-    text: 'black',
-    border: 'white',
-    notification: 'rgb(255, 69, 58)',
-  },
-};
+// const someTheme = {
+//   dark: false,
+//   colors: {
+//     primary: '#009FBD',
+//     background: '#f9f9f9',
+//     card: '#f9f9f9',
+//     text: 'black',
+//     border: 'white',
+//     notification: 'rgb(255, 69, 58)',
+//   },
+// };
 
 export default function RootLayout() {
   useEffect(() => {
@@ -29,7 +29,6 @@ export default function RootLayout() {
 
   return (
     <UserProvider>
-      <ThemeProvider value={someTheme}>
         <Stack
           screenOptions={{
             headerShown: false, // Disable default header globally
@@ -41,7 +40,9 @@ export default function RootLayout() {
             options={{ headerShown: false }}
           />
         </Stack>
-      </ThemeProvider>
     </UserProvider>
   );
 }
+
+
+

@@ -6,7 +6,7 @@
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#fff';
 
-export const Colors = {
+export const ColorScheme = {
   light: {
     text: '#11181C',
     background: '#fff',
@@ -24,3 +24,20 @@ export const Colors = {
     tabIconSelected: tintColorDark,
   },
 };
+
+export const colors = {
+  red: '#DEABAB',
+  yellow: '#E8CC96',
+  green: '#A9D18C',
+  blue: '#87CBEA',
+  purple: '#92A7EE',
+  white: '#fff',
+  purpleGrey: '#CCD1DD',
+  darkGrey: '#333',
+  darkRed: '#C98997',
+  darkYellow: '#D4AE79',
+  darkBlue: '#64AED1',
+  darkGreen: '#79B58C',
+  darkPurple: '#8787C9',
+
+}

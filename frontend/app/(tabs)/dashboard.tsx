@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import { api } from '@/constants/apiLinks';
 import { parseISO, parse, format, addDays, isAfter } from 'date-fns';
+import { colors } from '@/constants/Colors';
 
 export default function DashboardScreen() {
   const { firstName, studentID } = useUser();
@@ -91,23 +92,23 @@ useEffect(() => {
       title: `Upcoming: ${nextClass.course_name}`,
       description: `Time: ${formatScheduleTime(nextClass.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}, ${nextClass.day.charAt(0).toUpperCase() + nextClass.day.slice(1)}`,
       link: '/myAcademics-tabs/ClassHistoryScreen',
-      color: '#ffffff',
+      color: colors.white,
       icon: require('../../assets/images/upcoming-icon.png')
     }]
   : [{
       title: 'No more classes today',
       description: 'You’re all caught up 🎉',
       link: '/mySchedule',
-      color: '#ffffff',
+      color: colors.white,
       icon: require('../../assets/images/upcoming-icon.png')
     }];
 
 
   // Functional cards for myAcademics
   const myAcademicsCards: Card[] = [
-    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/CourseEnrollmentScreen', color: '#ffffff', icon: '📘' },
-    { title: 'Class History', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📜' },
-    { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ProgramRequirementsScreen', color: '#ffffff', icon: '📊' },
+    { title: 'Course Enrollment', description: 'Manage your course registrations', link: '/myAcademics-tabs/CourseEnrollmentScreen', color: colors.white, icon: '📘' },
+    { title: 'Class History', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📜' },
+    { title: 'Program Requirements', description: 'Track your degree progress', link: '/myAcademics-tabs/ProgramRequirementsScreen', color: colors.white, icon: '📊' },
   ];
 
   // Functional cards for myAnalytics
@@ -117,7 +118,7 @@ useEffect(() => {
       description: 'View and manage class performance',
       detailedDescription: 'Advanced grade analysis with Sheridan\'s 50/50 rule validation, pass probability calculations, and scenario testing',
       link: '/myAnalytics-tabs/ClassAnalyticsScreen',
-      color: '#ffffff',
+      color: colors.white,
       icon: '📋'
     },
     {
@@ -125,18 +126,18 @@ useEffect(() => {
       description: 'View your GPA trends',
       detailedDescription: 'Track your cumulative GPA over time with detailed term breakdowns and predictive analytics',
       link: '/myAnalytics-tabs/GPATrackerScreen',
-      color: '#ffffff',
+      color: colors.white,
       icon: '📈'
     },
-    { title: 'coming soon 3', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📊' },
-    { title: 'coming soon 4', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📜' },
+    { title: 'coming soon 3', description: 'Track your degree progress', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📊' },
+    { title: 'coming soon 4', description: 'View past enrolled classes', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📜' },
   ];
 
   const myFinancialsCards: Card[] = [
-    { title: 'View your Fees', description: 'View your GPA trends', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📈' },
-    { title: 'coming soon 2', description: 'coming soon 2', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📋' },
-    { title: 'coming soon 3', description: 'coming soon 3', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📊' },
-    { title: 'coming soon 4', description: 'coming soon 4', link: '/myAcademics-tabs/ClassHistoryScreen', color: '#ffffff', icon: '📜' },
+    { title: 'View your Fees', description: 'View your GPA trends', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📈' },
+    { title: 'coming soon 2', description: 'coming soon 2', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📋' },
+    { title: 'coming soon 3', description: 'coming soon 3', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📊' },
+    { title: 'coming soon 4', description: 'coming soon 4', link: '/myAcademics-tabs/ClassHistoryScreen', color: colors.white, icon: '📜' },
   ];
 
   // Card renderer
@@ -144,10 +145,10 @@ useEffect(() => {
     // Define circle color based on section
     const circleColor =
       section === 'myAcademics'
-        ? '#DEABAB'
+        ? colors.red
         : section === 'myAnalytics'
-          ? '#87CBEA'
-          : '#E8CC96'; // Default for mySchedule
+          ? colors.blue
+          : colors.yellow; // Default for mySchedule
 
     // Define card height based on section
     const cardHeight =
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
     marginTop: -130,
   },
   header: {
-    backgroundColor: '#CCD1DD', // Purple backdrop
+    backgroundColor: colors.purpleGrey, // Purple backdrop
     padding: 24,
     borderBottomLeftRadius: 44, // Rounded edges
     borderBottomRightRadius: 44,
@@ -311,11 +312,11 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#333',
+    color: colors.darkGrey,
   },
   subHeader: {
     fontSize: 16,
-    color: '#fff',
+    color: colors.white,
     marginTop: 8,
   },
   seeAllButton: {
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: '#f3f6ff',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: colors.darkGrey,
   },
   sectionHeaderContainer: {
     flexDirection: 'row',
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   seeAllText: {
-    color: '#333',
+    color: colors.darkGrey,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -344,11 +345,11 @@ const styles = StyleSheet.create({
   },
   upcomingInfo: {
     fontSize: 14,
-    color: '#fff',
+    color: colors.white,
     marginTop: 4,
   },
   searchButton: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.white,
     padding: 10,
     borderRadius: 20,
   },
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontSize: 24,
     fontWeight: '600',
-    color: '#333',
+    color: colors.darkGrey,
   },
   cardContent: {
     flex: 1,
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
   },
   analyticsBriefDescription: {
     fontSize: 14,
-    color: '#333333',
+    color: colors.darkGrey,
     lineHeight: 18,
     marginTop: 2,
     paddingLeft: 0,

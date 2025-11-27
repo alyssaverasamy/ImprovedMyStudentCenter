@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { TabBarIcon } from '@/components/navigation/TabBarIcon';
-import { Colors } from '@/constants/Colors';
+import { ColorScheme } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function TabLayout() {
@@ -10,12 +10,12 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: ColorScheme[colorScheme ?? 'light'].tint,
         headerShown: false,
         tabBarStyle: { display: 'none' }, // Completely hide the tab bar globally(since we have dashboard now)
       }}
     >
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="dashboard"
         options={{
           title: 'Dashboard',
@@ -59,7 +59,7 @@ export default function TabLayout() {
             <TabBarIcon name={focused ? 'code-slash' : 'code-slash-outline'} color={color} />
           ),
         }}
-      />
+      /> */}
     </Tabs>
   );
 }

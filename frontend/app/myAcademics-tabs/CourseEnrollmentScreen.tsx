@@ -3,15 +3,16 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Link, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomBackButton from '@/components/CustomBackButton';
+import { colors } from '@/constants/Colors';
 
 
 export default function CourseEnrollmentScreen() {
   const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
-    { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: '#8db0c0ff', icon: '📘' },
-    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: '#99c1b9', icon: '📋' },
-    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/SwapClassScreen', color: '#f4a261', icon: '📊' },
-    { title: 'Swap Class Blocks', description: 'Swap to a different class block', link: '/myAcademics-tabs/SwapClassBlockScreen', color: '#f2c14e', icon: '📊' },
-    { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/DropClassScreen', color: '#d88c9a', icon: '📜' },
+    { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: colors.darkBlue, icon: '📘' },
+    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: colors.darkGreen, icon: '📋' },
+    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/SwapClassScreen', color: colors.darkYellow, icon: '📊' },
+    { title: 'Swap Class Blocks', description: 'Swap to a different class block', link: '/myAcademics-tabs/SwapClassBlockScreen', color: colors.darkPurple, icon: '📊' },
+    { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/DropClassScreen', color: colors.darkRed, icon: '📜' },
   ];
 
   return (
@@ -22,14 +23,14 @@ export default function CourseEnrollmentScreen() {
         <View style={styles.cardsContainer}>
             {cards.map((card, index) => (
             <Link href={card.link} asChild key={index}>
-                <TouchableOpacity style={{ ...styles.card, backgroundColor: card.color }}>
+                <TouchableOpacity style={{ ...styles.card}}>
                 <View style={styles.cardContent}>
                     {/* <Text style={styles.icon}>{card.icon}</Text> */}
                     <View style={styles.textContainer}>
                     <Text
                         style={{
                         ...styles.cardTitle,
-                        color: card.color === '#fbdb3a' ? '#333' : '#FFF', // Dark text for yellow, white for others
+                        color: card.color
                         }}
                     >
                         {card.title}
@@ -37,7 +38,6 @@ export default function CourseEnrollmentScreen() {
                     <Text
                         style={{
                         ...styles.cardDescription,
-                        color: card.color === '#fbdb3a' ? '#555' : '#EEE', // Adjust description text color
                         }}
                     >
                         {card.description}
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginBottom: 24,
     color: '#333',
-    marginHorizontal: 12,
+    textAlign: 'center',
   },
   cardsContainer: {
     flex: 1,
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     paddingVertical: 30,
     paddingHorizontal: 16,
+    backgroundColor: colors.white
   },
   cardContent: {
     flexDirection: 'row',
@@ -94,12 +95,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
   },
   cardDescription: {
-    marginTop: 8,
+    marginTop: 6,
     fontSize: 14,
+    color: colors.darkGrey
   },
 });
 
