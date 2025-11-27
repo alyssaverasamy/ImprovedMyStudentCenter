@@ -12,7 +12,10 @@ struct ScheduleView: View {
     @State private var errorMessage: String?
 
     // Fixed weekday order
-    let orderedDays: [String] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+    let orderedDays: [String] = [
+        "monday", "tuesday", "wednesday",
+        "thursday", "friday", "saturday", "sunday"
+    ]
 
     var body: some View {
         VStack {
@@ -20,8 +23,10 @@ struct ScheduleView: View {
                 Text("❌ Error: \(error)")
                     .foregroundColor(.red)
                     .multilineTextAlignment(.center)
+
             } else if schedule.isEmpty {
                 ProgressView("Loading Schedule...")
+
             } else {
                 List {
                     ForEach(orderedDays, id: \.self) { day in
@@ -36,12 +41,13 @@ struct ScheduleView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.courseName)
                                             .font(.headline)
+
                                         Text("Time: \(formatTime(item.startTime)) - \(formatTime(item.endTime))")
                                             .font(.footnote)
+
                                         Text("Section: \(item.sectionID)")
                                             .font(.footnote)
                                     }
-                                    .padding(.vertical, 2)
                                 }
                             }
                         }
@@ -86,18 +92,19 @@ struct ScheduleView: View {
                     self.errorMessage = "Decoding error: \(error.localizedDescription)"
                 }
             }
-        }.resume()
+        }
+        .resume()
     }
 
     func formatTime(_ timeString: String) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
-        guard let date = formatter.date(from: timeString) else { return timeString }
+
+        guard let date = formatter.date(from: timeString) else {
+            return timeString
+        }
 
         formatter.dateFormat = "h:mm a"
         return formatter.string(from: date)
     }
 }
-
-
-

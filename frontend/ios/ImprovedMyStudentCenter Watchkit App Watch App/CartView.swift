@@ -31,19 +31,35 @@ struct CartView: View {
                 } else {
                     List {
                         ForEach(cartItems) { item in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(item.classInfo.course.name)
-                                    .font(.headline)
-                                Text("Term: \(item.term.desc)")
-                                    .font(.caption)
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+
+                                    Text(item.sectionInfo.classInfo.course.name)
+                                        .font(.headline)
+
+                                    Text("Course ID: \(item.sectionInfo.classInfo.course.id)")
+                                        .font(.caption)
+
+                                    Text("Class ID: \(item.classID)")
+                                        .font(.caption2)
+                                }
+
+                                Spacer()
+
+                                // 🗑 Delete button
+                                Button {
+                                    deleteCartItem(item)
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .foregroundColor(.red)
+                                }
                             }
                         }
                     }
                 }
 
-                // ✅ Always visible, only disabled if cart is empty
                 Button("Checkout") {
-                    handleCheckout()
+                    checkoutCart()
                 }
                 .disabled(cartItems.isEmpty)
                 .buttonStyle(.borderedProminent)
@@ -63,6 +79,9 @@ struct CartView: View {
         }
     }
 
+    // -------------------------------------------------------------
+    // Load Cart
+    // -------------------------------------------------------------
     private func loadCart() {
         guard !studentID.isEmpty else {
             errorMessage = "Missing student ID"
@@ -84,31 +103,73 @@ struct CartView: View {
         }
     }
 
-    private func handleCheckout() {
+    // -------------------------------------------------------------
+    // Delete Single Cart Item
+    // -------------------------------------------------------------
+    private func deleteCartItem(_ item: CartItem) {
+        guard let url = URL(string:
+            "http://localhost:5050/student/\(studentID)/cart?section_id=\(item.sectionID)&class_id=\(item.classID)"
+        ) else { return }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+
+        URLSession.shared.dataTask(with: request) { _, _, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("❌ Delete failed:", error)
+                    return
+                }
+
+                // Remove from local array
+                self.cartItems.removeAll { $0.id == item.id }
+            }
+        }.resume()
+    }
+
+    // -------------------------------------------------------------
+    // Checkout → Enroll All Items
+    // -------------------------------------------------------------
+    private func checkoutCart() {
         guard !studentID.isEmpty else {
             errorMessage = "Missing student ID"
             return
         }
 
-        SupabaseClient.shared.checkoutCart(
-            studentID: studentID,
-            totalCredits: totalCredits,
-            classCount: cartItems.count
-        ) { result in
+        let items = cartItems
+
+        // enroll sequentially
+        Task {
+            for item in items {
+                await enroll(item: item)
+            }
+
             DispatchQueue.main.async {
-                switch result {
-                case .success(let response):
-                    print("✅ Checkout response:", response)
-                    self.showConfirmation = true
-                    self.cartItems = []
-                    self.errorMessage = nil
-                case .failure(let error):
-                    print("❌ Checkout failed:", error)
-                    self.errorMessage = "Checkout failed. Try again."
-                }
+                self.showConfirmation = true
+                self.cartItems = []
             }
         }
     }
+
+    private func enroll(item: CartItem) async {
+        guard let url = URL(string: "http://localhost:5050/student/\(studentID)/enrollment") else { return }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+
+        let body: [String: Any] = [
+            "section_id": item.sectionID,
+            "class_id": item.classID
+        ]
+
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        do {
+            let (_, _) = try await URLSession.shared.data(for: request)
+            print("✅ Enrolled:", item.classID)
+        } catch {
+            print("❌ Enrollment failed:", error)
+        }
+    }
 }
-
-
