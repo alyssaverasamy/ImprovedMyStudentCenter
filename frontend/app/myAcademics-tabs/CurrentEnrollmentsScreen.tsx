@@ -8,21 +8,37 @@ import {
   Pressable,
   Image,
   TouchableOpacity,
+  FlatList,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
 import { Href, Link, router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
-import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
+import { ClassTimes, StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { useIsFocused } from "@react-navigation/native";
 import CustomBackButton from "@/components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
-// Defining the type for grouped data (courses grouped by term)
-interface GroupedData {
-  title: string;
-  data: (StudentEnrollment | { isHeader: boolean; title: string })[];
-  startDate: string; // Used for sorting by term start date
+interface Enrollment {
+    times: ClassTimes[];
+    section: {
+        id: string,
+        class: {
+            id: string,
+            term: {
+                id: string,
+                start_date: string,
+                end_date: string
+            }
+            course: {
+                id: string,
+                name: string,
+            }
+
+        }
+    };
+    //term: Term;
 }
 
 export default function CurrentEnrollmentsScreen() {
@@ -32,62 +48,38 @@ export default function CurrentEnrollmentsScreen() {
   const isVisible = useIsFocused();
 
   // State to hold grouped class history data
-  const [groupedData, setGroupedData] = useState<GroupedData[]>([]);
+  const [sections, setSections] = useState<Enrollment[]>([]);
 
-// Fetch class history data from the backend API
-const getCurrentEnrollments = async () => {
-  if (!studentID) {
-    console.error("Student ID is missing");
-    return;
-  }
-  try {
-    const response = await Axios.get(`${api}/student/${studentID}/enrollment`, {
-      params: { student_id: studentID }, // Pass student_id as a query parameter
-    });
+  const getCurrentEnrollments = async () => {
+    if (!studentID) {
+      console.error("Student ID is missing");
+      return;
+    }
+    try {
+      const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
 
-    console.log("Fetched enrollment Data:", response.data.data);
+      console.log("Fetched enrollment Data:", response.data.data);
+      const sectionItems: Enrollment[] = [];
+      for (let item of response.data.data) {
 
-    const grouped = groupClassesByTerm(response.data.data);
-    setGroupedData(grouped);
-  } catch (error) {
-    console.error("Error fetching enrollment data:", error);
-  }
-};
+        // fetches class times
+        let times = await Axios.get(`${api}/course/times?section_id=${item.section.id}&class_id=${item.section.class.id}`);
 
-  // Function to group classes by term and sort them in descending order by start date
-  const groupClassesByTerm = (data: StudentEnrollment[]): GroupedData[] => {
-    const grouped: { [key: string]: { title: string; data: StudentEnrollment[]; startDate: string } } =
-      {};
-    console.log("data:", data);
-    // Iterate over each class history entry
-    data.forEach((item) => {
-      const term = item.section.class.term.id; // Term description (e.g., "Fall 2023")
-      const startDate = item.section.class.term.start_date; // Start date of the term
-
-      // Initialize a term group if it doesn't already exist
-      if (!grouped[term]) {
-        grouped[term] = {
-          title: term,
-          data: [],
-          startDate,
-        };
+        sectionItems.push({
+          section: item.section,
+          times: times.data.data
+        })
       }
-      // Add the class to the appropriate term group
-      grouped[term].data.push(item);
-    });
-
-    // Convert grouped data into an array, sort by start date, and add a header for each term
-    return Object.values(grouped)
-      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
-      .map((group) => ({
-        title: group.title, // Term title
-        startDate: group.startDate, // Term start date
-        data: [
-          { isHeader: true, title: group.title }, // Adds the header object to the data (the term)
-          ...group.data, // Append the classes for the term
-        ],
-      }));
+      setSections(sectionItems);
+    } catch (error) {
+      console.error("Error fetching enrollment data:", error);
+    }
   };
+
+function capitalizeFirstLetter(val: string) {
+    return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+}
+
 
   useEffect(() => {
     if (isVisible) {
@@ -96,26 +88,29 @@ getCurrentEnrollments();
     
   }, [isVisible]);
 
+  const renderTimeItem = ({
+    item,
+  }: {item: ClassTimes;}) => {
+return <Text style={styles.lightText}>{capitalizeFirstLetter(item.day)} {item.start_time.substring(0, 5)} - {item.end_time.substring(0, 5)}</Text>
+  };
+
   
   const renderClassItem = ({
     item,
   }: {
-    item: StudentEnrollment | { isHeader: boolean; title: string };
+    item: Enrollment;
   }) => {
-    if ("isHeader" in item) {
-    // If the item is a header, display the term name
-    return <Text style={styles.termHeader}>{item.title}</Text>;
-    }
   
     return (
       <View style={styles.classHistoryItem}>
-        <View style={styles.classContent}>
           <View style={styles.textContainer}>
-            <Text>
-              {item.section.id || "N/A"} - {item.section.class.id || "N/A"} - {item.section.class.course.name || "N/A"}
-            </Text>
+            <View style={styles.classContent}>
+            <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
+            <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id|| "N/A"}</Text>
+            </View>
+            <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
+            <FlatList data={item.times} renderItem={renderTimeItem}/>
           </View>
-        </View>
       </View>
     );
   };
@@ -126,11 +121,8 @@ getCurrentEnrollments();
       <CustomBackButton />
 
       <Text style={styles.title}>Current Enrollments</Text>
-      <SectionList
-        sections={groupedData}
-        keyExtractor={(item, index) =>
-          "isHeader" in item ? `${item.title}-${index}` : item.id?.toString() || index.toString()
-        }
+      <FlatList
+        data={sections}
         renderItem={renderClassItem}
       />
       
@@ -196,7 +188,7 @@ const styles = StyleSheet.create({
     padding: 15,
     borderWidth: 1,
     borderColor: "#ddd",
-    borderRadius: 5,
+    borderRadius: 30,
     backgroundColor: "#fff",
   },
   classContent: {
@@ -212,4 +204,14 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
   },
+  courseName: {
+    fontSize: 16,
+    marginTop: 5,
+  },
+  courseCode: {
+    fontSize: 14,
+  },
+  lightText: {
+    color: '#666'
+  }
 });

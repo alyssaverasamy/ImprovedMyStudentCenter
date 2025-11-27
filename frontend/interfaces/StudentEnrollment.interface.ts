@@ -2,7 +2,16 @@ import { Class } from "./Class.interface";
 import { Student } from "./Student.interface";
 import { Term } from "./Term.interface";
 
+export interface ClassTimes {
+  section_id: string;
+  class_id: string;
+  day: string;
+  start_time: string;
+  end_time: string;
+}
+
 export interface StudentEnrollment {
+    times: ClassTimes[];
     id: string;
     student: Student;
     section: {
