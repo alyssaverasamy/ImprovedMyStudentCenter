@@ -11,7 +11,7 @@ import {
   FlatList,
   Alert,
 } from "react-native";
-import Axios from "axios";
+import Axios, { AxiosResponse } from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
 import { Href, Link, router } from "expo-router";
 import { useUser } from "../../services/UserContext";
@@ -121,7 +121,8 @@ export default function EnrollmentCartScreen() {
                 class_id: item.classID
               }
             });
-            showRemoveAlert();
+            showRemoveAlert(response);
+            getEnrollmentCart();
 
           }}
           style={styles.removeIcon}
@@ -179,11 +180,15 @@ export default function EnrollmentCartScreen() {
   }
 
   // alert for removing section
-  const showRemoveAlert = () => {
-    console.log("alert: section removed");
-    Alert.alert('success', 'section removed from cart',
-      [{ text: "ok" }]
-    )
+  const showRemoveAlert = (response: AxiosResponse) => {
+    if (response && response.data) {
+      console.log("alert: section removed", response.data);
+      Alert.alert('success', 'section removed from cart', [{ text: "ok" }]);
+    } else {
+      console.log("alert: section could not be removed. error: ", response);
+      Alert.alert('Error', 'Section could not be removed',  [{ text: "ok" }]); 
+    }
+    
   };
 
     // alert for adding section result
