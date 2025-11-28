@@ -20,7 +20,6 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import CustomBackButton from "@/components/CustomBackButton";
 
-
 export default function ViewEligibleClassesScreen() {
 
     // uses student from context
@@ -66,6 +65,8 @@ export default function ViewEligibleClassesScreen() {
         section_id: string,
         class_id: string
     }
+
+
 
     // data fetching
 
@@ -255,27 +256,11 @@ export default function ViewEligibleClassesScreen() {
 
     }, []);
 
-    // show loading text if data not finished fetching yet
-    if (loading)
-        return (
-            <SafeAreaView style={styles.container}>
-                <Pressable
-        style={styles.backButton}
-        onPress={() => {
-          router.back();
-          console.log("Back button pressed");
-        }}
-      >
-        <Text style={styles.chevron}>{"<"}</Text>
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
-                <Text style={{textAlign: 'center', fontSize: 30, padding: 30, fontWeight: '200'}}>loading</Text>
-            </SafeAreaView>
-        )
-
     return (
         <SafeAreaView style={styles.container}>
             <CustomBackButton />
+            { loading ?  <Text style={{textAlign: 'center', fontSize: 30, padding: 30, fontWeight: '200'}}>loading</Text>
+     : 
             <View style={styles.container}>
                 <View style={styles.titleContainer}>
                     <Text style={styles.title}>Add To Cart</Text></View>
@@ -291,6 +276,7 @@ export default function ViewEligibleClassesScreen() {
                     <FlatList data={selectedClass.sections} renderItem={renderSectionItem}></FlatList>
                 </Overlay>
             </View>
+}
         </SafeAreaView>
     );
 }

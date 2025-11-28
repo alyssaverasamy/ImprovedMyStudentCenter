@@ -143,15 +143,15 @@ getCurrentEnrollments();
                 setSelectedClassDrop(item);
                 toggleCartOverlay();
             }}>
-                <View style={styles.classHistoryItem}>
-                    <View style={styles.classContent}>
+                <View style={styles.classItem}>
                         <View style={styles.textContainer}>
-                            <Text>
-                                {item.section.id || "N/A"} - {item.section.class.id || "N/A"} - {item.section.class.course.name || "N/A"}
-                            </Text>
+                          <View style={styles.classContent}>
+                            <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
+                            <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
+                          </View>
+                          <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
                         </View>
-                    </View>
-                </View>
+                      </View>
             </TouchableOpacity>
         );
     };
@@ -167,15 +167,15 @@ getCurrentEnrollments();
                 toggleCartOverlay();
                 toggleConfirmOverlay();
             }}>
-                <View style={styles.classHistoryItem}>
-                    <View style={styles.classContent}>
+                <View style={styles.classItem}>
                         <View style={styles.textContainer}>
-                            <Text>
-                                {item.sectionID || "N/A"} - {item.classID || "N/A"} - {item.courseName || "N/A"}
-                            </Text>
+                          <View style={styles.classContent}>
+                            <Text style={styles.courseCode}>{item.courseCode || "N/A"}</Text>
+                            <Text style={styles.lightText}>{item.sectionID || "N/A"} - {item.classID || "N/A"}</Text>
+                          </View>
+                          <Text style={styles.courseName}>{item.courseName || "N/A"}</Text>
                         </View>
-                    </View>
-                </View>
+                      </View>
             </TouchableOpacity>
         );
     };
@@ -224,16 +224,13 @@ getCurrentEnrollments();
             </Overlay>
 
             <Overlay style={styles.overlay} isVisible={visibleCart} onBackdropPress={toggleCartOverlay}>
-                <View style={styles.overlayTitle}>
-                    <Text>please select a class to swap to from your enrollment cart:</Text>
+                    <Text style={styles.overlayTitle}>please select a class to swap to from your enrollment cart:</Text>
 
                     <FlatList data={cart} renderItem={renderEnrollmentCartItem} />
 
                     <TouchableOpacity onPress={() => toggleCartOverlay()} style={styles.overlayButtonCancel}>
                         <Text style={styles.overlayButtonCancelText}>cancel</Text>
                     </TouchableOpacity>
-
-                </View>
             </Overlay>
         </SafeAreaView>
     );
@@ -368,4 +365,24 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#f32f2f',
   },
+
+  classItem: {
+    marginBottom: 15,
+    marginHorizontal: 15,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 30,
+    backgroundColor: "#fff",
+  },
+  courseName: {
+    fontSize: 16,
+    marginTop: 5,
+  },
+  courseCode: {
+    fontSize: 14,
+  },
+  lightText: {
+    color: '#666'
+  }
 });

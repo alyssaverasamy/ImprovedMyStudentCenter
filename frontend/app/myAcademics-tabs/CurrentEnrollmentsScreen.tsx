@@ -21,28 +21,28 @@ import CustomBackButton from "@/components/CustomBackButton";
 import { colors } from "@/constants/Colors";
 
 interface Enrollment {
-    times: ClassTimes[];
-    section: {
+  times: ClassTimes[];
+  section: {
+    id: string,
+    class: {
+      id: string,
+      term: {
         id: string,
-        class: {
-            id: string,
-            term: {
-                id: string,
-                start_date: string,
-                end_date: string
-            }
-            course: {
-                id: string,
-                name: string,
-            }
+        start_date: string,
+        end_date: string
+      }
+      course: {
+        id: string,
+        name: string,
+      }
 
-        }
-    };
-    //term: Term;
+    }
+  };
+  //term: Term;
 }
 
 export default function CurrentEnrollmentsScreen() {
-   // Get studentID from context
+  // Get studentID from context
   const { studentID } = useUser();
 
   const isVisible = useIsFocused();
@@ -76,41 +76,48 @@ export default function CurrentEnrollmentsScreen() {
     }
   };
 
-function capitalizeFirstLetter(val: string) {
+  function capitalizeFirstLetter(val: string) {
     return String(val).charAt(0).toUpperCase() + String(val).slice(1);
-}
+  }
 
+  const formatTime = (input: string) => {
+    if (parseInt(input.substring(0, 2)) <= 11) {
+      return `${input.substring(0, 5)}AM`;
+    } else {
+      return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
+    }
+  };
 
   useEffect(() => {
     if (isVisible) {
-getCurrentEnrollments();
+      getCurrentEnrollments();
     }
-    
+
   }, [isVisible]);
 
   const renderTimeItem = ({
     item,
-  }: {item: ClassTimes;}) => {
-return <Text style={styles.lightText}>{capitalizeFirstLetter(item.day)} {item.start_time.substring(0, 5)} - {item.end_time.substring(0, 5)}</Text>
+  }: { item: ClassTimes; }) => {
+    return <Text style={styles.lightText}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
   };
 
-  
+
   const renderClassItem = ({
     item,
   }: {
     item: Enrollment;
   }) => {
-  
+
     return (
-      <View style={styles.classHistoryItem}>
-          <View style={styles.textContainer}>
-            <View style={styles.classContent}>
+      <View style={styles.classItem}>
+        <View style={styles.textContainer}>
+          <View style={styles.classContent}>
             <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
-            <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id|| "N/A"}</Text>
-            </View>
-            <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
-            <FlatList data={item.times} renderItem={renderTimeItem}/>
+            <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
           </View>
+          <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
+          <FlatList data={item.times} renderItem={renderTimeItem} />
+        </View>
       </View>
     );
   };
@@ -125,48 +132,17 @@ return <Text style={styles.lightText}>{capitalizeFirstLetter(item.day)} {item.st
         data={sections}
         renderItem={renderClassItem}
       />
-      
+
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-    button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 20,
-    paddingHorizontal: 40,
-    borderRadius: 100,
-    backgroundColor: '#fff',
-    margin: 20,
-    elevation: 1
-  },
-  buttonText: {
-    fontSize: 20,
-    lineHeight: 21,
-    fontWeight: '300',
-    letterSpacing: 0.25,
-  },
   container: {
     flex: 1,
     padding: 20,
     backgroundColor: "#f9f9f9",
     margin: 0,
-  },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  chevron: {
-    fontSize: 20,
-    color: "#007AFF",
-    marginRight: 5,
-    marginLeft: 15,
-  },
-  backText: {
-    fontSize: 16,
-    color: "#007AFF",
   },
   title: {
     fontSize: 24,
@@ -174,18 +150,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: "center",
   },
-  termHeader: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginTop: 0,
-    marginBottom: 10,
-    marginHorizontal: 15,
-    backgroundColor: "#f9f9f9",
-  },
-  classHistoryItem: {
+
+  classItem: {
     marginBottom: 15,
     marginHorizontal: 15,
-    padding: 15,
+    padding: 20,
     borderWidth: 1,
     borderColor: "#ddd",
     borderRadius: 30,
@@ -193,16 +162,12 @@ const styles = StyleSheet.create({
   },
   classContent: {
     flexDirection: "row",
-    justifyContent: "space-between", 
+    justifyContent: "space-between",
     alignItems: "center",
   },
   textContainer: {
     flex: 1,
     marginRight: 10,
-  },
-  statusImage: {
-    width: 24,
-    height: 24,
   },
   courseName: {
     fontSize: 16,
