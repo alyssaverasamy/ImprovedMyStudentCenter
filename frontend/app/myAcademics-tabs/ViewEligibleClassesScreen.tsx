@@ -19,6 +19,8 @@ import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import CustomBackButton from "@/components/CustomBackButton";
+import { ActivityIndicator } from "react-native";
+import { colors } from "@/constants/Colors";
 
 export default function ViewEligibleClassesScreen() {
 
@@ -259,7 +261,9 @@ export default function ViewEligibleClassesScreen() {
     return (
         <SafeAreaView style={styles.container}>
             <CustomBackButton />
-            { loading ?  <Text style={{textAlign: 'center', fontSize: 30, padding: 30, fontWeight: '200'}}>loading</Text>
+            { loading 
+            ?  <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+//<Text style={{textAlign: 'center', fontSize: 30, padding: 30, fontWeight: '200'}}>loading</Text>
      : 
             <View style={styles.container}>
                 <View style={styles.titleContainer}>
@@ -283,7 +287,15 @@ export default function ViewEligibleClassesScreen() {
 
 
 const styles = StyleSheet.create({
-
+    spinner: {
+        flex: 1,
+        alignSelf: "center",
+    },
+    spinnerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems:'center'
+    },
     backButton: {
         flexDirection: "row",
         alignItems: "center",
@@ -357,14 +369,12 @@ const styles = StyleSheet.create({
         fontWeight: '300',
         textAlign: 'center'
     },
-    container: {
-        padding: 20,
-        //marginTop: 50,
-        backgroundColor: '#f3f3f3',
-        //alignItems: 'center',
-        flexDirection: 'column',
-        justifyContent: 'center'
-    },
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: colors.backgroundLightBlue,
+    margin: 0,
+  },
     card: {
         width: 220,
         padding: 16,

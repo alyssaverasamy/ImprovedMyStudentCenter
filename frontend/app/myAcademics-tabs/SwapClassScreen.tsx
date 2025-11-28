@@ -20,6 +20,7 @@ import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { Overlay } from "react-native-elements";
 import { useIsFocused } from "@react-navigation/native";
 import CustomBackButton from "@/components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
 interface CartItem {
   sectionID: string;
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 20,
-        backgroundColor: "#f9f9f9",
+        backgroundColor: colors.backgroundLightBlue,
         margin: 0,
     },
     backButton: {
@@ -274,12 +275,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: "#007AFF",
     },
-    title: {
-        fontSize: 24,
-        fontWeight: "bold",
-        marginBottom: 20,
-        textAlign: "center",
-    },
+
     termHeader: {
         fontSize: 20,
         fontWeight: "bold",
@@ -365,16 +361,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#f32f2f',
   },
-
-  classItem: {
-    marginBottom: 15,
-    marginHorizontal: 15,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 30,
-    backgroundColor: "#fff",
-  },
   courseName: {
     fontSize: 16,
     marginTop: 5,
@@ -384,5 +370,27 @@ const styles = StyleSheet.create({
   },
   lightText: {
     color: '#666'
-  }
+  },
+
+    title: {
+      fontSize: 32,
+      fontWeight: '300',
+      textAlign: 'center',
+      margin: 15
+    },
+  
+    classItem: {
+      marginBottom: 15,
+      marginHorizontal: 15,
+      padding: 20,
+      borderRadius: 30,
+      backgroundColor: "#fff",
+      flexDirection: "row",
+      alignItems: "center",
+      shadowColor: colors.sheridanNavy,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 5,
+    },
 });
