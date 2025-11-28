@@ -109,7 +109,9 @@ export default function CurrentEnrollmentsScreen() {
   }) => {
 
     return (
+      
       <View style={styles.classItem}>
+        {/* <View style={styles.accentLine}/> */}
         <View style={styles.textContainer}>
           <View style={styles.classContent}>
             <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
@@ -141,24 +143,36 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: colors.backgroundLightBlue,
     margin: 0,
   },
+    accentLine: {
+    width: 4,
+    height: "90%",
+    backgroundColor: colors.sheridanBlue,
+    borderRadius: 2,
+    marginRight: 16,
+  },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    textAlign: "center",
+    fontSize: 32,
+    fontWeight: '300',
+    textAlign: 'center',
+    margin: 15
   },
 
   classItem: {
     marginBottom: 15,
     marginHorizontal: 15,
     padding: 20,
-    borderWidth: 1,
-    borderColor: "#ddd",
     borderRadius: 30,
     backgroundColor: "#fff",
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
   },
   classContent: {
     flexDirection: "row",

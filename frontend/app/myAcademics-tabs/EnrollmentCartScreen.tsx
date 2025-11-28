@@ -21,6 +21,7 @@ import { Overlay } from "react-native-elements";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useIsFocused } from "@react-navigation/native";
 import CustomBackButton from "@/components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
 
 // interfaces
@@ -125,21 +126,17 @@ export default function EnrollmentCartScreen() {
           }}
           style={styles.removeIcon}
         >
-          <FontAwesome name="trash" size={20} color='#f32f2f' />
+          <FontAwesome name="trash" size={20} style={styles.trashIcon}/>
         </TouchableOpacity>
-        <View style={styles.sectionInfo}>
-          <View style={styles.courseIDContainer}>
-            <Text style={{ fontWeight: 400, fontSize: 18 }}>{item.courseCode}</Text>
-            <Text style={{ paddingLeft: 10, fontWeight: 300 }}> {item.sectionID} - {item.classID}</Text>
-          </View>
-          <Text style={{ fontWeight: 400, fontSize: 16 }}>
-            {item.courseName}
-          </Text>
-          <View>
-            <FlatList data={item.meetingTimes} renderItem={renderTimeItem}></FlatList>
-          </View>
-        </View>
-      </View>
+                <View style={styles.textContainer}>
+                  <View style={styles.classContent}>
+                    <Text style={styles.courseCode}>{item.courseCode || "N/A"}</Text>
+                    <Text style={styles.lightText}>{item.sectionID || "N/A"} - {item.classID || "N/A"}</Text>
+                  </View>
+                  <Text style={styles.courseName}>{item.courseName || "N/A"}</Text>
+                  <FlatList data={item.meetingTimes} renderItem={renderTimeItem} />
+                </View>
+              </View>
     );
   };
 
@@ -224,14 +221,15 @@ export default function EnrollmentCartScreen() {
       <Text style={styles.title}>Enrollment Cart</Text>
       <FlatList data={cart} renderItem={renderClassItem}></FlatList>
 
-      <TouchableOpacity style={[styles.button, { marginBottom: 0 }]} onPress={toggleOverlay}>
-        <Text style={styles.buttonText}>checkout</Text>
-      </TouchableOpacity>
       <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
-        <TouchableOpacity style={styles.button}>
-          <Text style={styles.buttonText}>class search</Text>
+        <TouchableOpacity style={styles.classSearchButton}>
+          <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
         </TouchableOpacity>
       </Link>
+      <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={toggleOverlay}>
+        <Text style={[styles.buttonText, styles.confirmButtonText]}>checkout</Text>
+      </TouchableOpacity>
+      
 
       <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
         <Text>are you sure you want to enroll in the following classes?</Text>
@@ -244,6 +242,9 @@ export default function EnrollmentCartScreen() {
 }
 
 const styles = StyleSheet.create({
+  trashIcon: {
+    color: colors.sheridanPink,
+  },
   courseIDContainer: {
     flexDirection: 'row',
     alignItems: 'center'
@@ -268,8 +269,29 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 20,
     lineHeight: 21,
-    fontWeight: '300',
+    fontWeight: '500',
     letterSpacing: 0.25,
+  },
+  confirmButton: {
+    backgroundColor: colors.sheridanPink,
+  },
+  confirmButtonText: {
+    color: colors.white,
+  },
+  classSearchButtonText: {
+    color: colors.sheridanBlue,
+  },
+  classSearchButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+    paddingHorizontal: 40,
+    borderRadius: 100,
+    backgroundColor: colors.white,
+    margin: 20,
+    elevation: 1,
+    borderWidth: 2,
+    borderColor: colors.sheridanBlue,
   },
   overlayButton: {
     alignItems: 'center',
@@ -287,7 +309,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#f3f3f3",
+    backgroundColor: colors.backgroundLightBlue,
     margin: 0,
   },
   backButton: {
@@ -387,13 +409,18 @@ const styles = StyleSheet.create({
   },
 
   sectionItem: {
-    margin: 5,
+    marginBottom: 15,
+    marginHorizontal: 15,
     padding: 20,
-    borderRadius: 20,
-    backgroundColor: '#ffffff',
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    flex: 1
+    borderRadius: 30,
+    backgroundColor: "#fff",
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
   },
   sectionInfo: {
     flexDirection: 'column',
@@ -433,4 +460,28 @@ const styles = StyleSheet.create({
     color: '#f32f2f' ,
 
   },
+    classItem: {
+    marginBottom: 15,
+    marginHorizontal: 15,
+    padding: 20,
+    borderRadius: 30,
+    backgroundColor: "#fff",
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+    courseName: {
+    fontSize: 16,
+    marginTop: 5,
+  },
+  courseCode: {
+    fontSize: 14,
+  },
+  lightText: {
+    color: '#666'
+  }
 });
