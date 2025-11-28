@@ -461,13 +461,15 @@ export const getProgramCompletionData = async(student_id) => {
                         if (course.status == "completed" || course.status == "in progress") {
                             completed.push({
                                 status: course.status,
-                                course_id: course.class.course.id
+                                course_id: course.class.course.id,
+                                course_name: course.class.course.name
                             });
                         }
                     }
                     console.log("completed: ", completed);
 
                     let requirements = [];
+                    let breadth_requirements = [];
 
                     for (let requirement of program_plan.data) {
                         
@@ -479,32 +481,60 @@ export const getProgramCompletionData = async(student_id) => {
                             for (let course of eligible_courses.data) {
                                 let taken = false;
                                 for (let completed_course of completed) {
-                                    if (completed_course.course_id == course.course_id && !taken) {
+                                    if (completed_course.course_id == course.course.id && !taken) {
                                         courses.push(completed_course);
-                                        num_taken++;
                                         taken = true;
+                                        if (completed_course.status == "completed") {
+                                            num_taken++;
+                                        }
                                     }
                                 }
                                 if(!taken) {
-                                    courses.push({status: "incomplete", course_id: course.course_id});
+                                    courses.push({status: "incomplete", course_id: course.course.id, course_name: course.course.name});
                                 }
 
                             }
 
-                            requirements.push({
-                                semester_code: requirement.semester_code,
+                            if (requirement.requirement_type == "General Breadth Elective") {
+                                breadth_requirements.push({
+                                desc: requirement.desc,
                                 requirement_type: requirement.requirement_type,
-                                fulfilled: num_taken >= requirement.num_required,
                                 num_required: requirement.num_required,
                                 num_taken: num_taken,
                                 eligible_courses: courses
-
-                            });
-
+                                });
+                            } else {
+                                requirements.push({
+                                semester_code: requirement.semester_code,
+                                desc: requirement.desc,
+                                requirement_type: requirement.requirement_type,
+                                num_required: requirement.num_required,
+                                num_taken: num_taken,
+                                eligible_courses: courses
+                                });
                         }
-                        
+
                     }
-                    data = requirements;
+
+                }
+                if (breadth_requirements.length > 0) {
+                    let breadth_required = 0;
+                    let breadth_taken = 0;
+                    for (let requirement of breadth_requirements) {
+                        breadth_required += requirement.num_required;
+                        breadth_taken += requirement.num_taken;
+                    }
+                    requirements.push({
+                        semester_code: "500",
+                        desc: breadth_requirements[0].desc,
+                        requirement_type: breadth_requirements[0].requirement_type,
+                        num_required: breadth_required,
+                        num_taken: breadth_taken,
+                        eligible_courses: breadth_requirements[0].eligible_courses
+                    })
+                }
+                    
+                data = requirements;
 
             } else {
                 error = class_history.error;

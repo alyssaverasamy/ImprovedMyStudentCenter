@@ -9,6 +9,7 @@ import {
   Image,
   FlatList,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -17,21 +18,26 @@ import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import CustomBackButton from "../../components/CustomBackButton";
 import { Overlay } from "react-native-elements";
+import { List } from "react-native-paper";
+import { colors } from "@/constants/Colors";
 
 
 interface Eligible {
   status: string;
   course_id: string;
+  course_name: string;
 }
 
 interface ProgramRequirement {
+  desc: string;
   semester_code: number;
   requirement_type: string;
-  fulfilled: boolean;
   num_required: number;
   num_taken: number;
   eligible_courses: Eligible[];
 }
+
+
 
 export default function ProgramPlanScreen() {
    // Get studentID from context
@@ -40,13 +46,7 @@ export default function ProgramPlanScreen() {
   // State to hold grouped class history data
   const [programData, setProgramData] = useState<ProgramRequirement[]>([]);
 
-  const [selected, setSelected] = useState<ProgramRequirement>();
-
-  const [visible, setVisible] = useState(false);
-  
-  const toggleOverlay = () => {
-    setVisible(!visible);
-  };
+  const [loading, setLoading] = useState(true);
 
 // Fetch class history data from the backend API
 const getProgramPlan = async () => {
@@ -55,11 +55,13 @@ const getProgramPlan = async () => {
     return;
   }
   try {
+    setLoading(true);
     const response = await Axios.get(`${api}/student/${studentID}/program-completion`);
 
     console.log("fetched program completion data:", response.data);
     const sorted = sortRequirements(response.data.data);
     setProgramData(sorted);
+    setLoading(sorted == null);
   } catch (error) {
     console.error("error fetching program completion data:", error);
   }
@@ -82,16 +84,21 @@ const sortRequirements = (data: ProgramRequirement[]): ProgramRequirement[] => {
 }) => {
 
     return (
-      <TouchableOpacity onPress={() => {
-                      setSelected(item);
-                      toggleOverlay();
-                  }}>
-        <View style={styles.classHistoryItem}>
-          <Text>
-            {item.requirement_type} - {item.fulfilled ? "complete" : "incomplete"}
-          </Text>
+        <View style={styles.requirementItem}>
+          {/* <Image style={styles.statusIcon} source={item.fulfilled ? require("../../assets/images/completed.png") : require("../../assets/images/in-progress.png")}></Image> */}
+          <List.Accordion
+        title={item.requirement_type}
+        description={item.desc}
+        style={styles.accordion}
+        //left={props => <List.Icon {...props} color={item.fulfilled ? colors.sheridanBlue : colors.sheridanPink} icon={item.fulfilled ? "check" : "cards-diamond"} />}
+        left={props => <Image style={styles.requirementStatusIcon} source={item.num_taken >= item.num_required ? require("../../assets/images/check_circle.png") : require("../../assets/images/diamond.png")}></Image>}
+        titleNumberOfLines={3}
+        descriptionNumberOfLines={5}
+        titleStyle={styles.accordionTitle}
+        >
+        <FlatList data={item.eligible_courses} renderItem={renderClassItem}/>
+      </List.Accordion>
         </View>
-        </TouchableOpacity>
     );
 };
 
@@ -100,12 +107,22 @@ const sortRequirements = (data: ProgramRequirement[]): ProgramRequirement[] => {
 }: {
     item: Eligible;
 }) => {
-
     return (
         <View style={styles.classHistoryItem}>
-          <Text>
-            {item.course_id} - {item.status}
-          </Text>
+          <Image 
+            style={styles.courseStatusIcon} 
+            source={
+              item.status == "completed" 
+              ? require("../../assets/images/check_circle.png") 
+              : item.status == "in progress" 
+              ? require("../../assets/images/diamond.png")
+              : require("../../assets/images/cancel.png")
+            }
+          />
+          <View style={styles.textContainer}>
+          <Text>{item.course_id}</Text>
+          <Text>{item.course_name}</Text>
+          </View>
         </View>
     );
 };
@@ -115,28 +132,56 @@ const sortRequirements = (data: ProgramRequirement[]): ProgramRequirement[] => {
   return (
     <SafeAreaView style={styles.container}>
       <CustomBackButton />
+      { loading ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /> </View>
+      :
+      <>
       <Text style={styles.title}>Program Requirements</Text>
-      <FlatList data={programData} renderItem={renderRequirementItem}/>
-      <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-        <FlatList data={selected?.eligible_courses} renderItem={renderClassItem}/>
-      </Overlay>
+      <FlatList data={programData} renderItem={renderRequirementItem}/></>
+}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+      spinner: {
+        flex: 1,
+        alignSelf: "center",
+    },
+    spinnerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems:'center'
+    },
+  accordionTitle: {
+    fontSize: 16,
+    color: colors.darkGrey,
+  },
+  accordion: {
+    backgroundColor: colors.white,
+  },
+  requirementItem: {
+    marginBottom: 15,
+    marginHorizontal: 15,
+    padding: 20,
+    borderRadius: 30,
+    backgroundColor: "#fff",
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
+  },
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: colors.backgroundLightBlue,
     margin: 0,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    marginTop: 8,
-    textAlign: "center",
+    fontSize: 30,
+    fontWeight: '300',
+    textAlign: 'center',
+    margin: 15
   },
   termHeader: {
     fontSize: 20,
@@ -148,12 +193,8 @@ const styles = StyleSheet.create({
   },
   classHistoryItem: {
     marginBottom: 15,
-    marginHorizontal: 15,
-    padding: 15,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 5,
-    backgroundColor: "#fff",
+    flexDirection: "row",
+    
   },
   classContent: {
     flexDirection: "row",
@@ -223,4 +264,15 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#f32f2f',
   },
+  requirementStatusIcon: {
+    width: 32,
+    height: 32,
+    alignSelf: "center",
+  },
+  courseStatusIcon: {
+    width: 20,
+    height: 20,
+    marginRight: 20,
+    alignSelf: "center",
+  }
 });
