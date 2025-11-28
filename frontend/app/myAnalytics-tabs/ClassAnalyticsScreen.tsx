@@ -9,7 +9,8 @@ import {
     Alert,
 } from "react-native";
 import { useUser } from "../../services/UserContext";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 import {
     loadEvaluations,
     fetchCurrentClasses,
@@ -24,24 +25,32 @@ export default function ClassAnalyticsScreen() {
     const [error, setError] = useState<string | null>(null);
     const [classGrades, setClassGrades] = useState<{ [key: number]: string }>({});
 
-    useEffect(() => {
+    const loadData = useCallback(async () => {
         if (!studentID) {
             console.error("Student ID is missing");
             return;
         }
 
-        const loadData = async () => {
-            try {
-                const classes = await loadEvaluations(studentID, () => fetchCurrentClasses(studentID));
-                setCurrentClasses(classes);
-            } catch (err) {
-                console.error(err);
-                setError("Error loading class data. Please try again.");
-            }
-        };
-
-        loadData();
+        try {
+            const classes = await loadEvaluations(studentID, () => fetchCurrentClasses(studentID));
+            setCurrentClasses(classes);
+            setError(null);
+        } catch (err) {
+            console.error(err);
+            setError("Error loading class data. Please try again.");
+        }
     }, [studentID]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    // Refresh data when screen comes into focus
+    useFocusEffect(
+        useCallback(() => {
+            loadData();
+        }, [loadData])
+    );
 
     // Calculate grades for all classes using backend API
     useEffect(() => {
