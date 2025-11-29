@@ -502,7 +502,7 @@ export default function DetailedAnalyticsScreen() {
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.headerRow}>
-                <CustomBackButton text="Class Analytics" />
+                <CustomBackButton text="Class Analytics"/>
                 <Pressable
                     style={styles.infoButton}
                     onPress={openInfoModal}

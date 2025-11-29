@@ -293,7 +293,7 @@ export default function AddGradesScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton text="Class Analytics" />
+            <CustomBackButton/>
 
             {/* Streamlined Header */}
             <View style={styles.streamlinedHeader}>
