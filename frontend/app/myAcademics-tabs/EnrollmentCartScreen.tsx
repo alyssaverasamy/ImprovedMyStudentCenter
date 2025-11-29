@@ -219,7 +219,7 @@ export default function EnrollmentCartScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      <CustomBackButton />
+      <CustomBackButton text="Course Enrollment" />
 
       <Text style={styles.title}>Enrollment Cart</Text>
       <FlatList data={cart} renderItem={renderClassItem}></FlatList>

@@ -120,7 +120,7 @@ export default function SwapClassBlockScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      <CustomBackButton />
+      <CustomBackButton text="Course Enrollment" />
 
       <Text style={styles.title}>Available Class Blocks</Text>
       <FlatList data={blocks} renderItem={renderClassBlockItem}></FlatList>

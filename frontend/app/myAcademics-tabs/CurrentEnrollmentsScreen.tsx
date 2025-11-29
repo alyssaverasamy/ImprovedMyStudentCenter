@@ -125,7 +125,7 @@ export default function CurrentEnrollmentsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <CustomBackButton />
+      <CustomBackButton text="Course Enrollment" />
 
       <Text style={styles.title}>Current Enrollments</Text>
       <FlatList

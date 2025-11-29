@@ -98,7 +98,7 @@ export default function DropClassScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton />
+            <CustomBackButton text="Course Enrollment" />
 
             <Text style={styles.title}>Drop a Class</Text>
             <FlatList data={enrollmentData}
