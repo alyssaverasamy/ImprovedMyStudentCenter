@@ -10,10 +10,15 @@ export const BACK_BUTTON_CONFIG: BackButtonConfig = {
 
   'ViewEligibleClassesScreen': 'Enrollment Cart',
 
+  'CourseEnrollmentScreen': 'Dashboard',
+  'ClassHistoryScreen': 'Dashboard',
+  'ProgramRequirementsScreen': 'Dashboard',
+
   'CurrentEnrollmentsScreen': 'Course Enrollment',
   'EnrollmentCartScreen': 'Course Enrollment',
-  'ClassHistoryScreen': 'Course Enrollment',
-  'ProgramRequirementsScreen': 'CourseEnrollment',
+  'SwapClassScreen': 'Course Enrollment',
+  'SwapClassBlockScreen': 'Course Enrollment',
+  'DropClassScreen': 'Course Enrollment',
 
   'FeesScreen': 'Dashboard',
   'PaymentHistoryScreen': 'Dashboard',
