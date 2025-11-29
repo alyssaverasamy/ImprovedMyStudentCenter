@@ -8,34 +8,18 @@ export const BACK_BUTTON_CONFIG: BackButtonConfig = {
   'AddGradesScreen': 'Class Analytics',
   'DetailedAnalyticsScreen': 'Class Analytics',
 
-  '/myAnalytics-tabs/ClassAnalyticsScreen': 'Dashboard',
-  '/myAnalytics-tabs/GPATrackerScreen': 'Dashboard',
-  '/myAnalytics-tabs/AddGradesScreen': 'Class Analytics',
-  '/myAnalytics-tabs/DetailedAnalyticsScreen': 'Class Analytics',
+  'ViewEligibleClassesScreen': 'Enrollment Cart',
 
-  '/(tabs)/myAnalytics-tabs/ClassAnalyticsScreen': 'Dashboard',
-  '/(tabs)/myAnalytics-tabs/GPATrackerScreen': 'Dashboard',
+  'CurrentEnrollmentsScreen': 'Course Enrollment',
+  'EnrollmentCartScreen': 'Course Enrollment',
+  'ClassHistoryScreen': 'Course Enrollment',
+  'ProgramRequirementsScreen': 'CourseEnrollment',
 
-  'ClassHistoryScreen': 'Dashboard',
-  'CurrentEnrollmentsScreen': 'Dashboard',
-  'IntentToRegisterScreen': 'Dashboard',
-  'ProgramRequirementsScreen': 'Dashboard',
+  'FeesScreen': 'Dashboard',
+  'PaymentHistoryScreen': 'Dashboard',
+  'FinancialAidScreen': 'Dashboard',
 
-  '/myAcademics-tabs/ViewEligibleClassesScreen': 'EnrollmentCart',
-  '/(tabs)/myAcademics-tabs/ViewEligibleClassesScreen': 'EnrollmentCart',
-  'ViewEligibleClassesScreen': 'EnrollmentCart',
-
-
-  '/myAcademics-tabs/CurrentEnrollmentsScreen': 'Dashboard',
-  '/myAcademics-tabs/ClassHistoryScreen': 'Dashboard',
-  '/myAcademics-tabs/IntentToRegisterScreen': 'Dashboard',
-  '/myAcademics-tabs/ProgramRequirementsScreen': 'Dashboard',
-
-  '/myFinancials-tabs/FeesScreen': 'Dashboard',
-  '/myFinancials-tabs/PaymentHistoryScreen': 'Dashboard',
-  '/myFinancials-tabs/FinancialAidScreen': 'Dashboard',
-
-  '/mySchedule-tabs/WeeklyViewScreen': 'Dashboard',
-  '/mySchedule-tabs/CalendarViewScreen': 'Dashboard',
-  '/mySchedule-tabs/UpcomingEventsScreen': 'Dashboard',
+  'WeeklyViewScreen': 'Dashboard',
+  'CalendarViewScreen': 'Dashboard',
+  'UpcomingEventsScreen': 'Dashboard',
 };

@@ -16,7 +16,7 @@ export default function CustomBackButton({ text }: CustomBackButtonProps) {
     const screenName = currentPath.split('/').pop() || '';
     backText = BACK_BUTTON_CONFIG[currentPath] ||
                BACK_BUTTON_CONFIG[screenName] ||
-               'Dashboard';
+               'Back';
   }
 
   return (
