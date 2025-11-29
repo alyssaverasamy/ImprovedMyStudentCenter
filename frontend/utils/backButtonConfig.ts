@@ -21,6 +21,11 @@ export const BACK_BUTTON_CONFIG: BackButtonConfig = {
   'IntentToRegisterScreen': 'Dashboard',
   'ProgramRequirementsScreen': 'Dashboard',
 
+  '/myAcademics-tabs/ViewEligibleClassesScreen': 'EnrollmentCart',
+  '/(tabs)/myAcademics-tabs/ViewEligibleClassesScreen': 'EnrollmentCart',
+  'ViewEligibleClassesScreen': 'EnrollmentCart',
+
+
   '/myAcademics-tabs/CurrentEnrollmentsScreen': 'Dashboard',
   '/myAcademics-tabs/ClassHistoryScreen': 'Dashboard',
   '/myAcademics-tabs/IntentToRegisterScreen': 'Dashboard',
