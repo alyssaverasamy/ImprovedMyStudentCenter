@@ -558,7 +558,7 @@ export default function DashboardScreen() {
         <View style={styles.sectionContainer}>
           <Text style={styles.sectionTitle}>myFinancials</Text>
           <View style={styles.cardGrid}>
-            <Link href="/myAcademics-tabs/ClassHistoryScreen" asChild>
+            <Link href="/myFinancials-tabs/FeesScreen" asChild>
               <TouchableOpacity style={styles.functionCard}>
                 <View
                   style={[styles.iconContainer, { backgroundColor: "#EBF0BC" }]}
