@@ -167,15 +167,26 @@ export default function EnrollmentCartScreen() {
   };
 
   const enroll = async () => {
-    const success = [];
-    const failure = [];
+    let success = "";
+    let failure = "";
     for (let section of cart) {
       let response = await Axios.post(`${api}/student/${studentID}/enrollment`, {
         section_id: section.sectionID,
         class_id: section.classID
       });
+      if (response && response.data) {
+        success += `${section.courseCode}, `;
+      } else {
+        failure += `${section.courseCode}, `;
+      }
       console.log(response);
-
+    }
+    if (failure.length > 0) {
+      console.log("alert: section(s) could not be enrolled. error: ", failure.substring(0,failure.length-1));
+      Alert.alert('Error', `The following sections could not be enrolled: ${failure.substring(0,failure.length-1)}`,  [{ text: "ok" }]);
+    } else {
+      console.log("alert: cart checked out. enrolled in sections: ", success);
+      Alert.alert('Success', 'You have been enrolled!',  [{ text: "ok" }]);
     }
   }
 
@@ -190,14 +201,6 @@ export default function EnrollmentCartScreen() {
     }
     
   };
-
-    // alert for adding section result
-    const showCheckoutAlert = () => {
-      console.log("alert: cart checked out");
-      Alert.alert('success', 'you have been enrolled',
-        [{ text: "ok" }]
-      )
-    };
 
   // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
   const formatTime = (input: string) => {
@@ -218,6 +221,14 @@ export default function EnrollmentCartScreen() {
     )
   }
 
+  const checkValidCart = () => {
+    if (cart.length > 0) {
+      toggleOverlay();
+    } else {
+      Alert.alert('Empty Cart', 'Your cart is empty! Add some classes and try again.',  [{ text: "ok" }]); 
+    }
+  }
+
   return (
     <SafeAreaView style={styles.container}>
 
@@ -231,7 +242,7 @@ export default function EnrollmentCartScreen() {
           <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
         </TouchableOpacity>
       </Link>
-      <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={toggleOverlay}>
+      <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={checkValidCart}>
         <Text style={[styles.buttonText, styles.confirmButtonText]}>checkout</Text>
       </TouchableOpacity>
       
@@ -239,7 +250,7 @@ export default function EnrollmentCartScreen() {
       <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
         <Text>are you sure you want to enroll in the following classes?</Text>
         <FlatList data={cart} renderItem={renderClassItemConfirm}></FlatList>
-        <TouchableOpacity onPress={() => {enroll(); toggleOverlay(); showCheckoutAlert();}} style={[styles.overlayButton, { backgroundColor: '#85AAF5' }]}><Text style={[styles.overlayButtonText, { color: '#fff' }]}>yes, enroll</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => {enroll(); toggleOverlay();}} style={[styles.overlayButton, { backgroundColor: '#85AAF5' }]}><Text style={[styles.overlayButtonText, { color: '#fff' }]}>yes, enroll</Text></TouchableOpacity>
         <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: '#f32f2f', borderWidth: 2, backgroundColor: '#fff' }]}><Text style={[styles.overlayButtonText, { color: '#f32f2f' }]}>cancel</Text></TouchableOpacity>
       </Overlay>
     </SafeAreaView>
