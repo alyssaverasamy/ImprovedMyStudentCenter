@@ -39,6 +39,8 @@ export const colors = {
   darkBlue: '#64AED1',
   darkGreen: '#79B58C',
   darkPurple: '#8787C9',
+  alertRed: "#d82e2e",
+
   sheridanBlue: '#02B3CE',
   sheridanPink: "#DA2881",
   sheridanPinkLight: "#F4BED9",

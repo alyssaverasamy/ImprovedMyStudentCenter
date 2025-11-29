@@ -650,7 +650,7 @@ export const checkScheduleConflict = async (req, res) => {
                     if (day1.day == day2.day) {
                         if (day1.end_time > day2.start_time && day2.end_time > day1.start_time) {
                             data.conflict = true;
-                            data.conflict_section = {section_id: schedule_section_id, class_id: schedule_class_id, times: schedule_times.data};
+                            data.conflict_section = {section_id: schedule_section_id, class_id: schedule_class_id, times: schedule_times.data, course_id: section.section.class.course.id, course_name: section.section.class.course.name};
 
                             console.log("time conflict found: ", data);
                             return res.status(200).json({

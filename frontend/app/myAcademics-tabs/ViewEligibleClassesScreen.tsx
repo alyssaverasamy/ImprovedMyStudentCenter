@@ -21,6 +21,7 @@ import { api } from "../../constants/apiLinks";
 import CustomBackButton from "@/components/CustomBackButton";
 import { ActivityIndicator } from "react-native";
 import { colors } from "@/constants/Colors";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 export default function ViewEligibleClassesScreen() {
 
@@ -34,6 +35,8 @@ export default function ViewEligibleClassesScreen() {
     const toggleOverlay = () => {
         setVisible(!visible);
     };
+
+    const [overlayLoading, setOverlayLoading] = useState(false);
 
     // shows loading while waiting for data fetching
     const [loading, setLoading] = useState(true);
@@ -49,6 +52,7 @@ export default function ViewEligibleClassesScreen() {
         meeting_times: MeetingTimes[];
         in_cart: boolean;
         enrolled: boolean;
+        conflict: ConflictSection | null;
     };
 
     interface MeetingTimes {
@@ -64,8 +68,18 @@ export default function ViewEligibleClassesScreen() {
     }
 
     interface Section {
-        section_id: string,
-        class_id: string
+        section_id: string;
+        class_id: string;
+        course_id: string;
+        course_name: string;
+    }
+
+    interface ConflictSection {
+        section_id: string;
+        class_id: string;
+        course_id: string;
+        course_name: string;
+        times: MeetingTimes[];
     }
 
 
@@ -86,7 +100,9 @@ export default function ViewEligibleClassesScreen() {
         for (let section of response.data.data) {
             enrolledClasses.push({
                 section_id: section.section.id,
-                class_id: section.section.class.id
+                class_id: section.section.class.id,
+                course_name: section.section.class.course.id,
+                course_id: section.section.class.course.name
             })
         }
         return enrolledClasses;
@@ -127,7 +143,8 @@ export default function ViewEligibleClassesScreen() {
                 courseName: item.class.course.name,
                 meeting_times: times.data.data,
                 in_cart: inCart,
-                enrolled: isEnrolled
+                enrolled: isEnrolled,
+                conflict: null
             };
 
             let index = eligibleClasses.findIndex(e => e.courseCode == item.class.course_id);
@@ -151,9 +168,28 @@ export default function ViewEligibleClassesScreen() {
     const showAlert = () => {
         console.log("alert");
         Alert.alert('success', 'section added to cart',
-            [{ text: "ok" }]
+            [{ text: "ok", onPress: () => router.back()}]
         )
     };
+
+    const showConflictAlert = (section: EligibleSection) => {
+        console.log("alert");
+        Alert.alert('course conflict', 'Are you sure you want to add this course to your cart? It conflicts with one of your enrolled classes',
+            [
+                { text: "yes", onPress: async () => addToCart(section)},
+                { text: "no" }
+            ]
+        )
+    }
+
+    const addToCart = async (section: EligibleSection) => {
+        const response = await Axios.post(`${api}/student/${studentID}/cart`, {
+            section_id: section.sectionID,
+            class_id: section.classID
+        });
+        showAlert();
+    }
+
 
     // meeting time formatting
 
@@ -170,11 +206,39 @@ export default function ViewEligibleClassesScreen() {
         return input.charAt(0).toUpperCase() + input.slice(1);
     };
 
+    const setSelectedClassWithConflictCheck = async (selectedClass: EligibleClass) => {
+        let sections = [];
+        for(let section of selectedClass.sections) {
+            let response = await Axios.get(`${api}/student/${studentID}/conflict?section_id=${section.sectionID}&class_id=${section.classID}`);
+            if(response.data.data && response.data.data.conflict) {
+                sections.push({
+                    sectionID: section.sectionID,
+                    classID: section.classID,
+                    courseID: section.courseID,
+                    courseName: section.courseName,
+                    meeting_times: section.meeting_times,
+                    in_cart: section.in_cart,
+                    enrolled: section.enrolled,
+                    conflict: response.data.data.conflict_section
+                })
+            } else {
+                sections.push(section);
+            } 
+        }
+        setSelectedClass({
+            courseName: selectedClass.courseName,
+            courseCode: selectedClass.courseCode,
+            sections: sections
+        });
+        setOverlayLoading(false);
+    }
+
     // rendering components
     const renderClassItem = ({ item }: { item: EligibleClass }) => {
         return (
             <TouchableOpacity onPress={() => {
-                setSelectedClass(item);
+                setSelectedClassWithConflictCheck(item);
+                setOverlayLoading(true);
                 toggleOverlay();
             }}>
                 <View style={styles.classItem}>
@@ -190,6 +254,7 @@ export default function ViewEligibleClassesScreen() {
                 </View> */}
                 </View>
             </TouchableOpacity>
+                    
         );
     };
 
@@ -199,41 +264,90 @@ export default function ViewEligibleClassesScreen() {
         )
     }
 
+    const renderConflictTimeItem = ({ item }: { item: MeetingTimes }) => {
+        return (
+            <Text style={{ fontWeight: 300, color: colors.alertRed }}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+        )
+    }
+
+
     const renderSectionItem = ({ item }: { item: EligibleSection }) => {
         console.log("section: ", item);
-        return (
-            <View style={styles.sectionItem}>
-                <View style={styles.sectionInfo}>
-                    <Text style={{ fontWeight: 500 }}>
-                        {item.sectionID} - {item.classID}
-                    </Text>
-                    <View>
-                        <FlatList data={item.meeting_times} renderItem={renderTimeItem}></FlatList>
+        if (item.conflict != null) {
+            return (
+                <View style={styles.conflictSectionContainer}>
+                    <View style={styles.conflictSectionItem}>
+                        <View style={styles.sectionInfo}>
+                            <Text style={styles.sectionText}>
+                                {item.sectionID} - {item.classID}
+                            </Text>
+                            <View>
+                                <FlatList data={item.meeting_times} renderItem={renderTimeItem}></FlatList>
+                            </View>
+
+                        </View>
+
+
+                        {item.in_cart || item.enrolled
+                            ? <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
+                            :
+                            <TouchableOpacity style={[styles.addButton, { backgroundColor: colors.alertRed }]} onPress={async () => {
+                                showConflictAlert(item);
+                                toggleOverlay();
+                            }}>
+                                <FontAwesome name="cart-plus" size={20} style={styles.cartIcon} />
+                            </TouchableOpacity>
+                        }
                     </View>
+
+                    <View style={styles.conflictSeparator} />
+                    <View style={styles.conflictSectionItem}>
+                        <FontAwesome name="exclamation-circle" size={20} style={{color: colors.alertRed, marginRight: 20}} />
+                    <View style={[styles.sectionInfo, {flex: 2}]}>
+                        <Text style={[styles.sectionText, { color: colors.alertRed }]}>
+                            time conflict!
+                        </Text>
+                        <Text style={{ color: colors.alertRed }}>
+                             {item.conflict.course_id} - {item.conflict.course_name}
+                        </Text>
+                        <View>
+                            <FlatList data={item.conflict.times} renderItem={renderConflictTimeItem}></FlatList>
+                        </View>
+                    </View>
+</View>
                 </View>
+            )
+
+        } else {
+            return (
+                <View style={styles.sectionItem}>
+                    <View style={styles.sectionInfo}>
+                        <Text style={styles.sectionText}>
+                            {item.sectionID} - {item.classID}
+                        </Text>
+                        <View>
+                            <FlatList data={item.meeting_times} renderItem={renderTimeItem}></FlatList>
+                        </View>
+                    </View>
 
 
-                {item.in_cart || item.enrolled ?
-                    <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
-
-                    :
-                    <TouchableOpacity style={styles.addButton} onPress={async () => {
-                        const response = await Axios.post(`${api}/student/${studentID}/cart`, {
-                            section_id: item.sectionID,
-                            class_id: item.classID
-                        });
-                        showAlert();
-                        item.in_cart = true;
-                        //cart?.push({ section_id: item.sectionID, class_id: item.classID });
-                        toggleOverlay();
-                    }}>
-                        <Text>add</Text>
-                    </TouchableOpacity>
-                }
+                    {item.in_cart || item.enrolled
+                        ? <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
+                        :
+                        <TouchableOpacity style={styles.addButton} onPress={async () => {
+                            addToCart(item);
+                            item.in_cart = true;
+                            //cart?.push({ section_id: item.sectionID, class_id: item.classID });
+                            toggleOverlay();
+                        }}>
+                            <FontAwesome name="cart-plus" size={20} style={styles.cartIcon} />
+                        </TouchableOpacity>
+                    }
 
 
-            </View>
-        )
+                </View>
+            )
+        }
     }
 
     // fetch data on page load or change
@@ -261,32 +375,95 @@ export default function ViewEligibleClassesScreen() {
     return (
         <SafeAreaView style={styles.container}>
             <CustomBackButton />
-            { loading 
-            ?  <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
-//<Text style={{textAlign: 'center', fontSize: 30, padding: 30, fontWeight: '200'}}>loading</Text>
-     : 
-            <View style={styles.container}>
-                <View style={styles.titleContainer}>
-                    <Text style={styles.title}>Add To Cart</Text></View>
-                <FlatList
-                    data={classes}
-                    renderItem={renderClassItem}>
-                </FlatList>
-                <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-                    <View style={styles.overlayTitle}>
-                        <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
-                        <Text style={styles.courseTitle}>{selectedClass.courseName}</Text>
-                    </View>
-                    <FlatList data={selectedClass.sections} renderItem={renderSectionItem}></FlatList>
-                </Overlay>
-            </View>
-}
+            {loading
+                ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+                :
+                <View style={styles.container}>
+                        <Text style={styles.title}>Add To Cart</Text>
+                    <FlatList
+                        data={classes}
+                        renderItem={renderClassItem}>
+                    </FlatList>
+                    <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} fullScreen={true}>
+                        {overlayLoading
+                            ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View></View>
+                            : <View style={styles.container}>
+                                <TouchableOpacity style={styles.backButton} onPress={toggleOverlay}>
+                                  <Text style={styles.backText}>← All Classes </Text>
+                                </TouchableOpacity>
+                                <View style={styles.overlayTitle}>
+                                    <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
+                                    <Text style={styles.courseTitle}>{selectedClass.courseName}</Text>
+                                </View><FlatList data={selectedClass.sections} renderItem={renderSectionItem} />
+                                </View>
+                            
+                        }
+
+                    </Overlay>
+                </View>
+            }
         </SafeAreaView>
     );
 }
 
 
 const styles = StyleSheet.create({
+    conflictSectionContainer: {
+margin: 5,
+        padding: 20,
+        borderRadius: 30,
+        backgroundColor: colors.white,
+        flexDirection: 'column',
+        alignItems: 'center',
+        flex: 1,
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
+    },
+    conflictSectionItem: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flex: 1,
+        width: "100%",
+    },
+    conflictSeparator: {
+    width: "80%",
+    height: 2,
+    backgroundColor: colors.alertRed, // Pacific Blue accent line
+    borderRadius: 2,
+    marginVertical: 5
+    },
+    sectionText: {
+        fontWeight: 500,
+    },
+  cancelButtonText: {
+    fontSize: 20,
+    lineHeight: 21,
+    fontWeight: '500',
+    letterSpacing: 0.25,
+    color: colors.sheridanBlue,
+  },
+  cancelButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+    paddingHorizontal: 40,
+    borderRadius: 100,
+    backgroundColor: colors.white,
+    margin: 20,
+    elevation: 1,
+    borderWidth: 2,
+    borderColor: colors.sheridanBlue,
+  },
+      cartIcon: {
+    color: colors.white,
+  },
+    conflict: {
+        color: colors.darkRed,
+    },
     spinner: {
         flex: 1,
         alignSelf: "center",
@@ -297,27 +474,27 @@ const styles = StyleSheet.create({
         alignItems:'center'
     },
     backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 10,
-      },
-      chevron: {
-        fontSize: 20,
-        color: "#007AFF",
-        marginRight: 5,
-        marginLeft: 15,
-      },
-      backText: {
-        fontSize: 16,
-        color: "#007AFF",
-      },
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: '#f3f6ff',
+    borderWidth: 1,
+    borderColor: '#333',
+    alignSelf: 'flex-start',
+    marginLeft: 16,
+    marginBottom: 8,
+  },
+  backText: {
+    color: '#333',
+    fontSize: 14,
+    fontWeight: '600',
+  },
     overlay: {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        margin: 30,
-        height: 500
+        backgroundColor: colors.backgroundLightBlue,
     },
 
     overlayTitle: {
@@ -333,19 +510,30 @@ const styles = StyleSheet.create({
     classItem: {
         margin: 5,
         padding: 30,
-        borderRadius: 20,
-        backgroundColor: '#ffffff',
+        borderRadius: 30,
+        backgroundColor: colors.white,
         flexDirection: 'column',
-        alignItems: 'flex-start'
+        alignItems: 'flex-start',
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
     },
     sectionItem: {
         margin: 5,
         padding: 20,
-        borderRadius: 20,
-        backgroundColor: '#ffffff',
+        borderRadius: 30,
+        backgroundColor: colors.white,
         flexDirection: 'row',
         justifyContent: 'space-between',
-        flex: 1
+        alignItems: 'center',
+        flex: 1,
+    shadowColor: colors.sheridanNavy,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 5,
     },
     sectionInfo: {
         flexDirection: 'column',
@@ -354,21 +542,15 @@ const styles = StyleSheet.create({
     addButton: {
         margin: 5,
         padding: 10,
-        borderRadius: 20,
-        backgroundColor: '#f3f3f3'
+        borderRadius: 40,
+        backgroundColor: colors.sheridanNavyLight,
     },
-    titleContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 15,
-        margin: 15
-    },
-    title: {
-        fontSize: 32,
-        fontWeight: '300',
-        textAlign: 'center'
-    },
+  title: {
+    fontSize: 32,
+    fontWeight: '300',
+    textAlign: 'center',
+    marginBottom: 15
+  },
   container: {
     flex: 1,
     padding: 20,
