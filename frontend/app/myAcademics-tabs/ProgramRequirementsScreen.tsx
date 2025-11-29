@@ -132,11 +132,11 @@ const sortRequirements = (data: ProgramRequirement[]): ProgramRequirement[] => {
   return (
     <SafeAreaView style={styles.container}>
       <CustomBackButton />
-      { loading ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /> </View>
+      { loading ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
       :
-      <>
+      <View>
       <Text style={styles.title}>Program Requirements</Text>
-      <FlatList data={programData} renderItem={renderRequirementItem}/></>
+      <FlatList data={programData} renderItem={renderRequirementItem}/></View>
 }
     </SafeAreaView>
   );
