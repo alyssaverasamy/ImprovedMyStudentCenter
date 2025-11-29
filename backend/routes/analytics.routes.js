@@ -3,7 +3,9 @@ import {
     calculatePredictedGrade,
     calculateDropImpact,
     calculateComprehensiveDropAnalysisAPI,
-    calculateMinimumEffortScenariosAPI
+    calculateMinimumEffortScenariosAPI,
+    calculateAdvancedGradeAPI,
+    calculateAdvancedDropAnalysisAPI
 } from "../controllers/analytics.controllers.js";
 
 const router = express.Router();
@@ -17,5 +19,9 @@ router.post('/:id/calculate-comprehensive-drop-analysis', calculateComprehensive
 
 // Grade targets endpoint
 router.post('/:id/calculate-minimum-effort-scenarios', calculateMinimumEffortScenariosAPI);
+
+// Advanced analytics endpoints
+router.post('/:id/advanced-grade-calculation', calculateAdvancedGradeAPI);
+router.post('/:id/advanced-drop-analysis', calculateAdvancedDropAnalysisAPI);
 
 export { router as analyticsRouter };

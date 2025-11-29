@@ -15,6 +15,7 @@ import {
     loadEvaluations,
     fetchCurrentClasses,
     calculateCurrentGradeAPI,
+    calculateAdvancedGradeAPI,
     CurrentClass,
 } from "../../services/addGradesService";
 import CustomBackButton from "../../components/CustomBackButton";
@@ -23,7 +24,7 @@ export default function ClassAnalyticsScreen() {
     const { studentID } = useUser();
     const [currentClasses, setCurrentClasses] = useState<CurrentClass[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [classGrades, setClassGrades] = useState<{ [key: number]: string }>({});
+    const [classGrades, setClassGrades] = useState<{ [key: number]: any }>({});
 
     const loadData = useCallback(async () => {
         if (!studentID) {
@@ -69,14 +70,14 @@ export default function ClassAnalyticsScreen() {
 
                     if (evaluations.length > 0) {
                         try {
-                            const result = await calculateCurrentGradeAPI(studentID, evaluations);
-                            grades[i] = result.grade;
+                            const result = await calculateAdvancedGradeAPI(studentID, evaluations);
+                            grades[i] = result;
                         } catch (error) {
                             console.error(`Error calculating grade for class ${i}:`, error);
-                            grades[i] = "Error";
+                            grades[i] = { grade: "Error", actualGrade: null, predictedGrade: null, isPredicted: false };
                         }
                     } else {
-                        grades[i] = "No grades";
+                        grades[i] = { grade: "No grades", actualGrade: null, predictedGrade: null, isPredicted: false };
                     }
                 }
 
@@ -132,7 +133,7 @@ export default function ClassAnalyticsScreen() {
             ...currentClass.assignments
         ].filter(Boolean);
 
-        const grade = classGrades[index] || "Loading...";
+        const gradeData = classGrades[index] || { grade: "Loading...", actualGrade: null, predictedGrade: null, isPredicted: false };
 
         // Check if analytics should be enabled
         const hasAllWeights = evaluations.every(evaluation =>
@@ -143,11 +144,32 @@ export default function ClassAnalyticsScreen() {
             <View key={`${currentClass.class.id}-${index}`} style={styles.classItem}>
                 <View style={styles.classHeader}>
                     <View style={styles.classInfo}>
-                        <Text style={styles.courseTitle}>
-                            {currentClass.class.course.id} - {currentClass.class.course.name}
+                        <Text style={styles.courseCode}>
+                            {currentClass.class.course.id}
+                        </Text>
+                        <Text style={styles.courseName}>
+                            {currentClass.class.course.name}
                         </Text>
                     </View>
-                    <Text style={styles.currentGrade}>{grade}</Text>
+                    {gradeData.actualGrade && gradeData.predictedGrade ? (
+                        <View style={styles.gradeDisplay}>
+                            <Text style={styles.actualGrade}>
+                                {gradeData.actualGrade}
+                            </Text>
+                            <Text style={styles.gradeLabel}>Current</Text>
+                            <Text style={styles.predictedGrade}>
+                                {gradeData.predictedGrade}
+                            </Text>
+                            <Text style={styles.predictedLabel}>Predicted</Text>
+                        </View>
+                    ) : (
+                        <Text style={[
+                            styles.currentGrade,
+                            { color: gradeData.isPredicted ? '#02B3CE' : '#BBCD20' }
+                        ]}>
+                            {gradeData.grade}
+                        </Text>
+                    )}
                 </View>
 
                 <View style={styles.buttonContainer}>
@@ -198,7 +220,7 @@ export default function ClassAnalyticsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#fff",
+        backgroundColor: "#f2f2f7",
     },
     header: {
         fontSize: 24,
@@ -206,6 +228,7 @@ const styles = StyleSheet.create({
         textAlign: "center",
         marginBottom: 20,
         marginTop: 8,
+        color: "#0B335E",
     },
     error: {
         color: "red",
@@ -217,14 +240,15 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
     },
     classItem: {
-        backgroundColor: "#f9f9f9",
-        borderRadius: 12,
+        backgroundColor: "#FFFFFF",
+        borderRadius: 16,
         padding: 16,
         marginBottom: 12,
         shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 2,
+        shadowRadius: 2,
+        elevation: 3,
     },
     classHeader: {
         flexDirection: "row",
@@ -236,15 +260,23 @@ const styles = StyleSheet.create({
         flex: 1,
         marginRight: 10,
     },
-    courseTitle: {
+    courseCode: {
         fontSize: 16,
-        fontWeight: "600",
-        color: "#000",
+        fontWeight: "800",
+        color: "#0B335E",
+        marginBottom: 4,
+        letterSpacing: 0.5,
+    },
+    courseName: {
+        fontSize: 18,
+        fontWeight: "700",
+        color: "#0B335E",
+        lineHeight: 22,
     },
     currentGrade: {
         fontSize: 16,
         fontWeight: "bold",
-        color: "#007AFF",
+        color: "#02B3CE",
     },
     buttonContainer: {
         flexDirection: "row",
@@ -252,9 +284,9 @@ const styles = StyleSheet.create({
     },
     addGradesButton: {
         flex: 1,
-        backgroundColor: "#007AFF",
+        backgroundColor: "#02B3CE",
         paddingVertical: 10,
-        borderRadius: 8,
+        borderRadius: 12,
         marginRight: 6,
         alignItems: "center",
     },
@@ -265,9 +297,9 @@ const styles = StyleSheet.create({
     },
     analyticsButton: {
         flex: 1,
-        backgroundColor: "#34C759",
+        backgroundColor: "#BBCD20",
         paddingVertical: 10,
-        borderRadius: 8,
+        borderRadius: 12,
         marginLeft: 6,
         alignItems: "center",
     },
@@ -287,5 +319,35 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: "#999",
         marginTop: 50,
+    },
+    gradeDisplay: {
+        alignItems: 'flex-end',
+    },
+    actualGrade: {
+        fontSize: 20,
+        color: "#02B3CE",
+        fontWeight: "700",
+        textAlign: "right",
+    },
+    gradeLabel: {
+        fontSize: 10,
+        color: "#02B3CE",
+        fontWeight: "600",
+        textAlign: "right",
+        marginBottom: 6,
+        opacity: 0.8,
+    },
+    predictedGrade: {
+        fontSize: 16,
+        color: "#9BB518",
+        fontWeight: "700",
+        textAlign: "right",
+    },
+    predictedLabel: {
+        fontSize: 10,
+        color: "#9BB518",
+        fontWeight: "600",
+        textAlign: "right",
+        opacity: 0.9,
     },
 });

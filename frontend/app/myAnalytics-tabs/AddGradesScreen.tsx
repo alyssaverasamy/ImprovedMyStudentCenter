@@ -168,61 +168,53 @@ export default function AddGradesScreen() {
             <View style={styles.section}>
                 <Text style={styles.sectionHeader}>Exams</Text>
 
-                {/* Midterm Card */}
-                <View style={styles.evaluationCard}>
-                    <View style={styles.evaluationHeader}>
-                        <Text style={styles.evaluationTitle}>{currentClass.midterm.evaluation}</Text>
+                {/* Midterm */}
+                <Text style={styles.assessmentLabel}>{currentClass.midterm.evaluation}</Text>
+                <View style={styles.inputRow}>
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.inputLabel}>Weight (%)</Text>
+                        <TextInput
+                            style={styles.modernInput}
+                            placeholder="0"
+                            keyboardType="numeric"
+                            value={currentClass.midterm.weight}
+                            onChangeText={(text) => handleExamChange("midterm", "weight", text)}
+                        />
                     </View>
-                    <View style={styles.inputRow}>
-                        <View style={styles.inputGroup}>
-                            <Text style={styles.inputLabel}>Weight (%)</Text>
-                            <TextInput
-                                style={styles.modernInput}
-                                placeholder="0"
-                                keyboardType="numeric"
-                                value={currentClass.midterm.weight}
-                                onChangeText={(text) => handleExamChange("midterm", "weight", text)}
-                            />
-                        </View>
-                        <View style={styles.inputGroup}>
-                            <Text style={styles.inputLabel}>Grade (Optional)</Text>
-                            <TextInput
-                                style={styles.modernInput}
-                                placeholder="0"
-                                keyboardType="numeric"
-                                value={currentClass.midterm.grade}
-                                onChangeText={(text) => handleExamChange("midterm", "grade", text)}
-                            />
-                        </View>
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.inputLabel}>Grade (Optional)</Text>
+                        <TextInput
+                            style={styles.modernInput}
+                            placeholder="0"
+                            keyboardType="numeric"
+                            value={currentClass.midterm.grade}
+                            onChangeText={(text) => handleExamChange("midterm", "grade", text)}
+                        />
                     </View>
                 </View>
 
-                {/* Final Card */}
-                <View style={styles.evaluationCard}>
-                    <View style={styles.evaluationHeader}>
-                        <Text style={styles.evaluationTitle}>{currentClass.final.evaluation}</Text>
+                {/* Final */}
+                <Text style={styles.assessmentLabel}>{currentClass.final.evaluation}</Text>
+                <View style={styles.inputRow}>
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.inputLabel}>Weight (%)</Text>
+                        <TextInput
+                            style={styles.modernInput}
+                            placeholder="0"
+                            keyboardType="numeric"
+                            value={currentClass.final.weight}
+                            onChangeText={(text) => handleExamChange("final", "weight", text)}
+                        />
                     </View>
-                    <View style={styles.inputRow}>
-                        <View style={styles.inputGroup}>
-                            <Text style={styles.inputLabel}>Weight (%)</Text>
-                            <TextInput
-                                style={styles.modernInput}
-                                placeholder="0"
-                                keyboardType="numeric"
-                                value={currentClass.final.weight}
-                                onChangeText={(text) => handleExamChange("final", "weight", text)}
-                            />
-                        </View>
-                        <View style={styles.inputGroup}>
-                            <Text style={styles.inputLabel}>Grade (Optional)</Text>
-                            <TextInput
-                                style={styles.modernInput}
-                                placeholder="0"
-                                keyboardType="numeric"
-                                value={currentClass.final.grade}
-                                onChangeText={(text) => handleExamChange("final", "grade", text)}
-                            />
-                        </View>
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.inputLabel}>Grade (Optional)</Text>
+                        <TextInput
+                            style={styles.modernInput}
+                            placeholder="0"
+                            keyboardType="numeric"
+                            value={currentClass.final.grade}
+                            onChangeText={(text) => handleExamChange("final", "grade", text)}
+                        />
                     </View>
                 </View>
             </View>
@@ -239,9 +231,9 @@ export default function AddGradesScreen() {
                 </Text>
 
                 {currentClass[type].map((item, index) => (
-                    <View key={`${item.evaluation}-${index}`} style={styles.evaluationCard}>
-                        <View style={styles.evaluationHeader}>
-                            <Text style={styles.evaluationTitle}>{item.evaluation}</Text>
+                    <View key={`${item.evaluation}-${index}`}>
+                        <View style={styles.assessmentRow}>
+                            <Text style={styles.assessmentLabel}>{item.evaluation}</Text>
                             <Pressable
                                 onPress={() => handleRemoveEvaluation(type, index)}
                                 style={styles.deleteButton}
@@ -290,8 +282,8 @@ export default function AddGradesScreen() {
         return (
             <SafeAreaView style={styles.container}>
                 <CustomBackButton text="Class Analytics" />
-                <View style={styles.compactHeader}>
-                    <Text style={styles.headerTitle}>Add Grades</Text>
+                <View style={styles.streamlinedHeader}>
+                    <Text style={styles.courseName}>Add Grades</Text>
                     {error && <Text style={styles.error}>{error}</Text>}
                     <Text style={styles.noClasses}>Loading class data...</Text>
                 </View>
@@ -303,13 +295,14 @@ export default function AddGradesScreen() {
         <SafeAreaView style={styles.container}>
             <CustomBackButton text="Class Analytics" />
 
-            {/* Compact Header with Course Info */}
-            <View style={styles.compactHeader}>
-                <Text style={styles.headerTitle}>Add Grades: <Text style={styles.courseCode}>{currentClass.class.course.id}</Text></Text>
-                <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
+            {/* Streamlined Header */}
+            <View style={styles.streamlinedHeader}>
+                <Text style={styles.headerTitle}>Add Grades</Text>
                 <Text style={styles.inputInstructions}>
                     Enter weights and grades for your evaluations
                 </Text>
+                <Text style={styles.courseCode}>{currentClass.class.course.id}</Text>
+                <Text style={styles.courseName}>{currentClass.class.course.name}</Text>
                 {weightValidation && (
                     <View style={[
                         styles.weightValidationContainer,
@@ -338,47 +331,43 @@ export default function AddGradesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f8fafc",
+        backgroundColor: "#f2f2f7",
     },
-    compactHeader: {
-        backgroundColor: "#ffffff",
-        borderRadius: 16,
-        padding: 16,
-        marginHorizontal: 16,
-        marginBottom: 8,
+    streamlinedHeader: {
+        paddingHorizontal: 16,
+        marginBottom: 16,
         marginTop: 8,
-        shadowColor: "#000",
-        shadowOpacity: 0.08,
-        shadowRadius: 12,
-        elevation: 4,
-        borderWidth: 1,
-        borderColor: "#e2e8f0",
     },
     headerTitle: {
-        fontSize: 22,
+        fontSize: 24,
         fontWeight: "bold",
-        color: "#1e293b",
+        color: "#0B335E",
         marginBottom: 8,
+        textAlign: "center",
     },
     inputContainer: {
         flex: 1,
         paddingHorizontal: 0,
     },
     courseCode: {
-        fontSize: 18,
-        fontWeight: "700",
-        color: "#3b82f6",
+        fontSize: 16,
+        fontWeight: "800",
+        color: "#0B335E",
+        letterSpacing: 0.5,
+        textAlign: "center",
     },
     courseName: {
-        fontSize: 16,
-        color: "#64748b",
-        marginBottom: 8,
-        fontWeight: "500",
+        fontSize: 18,
+        fontWeight: "700",
+        color: "#0B335E",
+        lineHeight: 22,
+        textAlign: "center",
     },
     inputInstructions: {
         fontSize: 14,
         color: "#64748b",
-        fontStyle: "italic",
+        textAlign: "center",
+        marginBottom: 12,
     },
     noClasses: {
         marginTop: 20,
@@ -429,12 +418,12 @@ const styles = StyleSheet.create({
         color: "#1f2937",
     },
     addButton: {
-        backgroundColor: "#3b82f6",
+        backgroundColor: "#02B3CE",
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 10,
         alignItems: "center",
-        marginTop: 8,
+        marginTop: 16,
         shadowColor: "#3b82f6",
         shadowOpacity: 0.25,
         shadowRadius: 8,
@@ -447,10 +436,10 @@ const styles = StyleSheet.create({
         letterSpacing: 0.5,
     },
     evaluationCard: {
-        backgroundColor: "#f8fafc",
-        borderRadius: 12,
-        padding: 12,
-        marginBottom: 6,
+        backgroundColor: "#f2f2f7",
+        borderRadius: 8,
+        padding: 10,
+        marginBottom: 4,
         marginHorizontal: 0,
         borderWidth: 1,
         borderColor: "#e2e8f0",
@@ -470,6 +459,20 @@ const styles = StyleSheet.create({
         fontWeight: "600",
         color: "#1e293b",
         flex: 1,
+    },
+    assessmentLabel: {
+        fontSize: 16,
+        fontWeight: "700",
+        color: "#0B335E",
+        marginBottom: 8,
+        marginTop: 12,
+    },
+    assessmentRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 8,
+        marginTop: 12,
     },
     deleteButton: {
         padding: 8,

@@ -38,9 +38,6 @@ export default function DropAnalysisCard({ comprehensiveAnalysis }: DropAnalysis
         ]}>
           Recommendation: {comprehensiveAnalysis.decision}
         </Text>
-        <Text style={styles.confidenceText}>
-          Confidence: {comprehensiveAnalysis.confidence.toFixed(0)}%
-        </Text>
       </View>
 
       <View style={styles.factorsContainer}>
@@ -144,12 +141,6 @@ const styles = StyleSheet.create({
   decisionText: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  confidenceText: {
-    fontSize: 16,
-    color: '#64748b',
-    fontWeight: '600',
   },
   factorsContainer: {
     backgroundColor: '#fafafa',
