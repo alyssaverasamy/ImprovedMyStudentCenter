@@ -99,6 +99,13 @@ export type MinimumEffortAnalysis = {
     remainingEvaluations: Evaluation[];
 };
 
+// Simple scenario result for "what if" calculations
+export type SimpleScenarioResult = {
+    grade: string;
+    isComplete: boolean;
+    message?: string;
+};
+
 
 
 // Generate storage key for AsyncStorage
@@ -187,7 +194,7 @@ export const saveEvaluations = async (studentID: string, updatedClasses: Current
 };
 
 
-// Backend API call for grade calculation
+// Backend API call for grade calculation (basic)
 export const calculateCurrentGradeAPI = async (
     studentID: string,
     evaluations: Evaluation[]
@@ -223,6 +230,37 @@ export const calculateCurrentGradeAPI = async (
     }
 };
 
+// Advanced Bayesian grade calculation with full analytics
+export const calculateAdvancedGradeAPI = async (
+    studentID: string,
+    evaluations: Evaluation[]
+): Promise<{
+    grade: string;
+    isPredicted: boolean;
+    confidence: number;
+    trustworthiness: number;
+    bayesianAnalysis: any;
+    monteCarloAnalysis: any;
+    trustworthinessAnalysis: any;
+    riskAssessment: any;
+    method: string;
+}> => {
+    try {
+        const response = await Axios.post(`${api}/analytics/${studentID}/advanced-grade-calculation`, {
+            evaluations
+        });
+
+        if (response.status === 200) {
+            return response.data;
+        } else {
+            throw new Error(`API returned status ${response.status}`);
+        }
+    } catch (error) {
+        console.error("Error calling advanced analytics API:", error);
+        throw error;
+    }
+};
+
 // Calculate drop class impact using backend API
 export const calculateDropClassImpactAPI = async (
     studentID: string,
@@ -250,7 +288,7 @@ export const calculateDropClassImpactAPI = async (
     }
 };
 
-// Calculate comprehensive drop analysis using backend API
+// Calculate comprehensive drop analysis using backend API (basic)
 export const calculateComprehensiveDropAnalysisAPI = async (
     studentID: string,
     currentClasses: CurrentClass[],
@@ -279,6 +317,34 @@ export const calculateComprehensiveDropAnalysisAPI = async (
     }
 };
 
+// Advanced TOPSIS drop analysis with multi-criteria decision analysis
+export const calculateAdvancedDropAnalysisAPI = async (
+    studentID: string,
+    currentClasses: CurrentClass[],
+    targetClassIndex: number
+): Promise<{
+    recommendation: string;
+    confidence: number;
+    topsisAnalysis: any;
+    currentGradeAnalysis: any;
+    method: string;
+}> => {
+    try {
+        const response = await Axios.post(`${api}/analytics/${studentID}/advanced-drop-analysis`, {
+            currentClasses,
+            targetClassIndex
+        });
+        if (response.status === 200) {
+            return response.data;
+        } else {
+            throw new Error(`API returned status ${response.status}`);
+        }
+    } catch (error) {
+        console.error("Error calling advanced drop analysis API:", error);
+        throw error;
+    }
+};
+
 // Calculate minimum effort scenarios using backend API
 export const calculateMinimumEffortScenariosAPI = async (
     studentID: string,
@@ -302,6 +368,63 @@ export const calculateMinimumEffortScenariosAPI = async (
         console.error("Error calling minimum effort scenarios API:", error);
         throw error;
     }
+};
+
+// Simple weighted average calculation for "what if" scenarios
+export const calculateSimpleScenario = (evaluations: Evaluation[]): SimpleScenarioResult => {
+    // Filter evaluations with valid grades and weights
+    const validEvaluations = evaluations.filter(e =>
+        e.grade && e.grade.trim() !== "" && !isNaN(parseFloat(e.grade)) &&
+        e.weight && e.weight.trim() !== "" && !isNaN(parseFloat(e.weight))
+    );
+
+    if (validEvaluations.length === 0) {
+        return {
+            grade: "No grades",
+            isComplete: false,
+            message: "No valid evaluations specified"
+        };
+    }
+
+    // Calculate total weight
+    const totalWeight = validEvaluations.reduce((sum, evaluation) => {
+        return sum + parseFloat(evaluation.weight);
+    }, 0);
+
+    if (totalWeight === 0) {
+        return {
+            grade: "No weights",
+            isComplete: false,
+            message: "No weights specified"
+        };
+    }
+
+    // Calculate weighted average
+    const weightedSum = validEvaluations.reduce((sum, evaluation) => {
+        const grade = parseFloat(evaluation.grade);
+        const weight = parseFloat(evaluation.weight);
+        return sum + (grade * weight / 100);
+    }, 0);
+
+    const finalGrade = (weightedSum / totalWeight) * 100;
+
+    // Check if all evaluations have grades (complete scenario)
+    const allEvaluationsWithWeights = evaluations.filter(e =>
+        e.weight && e.weight.trim() !== "" && !isNaN(parseFloat(e.weight))
+    );
+    const allHaveGrades = allEvaluationsWithWeights.every(e =>
+        e.grade && e.grade.trim() !== "" && !isNaN(parseFloat(e.grade))
+    );
+
+    const expectedTotalWeight = allEvaluationsWithWeights.reduce((sum, evaluation) => {
+        return sum + parseFloat(evaluation.weight);
+    }, 0);
+
+    return {
+        grade: `${finalGrade.toFixed(1)}%`,
+        isComplete: allHaveGrades && Math.abs(expectedTotalWeight - 100) < 0.01,
+        message: allHaveGrades ? "Complete scenario" : `Partial scenario (${totalWeight}% weighted)`
+    };
 };
 
 

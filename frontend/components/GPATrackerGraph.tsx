@@ -75,7 +75,7 @@ export default function GPATrackerGraph({
         <VictoryChart
           theme={VictoryTheme.material}
           height={350}
-          padding={{ left: 60, top: 40, right: 20, bottom: 100 }}
+          padding={{ left: 50, top: 40, right: 30, bottom: 80 }}
           domain={{ y: [yMin, yMax] }}
         >
           {/* Shaded green zone above 2.5 GPA */}
@@ -140,7 +140,7 @@ export default function GPATrackerGraph({
           <VictoryLine
             data={actualData}
             style={{
-              data: { stroke: "#3b82f6", strokeWidth: 3 },
+              data: { stroke: "#02B3CE", strokeWidth: 3 },
             }}
           />
 
@@ -149,7 +149,7 @@ export default function GPATrackerGraph({
             <VictoryLine
               data={[actualData[actualData.length - 1], ...projectedData]}
               style={{
-                data: { stroke: "#3b82f6", strokeWidth: 3, strokeDasharray: "8,4" },
+                data: { stroke: "#BBCD20", strokeWidth: 3, strokeDasharray: "8,4" },
               }}
             />
           )}
@@ -159,7 +159,7 @@ export default function GPATrackerGraph({
             data={combinedData}
             size={7}
             style={{
-              data: { fill: "#3b82f6", stroke: "#ffffff", strokeWidth: 2, cursor: "pointer" },
+              data: { fill: "#02B3CE", stroke: "#ffffff", strokeWidth: 2, cursor: "pointer" },
             }}
             events={[{
               target: "data",
@@ -183,11 +183,11 @@ export default function GPATrackerGraph({
       {projectedData.length > 0 && (
         <View style={styles.legend}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendLine, { backgroundColor: "#3b82f6" }]} />
+            <View style={[styles.legendLine, { backgroundColor: "#02B3CE" }]} />
             <Text style={styles.legendText}>Historical Performance</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendLine, { backgroundColor: "#8b5cf6", opacity: 0.8 }]} />
+            <View style={[styles.legendLine, { backgroundColor: "#BBCD20" }]} />
             <Text style={styles.legendText}>Goal Projection</Text>
           </View>
         </View>
@@ -245,7 +245,7 @@ export default function GPATrackerGraph({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "transparent",
-    marginBottom: 20,
+    marginBottom: 8,
   },
   emptyState: {
     padding: 40,
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingBottom: 8,
     gap: 20,
   },
   legendItem: {
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#1f2937",
+    color: "#0B335E",
   },
   closeButton: {
     padding: 8,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   projectedBadge: {
-    backgroundColor: "#f3e8ff",
+    backgroundColor: "#f6ffed",
     borderRadius: 6,
     padding: 8,
     marginTop: 8,
@@ -349,11 +349,11 @@ const styles = StyleSheet.create({
   },
   projectedText: {
     fontSize: 12,
-    color: "#7c3aed",
+    color: "#BBCD20",
     fontWeight: "600",
   },
   actualBadge: {
-    backgroundColor: "#eff6ff",
+    backgroundColor: "#e6f7ff",
     borderRadius: 6,
     padding: 8,
     marginTop: 8,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   actualText: {
     fontSize: 12,
-    color: "#2563eb",
+    color: "#02B3CE",
     fontWeight: "600",
   },
 });

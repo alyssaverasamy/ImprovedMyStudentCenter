@@ -100,69 +100,65 @@ export default function GPATrackerScreen() {
 
             {error && <Text style={styles.error}>{error}</Text>}
 
-            <View style={styles.goalContainer}>
-                <Text style={styles.goalTitle}>Set Your Graduation GPA Goal</Text>
-                <Text style={styles.goalSubtitle}>Track your progress towards your target (0.0 - 4.0)</Text>
-                <View style={styles.inputRow}>
-                    <TextInput
-                        style={styles.goalInput}
-                        keyboardType="numeric"
-                        placeholder="3.8"
-                        value={goalGPA}
-                        onChangeText={handleGPAChange}
-                        maxLength={3}
-                    />
-                    <Text style={styles.inputLabel}>GPA</Text>
-                </View>
-                {goalGPA && parseFloat(goalGPA) > 0 && gpaData.length > 0 && (
-                    <View style={styles.goalFeedbackContainer}>
-                        <Text style={[
-                            styles.goalFeedback,
-                            {
-                                color: parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
-                                    ? "#059669" // Green for achievable/improvement
-                                    : "#dc2626" // Red for decline
-                            }
-                        ]}>
-                            {parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
-                                ? `Projecting improvement to ${goalGPA} GPA`
-                                : `Showing decline scenario to ${goalGPA} GPA`
-                            }
-                        </Text>
-                        <Text style={styles.goalDifference}>
-                            {parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
-                                ? `+${(parseFloat(goalGPA) - gpaData[gpaData.length - 1].cumulative_gpa).toFixed(2)} point increase`
-                                : `${(parseFloat(goalGPA) - gpaData[gpaData.length - 1].cumulative_gpa).toFixed(2)} point decrease`
-                            }
-                        </Text>
-                    </View>
-                )}
-            </View>
-
             {error ? (
                 <View style={styles.errorContainer}>
                     <Text style={styles.errorText}>{error}</Text>
                 </View>
             ) : gpaData.length > 0 ? (
                 <View>
-                    <GPATrackerGraph gpaData={gpaData} extrapolatedData={extrapolatedData} />
+                    {/* Graph with title - moved to top */}
+                    <View style={styles.graphContainer}>
+                        <Text style={styles.graphTitle}>GPA Performance Over Time</Text>
+                        <GPATrackerGraph gpaData={gpaData} extrapolatedData={extrapolatedData} />
+                    </View>
 
-                    {/* Summary Stats */}
+                    {/* Summary Stats - moved under graph */}
                     <View style={styles.statsContainer}>
-                        <View style={styles.statItem}>
+                        <View style={styles.statCard}>
                             <Text style={styles.statValue}>{gpaData[gpaData.length - 1]?.cumulative_gpa.toFixed(2)}</Text>
                             <Text style={styles.statLabel}>Current GPA</Text>
                         </View>
-                        <View style={styles.statItem}>
+                        <View style={styles.statCard}>
                             <Text style={styles.statValue}>{gpaData.length}</Text>
                             <Text style={styles.statLabel}>Terms Completed</Text>
                         </View>
-                        {goalGPA && (
-                            <View style={styles.statItem}>
-                                <Text style={[styles.statValue, { color: parseFloat(goalGPA) > gpaData[gpaData.length - 1]?.cumulative_gpa ? "#ef4444" : "#22c55e" }]}>
-                                    {goalGPA}
+                    </View>
+
+                    {/* Goal input at bottom */}
+                    <View style={styles.goalContainer}>
+                        <Text style={styles.goalTitle}>Set Your Graduation GPA Goal</Text>
+                        <View style={styles.goalInputContainer}>
+                            <TextInput
+                                style={styles.goalInput}
+                                keyboardType="numeric"
+                                placeholder="3.8"
+                                value={goalGPA}
+                                onChangeText={handleGPAChange}
+                                maxLength={3}
+                            />
+                            <Text style={styles.inputLabel}>GPA Target (0.0 - 4.0)</Text>
+                        </View>
+                        {goalGPA && parseFloat(goalGPA) > 0 && gpaData.length > 0 && (
+                            <View style={styles.goalFeedbackContainer}>
+                                <Text style={[
+                                    styles.goalFeedback,
+                                    {
+                                        color: parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
+                                            ? "#059669" // Green for achievable/improvement
+                                            : "#dc2626" // Red for decline
+                                    }
+                                ]}>
+                                    {parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
+                                        ? `Projecting improvement to ${goalGPA} GPA`
+                                        : `Showing decline scenario to ${goalGPA} GPA`
+                                    }
                                 </Text>
-                                <Text style={styles.statLabel}>Target GPA</Text>
+                                <Text style={styles.goalDifference}>
+                                    {parseFloat(goalGPA) >= gpaData[gpaData.length - 1].cumulative_gpa
+                                        ? `+${(parseFloat(goalGPA) - gpaData[gpaData.length - 1].cumulative_gpa).toFixed(2)} point increase`
+                                        : `${(parseFloat(goalGPA) - gpaData[gpaData.length - 1].cumulative_gpa).toFixed(2)} point decrease`
+                                    }
+                                </Text>
                             </View>
                         )}
                     </View>
@@ -180,64 +176,57 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 20,
-        backgroundColor: "#fff",
+        backgroundColor: "#f2f2f7",
     },
     title: {
-        fontSize: 24,
-        fontWeight: "bold",
-        color: "#1f2937",
+        fontSize: 28,
+        fontWeight: "800",
+        color: "#0B335E",
         textAlign: "center",
-        marginBottom: 16,
+        marginBottom: 20,
         marginTop: 8,
     },
     goalContainer: {
-        backgroundColor: "#f8fafc",
-        borderRadius: 8,
+        backgroundColor: "transparent",
+        borderRadius: 16,
         padding: 16,
         marginBottom: 16,
-        borderWidth: 1,
-        borderColor: "#e2e8f0",
+        alignItems: "center",
     },
     goalTitle: {
         fontSize: 18,
         fontWeight: "bold",
-        color: "#1f2937",
-        marginBottom: 4,
+        color: "#0B335E",
+        marginBottom: 12,
+        textAlign: "center",
     },
-    goalSubtitle: {
-        fontSize: 14,
-        color: "#6b7280",
-        marginBottom: 16,
-    },
-    inputRow: {
-        flexDirection: "row",
+    goalInputContainer: {
         alignItems: "center",
-        gap: 12,
+        gap: 8,
     },
     goalInput: {
         borderWidth: 2,
         borderColor: "#e5e7eb",
-        borderRadius: 8,
+        borderRadius: 10,
         padding: 12,
         fontSize: 18,
         fontWeight: "600",
-        backgroundColor: "#f9fafb",
+        backgroundColor: "#ffffff",
         textAlign: "center",
         width: 80,
-        color: "#1f2937",
+        color: "#0B335E",
+        marginBottom: 8,
     },
     inputLabel: {
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: "500",
         color: "#6b7280",
     },
     goalFeedbackContainer: {
         marginTop: 16,
         padding: 12,
-        backgroundColor: "#f8fafc",
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: "#e2e8f0",
+        backgroundColor: "rgba(248, 250, 252, 0.6)",
+        borderRadius: 12,
     },
     goalFeedback: {
         fontSize: 14,
@@ -250,22 +239,38 @@ const styles = StyleSheet.create({
         fontWeight: "500",
     },
     statsContainer: {
-        backgroundColor: "#f8fafc",
-        borderRadius: 8,
-        padding: 16,
-        marginTop: 16,
         flexDirection: "row",
-        justifyContent: "space-around",
-        borderWidth: 1,
-        borderColor: "#e2e8f0",
+        justifyContent: "center",
+        gap: 20,
+        marginBottom: 12,
+        paddingHorizontal: 16,
     },
-    statItem: {
+    graphContainer: {
+        marginBottom: 16,
+    },
+    graphTitle: {
+        fontSize: 20,
+        fontWeight: "bold",
+        color: "#0B335E",
+        textAlign: "center",
+        marginBottom: 8,
+    },
+    statCard: {
+        backgroundColor: "rgba(255, 255, 255, 0.8)",
+        borderRadius: 12,
+        padding: 16,
         alignItems: "center",
+        minWidth: 120,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 2,
     },
     statValue: {
         fontSize: 24,
         fontWeight: "bold",
-        color: "#3b82f6",
+        color: "#02B3CE",
         marginBottom: 4,
     },
     statLabel: {
@@ -289,15 +294,15 @@ const styles = StyleSheet.create({
         fontWeight: "500",
     },
     loadingContainer: {
-        backgroundColor: "#fff",
-        borderRadius: 12,
+        backgroundColor: "#ffffff",
+        borderRadius: 16,
         padding: 40,
         marginVertical: 20,
         alignItems: "center",
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
-        shadowRadius: 4,
+        shadowRadius: 8,
         elevation: 3,
     },
     loadingText: {

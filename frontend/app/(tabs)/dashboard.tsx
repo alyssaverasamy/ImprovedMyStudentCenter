@@ -10,7 +10,7 @@ import {
   Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Link, Href } from "expo-router";
+import { Link, Href, router } from "expo-router";
 import { Card } from "@/interfaces/Card.interface";
 import { useUser } from "@/services/UserContext";
 import { useEffect, useState } from "react";
@@ -381,7 +381,10 @@ export default function DashboardScreen() {
       <Animated.View style={[styles.header, { height: headerHeight }]}>
         <View style={styles.headerContent}>
           <Text style={styles.greeting}>Hi, {firstName || "Student"} 👋</Text>
-          <TouchableOpacity style={styles.profileButton}>
+          <TouchableOpacity
+            style={styles.profileButton}
+            onPress={() => router.push('/ProfileScreen')}
+          >
             <Image
               source={require('../../assets/images/bruin.png')}
               style={styles.profileImage}

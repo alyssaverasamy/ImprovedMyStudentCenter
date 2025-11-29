@@ -184,7 +184,7 @@ getCurrentEnrollments();
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton />
+            <CustomBackButton text="Course Enrollment" />
 
             <Text style={styles.title}>Swap a Class</Text>
             <FlatList data={enrollmentData}

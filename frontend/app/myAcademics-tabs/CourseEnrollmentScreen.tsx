@@ -18,7 +18,7 @@ export default function CourseEnrollmentScreen() {
   return (
     
     <SafeAreaView style={styles.container}>
-      <CustomBackButton />
+      <CustomBackButton text="Dashboard" />
         <Text style={styles.title}>Course Enrollment</Text>
         <View style={styles.cardsContainer}>
             {cards.map((card, index) => (

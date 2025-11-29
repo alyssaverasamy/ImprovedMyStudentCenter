@@ -27,19 +27,22 @@ export default function CustomBackButton({ text }: CustomBackButtonProps) {
 
 const styles = StyleSheet.create({
   backButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 20,
-    backgroundColor: '#f3f6ff',
-    borderWidth: 1,
-    borderColor: '#333',
+    backgroundColor: '#0B335E',
     alignSelf: 'flex-start',
     marginLeft: 16,
     marginBottom: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
   backText: {
-    color: '#333',
+    color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });
