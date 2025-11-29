@@ -19,6 +19,7 @@ import { Overlay } from "react-native-elements";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { ClassBlock, Section } from "@/interfaces/ClassBlock.interface";
 import CustomBackButton from "@/components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
 
 export default function SwapClassBlockScreen() {
@@ -120,7 +121,7 @@ export default function SwapClassBlockScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      <CustomBackButton text="Course Enrollment" />
+      <CustomBackButton/>
 
       <Text style={styles.title}>Available Class Blocks</Text>
       <FlatList data={blocks} renderItem={renderClassBlockItem}></FlatList>
@@ -193,9 +194,7 @@ const styles = StyleSheet.create({
     },
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: "#f3f3f3",
-    margin: 0,
+    backgroundColor: colors.backgroundLightGrey,
   },
   backButton: {
     flexDirection: "row",

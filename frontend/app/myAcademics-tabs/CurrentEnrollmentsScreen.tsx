@@ -9,6 +9,7 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
+  ActivityIndicator,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -50,12 +51,15 @@ export default function CurrentEnrollmentsScreen() {
   // State to hold grouped class history data
   const [sections, setSections] = useState<Enrollment[]>([]);
 
+  const [loading, setLoading] = useState(true);
+
   const getCurrentEnrollments = async () => {
     if (!studentID) {
       console.error("Student ID is missing");
       return;
     }
     try {
+      setLoading(true);
       const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
 
       console.log("Fetched enrollment Data:", response.data.data);
@@ -71,6 +75,7 @@ export default function CurrentEnrollmentsScreen() {
         })
       }
       setSections(sectionItems);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching enrollment data:", error);
     }
@@ -98,7 +103,7 @@ export default function CurrentEnrollmentsScreen() {
   const renderTimeItem = ({
     item,
   }: { item: ClassTimes; }) => {
-    return <Text style={styles.lightText}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+    return <Text style={styles.timeText}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
   };
 
 
@@ -127,14 +132,14 @@ export default function CurrentEnrollmentsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <CustomBackButton text="Course Enrollment" />
-
-      <Text style={styles.title}>Current Enrollments</Text>
-      <FlatList
-        data={sections}
-        renderItem={renderClassItem}
-      />
-
+      <CustomBackButton/>
+      { loading
+                ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+                :
+      <><Text style={styles.title}>Current Enrollments</Text><FlatList
+          data={sections}
+          renderItem={renderClassItem} /></>
+      }
     </SafeAreaView>
   );
 }
@@ -142,9 +147,7 @@ export default function CurrentEnrollmentsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: colors.backgroundLightBlue,
-    margin: 0,
+    backgroundColor: colors.backgroundLightGrey,
   },
     accentLine: {
     width: 4,
@@ -154,15 +157,16 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '300',
+    fontSize: 28,
+    fontWeight: 'bold',
     textAlign: 'center',
-    margin: 15
+    margin: 15,
+    color: colors.sheridanNavy,
   },
 
   classItem: {
     marginBottom: 15,
-    marginHorizontal: 15,
+    marginHorizontal: 10,
     padding: 20,
     borderRadius: 30,
     backgroundColor: "#fff",
@@ -183,14 +187,33 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
   },
-  courseName: {
-    fontSize: 16,
-    marginTop: 5,
+    courseName: {
+    fontSize: 18, 
+    fontWeight: '600', 
+    color: colors.sheridanNavy
   },
   courseCode: {
-    fontSize: 14,
+    fontSize: 16, 
+    fontWeight: '500', 
+    color: colors.sheridanBlue,
   },
+
+      timeText: {
+    fontSize: 14,
+    fontWeight: '400',
+    color: colors.darkGrey,
+  },
+
   lightText: {
     color: '#666'
-  }
+  },
+      spinner: {
+        flex: 1,
+        alignSelf: "center",
+    },
+    spinnerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems:'center'
+    },
 });

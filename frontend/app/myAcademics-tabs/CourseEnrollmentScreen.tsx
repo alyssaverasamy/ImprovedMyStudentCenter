@@ -18,7 +18,7 @@ export default function CourseEnrollmentScreen() {
   return (
     
     <SafeAreaView style={styles.container}>
-      <CustomBackButton text="Dashboard" />
+      <CustomBackButton/>
         <Text style={styles.title}>Course Enrollment</Text>
         <View style={styles.cardsContainer}>
             {cards.map((card, index) => (
@@ -55,30 +55,28 @@ export default function CourseEnrollmentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.backgroundLightBlue,
-    padding: 16,
-    marginHorizontal: 12,
+    backgroundColor: colors.backgroundLightGrey,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '300',
+    fontSize: 28,
+    fontWeight: 'bold',
     textAlign: 'center',
-    margin: 15
+    margin: 15,
+    color: colors.sheridanNavy,
   },
   cardsContainer: {
     flex: 1,
-    marginHorizontal: 8,
+    marginHorizontal: 10,
   },
   card: {
-    borderRadius: 18,
+    borderRadius: 20,
     marginBottom: 16,
-    shadowColor: colors.sheridanNavy,
+    shadowColor: colors.sheridanNavyLight,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 5,
-    paddingVertical: 30,
-    paddingHorizontal: 16,
+    padding: 20,
     backgroundColor: colors.white
   },
   cardContent: {
@@ -93,13 +91,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontSize: 20,
+    fontWeight: '700',
     color: colors.sheridanBlue,
   },
   cardDescription: {
-    marginTop: 6,
-    fontSize: 14,
+    marginTop: 3,
+    fontSize: 15,
+    fontWeight: '400',
     color: colors.darkGrey
   },
 });

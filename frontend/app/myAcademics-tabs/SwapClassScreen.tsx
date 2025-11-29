@@ -10,6 +10,7 @@ import {
     TouchableOpacity,
     FlatList,
     Alert,
+    ActivityIndicator,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -52,6 +53,8 @@ export default function SwapClassScreen() {
 
     const [selectedClassAdd, setSelectedClassAdd] = useState<CartItem>();
 
+    const [loading, setLoading] = useState(true);
+
     const [cart, setCart] = useState<CartItem[]>([]);
 
     const toggleCartOverlay = () => {
@@ -77,6 +80,7 @@ export default function SwapClassScreen() {
             return;
         }
         try {
+            setLoading(true);
             const response = await Axios.get(`${api}/student/${studentID}/enrollment`, {
                 params: { student_id: studentID }, // Pass student_id as a query parameter
             });
@@ -84,6 +88,7 @@ export default function SwapClassScreen() {
             console.log("fetched enrollment data:", response.data.data);
 
             setEnrollmentData(response.data.data);
+            setLoading(false);
         } catch (error) {
             console.error("error fetching enrollment data:", error);
         }
@@ -91,6 +96,7 @@ export default function SwapClassScreen() {
 
     useEffect(() => {
         if (isVisible) {
+            
 getCurrentEnrollments();
         getEnrollmentCart();
         }
@@ -105,6 +111,7 @@ getCurrentEnrollments();
       return;
     }
     try {
+        setLoading(true);
       const response = await Axios.get(`${api}/student/${studentID}/cart`);
 
       console.log("Fetched enrollment Data:", response.data.data);
@@ -128,6 +135,7 @@ getCurrentEnrollments();
         })
       }
       setCart(cartItems);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching enrollment data:", error);
     }
@@ -184,55 +192,53 @@ getCurrentEnrollments();
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton text="Course Enrollment" />
+            <CustomBackButton />
+            { loading
+                ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+                :
+            <><Text style={styles.title}>Swap a Class</Text><FlatList data={enrollmentData}
+                    renderItem={renderClassDropItem} /><Overlay style={styles.overlay} isVisible={visibleConfirm} onBackdropPress={toggleConfirmOverlay}>
+                        <View>
+                            <Text style={styles.overlayTitle}>drop {selectedClassDrop?.section.class.course.id} - {selectedClassDrop?.section.class.course.name} and enroll in {selectedClassAdd?.courseCode} - {selectedClassAdd?.courseName}?</Text>
+                            <TouchableOpacity onPress={async () => {
 
-            <Text style={styles.title}>Swap a Class</Text>
-            <FlatList data={enrollmentData}
-                renderItem={renderClassDropItem}
-            />
-            <Overlay style={styles.overlay} isVisible={visibleConfirm} onBackdropPress={toggleConfirmOverlay}>
-                <View>
-                    <Text style={styles.overlayTitle}>drop {selectedClassDrop?.section.class.course.id} - {selectedClassDrop?.section.class.course.name} and enroll in {selectedClassAdd?.courseCode} - {selectedClassAdd?.courseName}?</Text>
-                    <TouchableOpacity onPress={async () => {
-                        
-                        const dropResponse = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
-                            data: {
-                                section_id: selectedClassDrop?.section.id,
-                                class_id: selectedClassDrop?.section.class.id
-                            }
-                        });
+                                const dropResponse = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
+                                    data: {
+                                        section_id: selectedClassDrop?.section.id,
+                                        class_id: selectedClassDrop?.section.class.id
+                                    }
+                                });
 
-                        const enrollResponse = await Axios.post(`${api}/student/${studentID}/enrollment`, 
-                            {
-                                section_id: selectedClassAdd?.sectionID,
-                                class_id: selectedClassAdd?.classID
-                            }
-                        );
-                        
-                        console.log("drop: ", dropResponse);
-                        console.log("enroll: ", enrollResponse);
-                        toggleConfirmOverlay();
-                        showAlert();
-                        //refreshes the list of enrollments
-                        getCurrentEnrollments();
-                    }} style={styles.overlayButtonConfirm}>
-                        <Text style={styles.overlayButtonConfirmText}>swap classes</Text></TouchableOpacity>
-                    <TouchableOpacity onPress={() => toggleConfirmOverlay()} style={styles.overlayButtonCancel}>
-                        <Text style={styles.overlayButtonCancelText}>cancel</Text>
-                    </TouchableOpacity>
+                                const enrollResponse = await Axios.post(`${api}/student/${studentID}/enrollment`,
+                                    {
+                                        section_id: selectedClassAdd?.sectionID,
+                                        class_id: selectedClassAdd?.classID
+                                    }
+                                );
 
-                </View>
-            </Overlay>
+                                console.log("drop: ", dropResponse);
+                                console.log("enroll: ", enrollResponse);
+                                toggleConfirmOverlay();
+                                showAlert();
+                                //refreshes the list of enrollments
+                                getCurrentEnrollments();
+                            } } style={styles.overlayButtonConfirm}>
+                                <Text style={styles.overlayButtonConfirmText}>swap classes</Text></TouchableOpacity>
+                            <TouchableOpacity onPress={() => toggleConfirmOverlay()} style={styles.overlayButtonCancel}>
+                                <Text style={styles.overlayButtonCancelText}>cancel</Text>
+                            </TouchableOpacity>
 
-            <Overlay style={styles.overlay} isVisible={visibleCart} onBackdropPress={toggleCartOverlay}>
-                    <Text style={styles.overlayTitle}>please select a class to swap to from your enrollment cart:</Text>
+                        </View>
+                    </Overlay><Overlay style={styles.overlay} isVisible={visibleCart} onBackdropPress={toggleCartOverlay}>
+                        <Text style={styles.overlayTitle}>please select a class to swap to from your enrollment cart:</Text>
 
-                    <FlatList data={cart} renderItem={renderEnrollmentCartItem} />
+                        <FlatList data={cart} renderItem={renderEnrollmentCartItem} />
 
-                    <TouchableOpacity onPress={() => toggleCartOverlay()} style={styles.overlayButtonCancel}>
-                        <Text style={styles.overlayButtonCancelText}>cancel</Text>
-                    </TouchableOpacity>
-            </Overlay>
+                        <TouchableOpacity onPress={() => toggleCartOverlay()} style={styles.overlayButtonCancel}>
+                            <Text style={styles.overlayButtonCancelText}>cancel</Text>
+                        </TouchableOpacity>
+                    </Overlay></>
+}
         </SafeAreaView>
     );
 }
@@ -256,34 +262,9 @@ const styles = StyleSheet.create({
     },
     container: {
         flex: 1,
-        padding: 20,
-        backgroundColor: colors.backgroundLightBlue,
-        margin: 0,
-    },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 10,
-    },
-    chevron: {
-        fontSize: 20,
-        color: "#007AFF",
-        marginRight: 5,
-        marginLeft: 15,
-    },
-    backText: {
-        fontSize: 16,
-        color: "#007AFF",
+        backgroundColor: colors.backgroundLightGrey,
     },
 
-    termHeader: {
-        fontSize: 20,
-        fontWeight: "bold",
-        marginTop: 0,
-        marginBottom: 10,
-        marginHorizontal: 15,
-        backgroundColor: "#f9f9f9",
-    },
     classHistoryItem: {
         marginBottom: 15,
         marginHorizontal: 15,
@@ -361,27 +342,31 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#f32f2f',
   },
-  courseName: {
-    fontSize: 16,
-    marginTop: 5,
+    courseName: {
+    fontSize: 18, 
+    fontWeight: '600', 
+    color: colors.sheridanNavy
   },
   courseCode: {
-    fontSize: 14,
+    fontSize: 16, 
+    fontWeight: '500', 
+    color: colors.sheridanBlue,
   },
   lightText: {
     color: '#666'
   },
 
-    title: {
-      fontSize: 32,
-      fontWeight: '300',
-      textAlign: 'center',
-      margin: 15
-    },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    margin: 15,
+    color: colors.sheridanNavy,
+  },
   
     classItem: {
       marginBottom: 15,
-      marginHorizontal: 15,
+      marginHorizontal: 10,
       padding: 20,
       borderRadius: 30,
       backgroundColor: "#fff",
@@ -392,5 +377,14 @@ const styles = StyleSheet.create({
       shadowOpacity: 0.2,
       shadowRadius: 4,
       elevation: 5,
+    },
+spinner: {
+        flex: 1,
+        alignSelf: "center",
+    },
+    spinnerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems:'center'
     },
 });

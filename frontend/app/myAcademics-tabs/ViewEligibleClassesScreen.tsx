@@ -244,10 +244,10 @@ export default function ViewEligibleClassesScreen() {
                 <View style={styles.classItem}>
                     {/* <View style={styles.classContent}>
                     <View style={styles.textContainer}> */}
-                    <Text style={{ fontSize: 18 }}>
+                    <Text style={{ fontSize: 16, fontWeight: '500', color: colors.sheridanBlue }}>
                         {item.courseCode}
                     </Text>
-                    <Text>
+                    <Text style={{ fontSize: 18, fontWeight: '600', color: colors.sheridanNavy }}>
                         {item.courseName}
                     </Text>
                     {/* </View>
@@ -260,13 +260,13 @@ export default function ViewEligibleClassesScreen() {
 
     const renderTimeItem = ({ item }: { item: MeetingTimes }) => {
         return (
-            <Text style={{ fontWeight: 300 }}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+            <Text style={styles.timeText}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
         )
     }
 
     const renderConflictTimeItem = ({ item }: { item: MeetingTimes }) => {
         return (
-            <Text style={{ fontWeight: 300, color: colors.alertRed }}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+            <Text style={[styles.timeText, {color: colors.alertRed} ]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
         )
     }
 
@@ -374,7 +374,7 @@ export default function ViewEligibleClassesScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton />
+            <CustomBackButton/>
             {loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
@@ -387,13 +387,13 @@ export default function ViewEligibleClassesScreen() {
                     <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} fullScreen={true}>
                         {overlayLoading
                             ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View></View>
-                            : <View style={styles.container}>
+                            : <View>
                                 <TouchableOpacity style={styles.backButton} onPress={toggleOverlay}>
-                                  <Text style={styles.backText}>← All Classes </Text>
-                                </TouchableOpacity>
+     <FontAwesome name="arrow-left" size={10} color={'#fff'} style={{marginRight: 5}}/><Text style={styles.backText}>All Classes</Text>
+    </TouchableOpacity>
                                 <View style={styles.overlayTitle}>
                                     <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
-                                    <Text style={styles.courseTitle}>{selectedClass.courseName}</Text>
+                                    <Text style={styles.courseCode}>{selectedClass.courseName}</Text>
                                 </View><FlatList data={selectedClass.sections} renderItem={renderSectionItem} />
                                 </View>
                             
@@ -437,7 +437,9 @@ margin: 5,
     marginVertical: 5
     },
     sectionText: {
-        fontWeight: 500,
+        fontSize: 14,
+        fontWeight: '600',
+        color: colors.sheridanNavy
     },
   cancelButtonText: {
     fontSize: 20,
@@ -445,6 +447,11 @@ margin: 5,
     fontWeight: '500',
     letterSpacing: 0.25,
     color: colors.sheridanBlue,
+  },
+  timeText: {
+    fontSize: 14,
+    fontWeight: '400',
+    color: colors.darkGrey,
   },
   cancelButton: {
     alignItems: 'center',
@@ -473,28 +480,34 @@ margin: 5,
         justifyContent: 'center',
         alignItems:'center'
     },
-    backButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 20,
-    backgroundColor: '#f3f6ff',
-    borderWidth: 1,
-    borderColor: '#333',
+    backgroundColor: '#0B335E',
     alignSelf: 'flex-start',
-    marginLeft: 16,
-    marginBottom: 8,
+    marginLeft: 10,
+    marginTop: 5,
+    //marginBottom: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
   backText: {
-    color: '#333',
+    color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
     overlay: {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: colors.backgroundLightBlue,
+        backgroundColor: colors.backgroundLightGrey,
     },
 
     overlayTitle: {
@@ -503,13 +516,22 @@ margin: 5,
 
     courseTitle: {
         fontSize: 20,
-        fontWeight: '300',
-        textAlign: 'center'
+        fontWeight: 'bold',
+        textAlign: 'center',
+        color: colors.sheridanBlue,
+    },
+    courseCode: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        color: colors.sheridanNavy
     },
 
     classItem: {
-        margin: 5,
-        padding: 30,
+        marginHorizontal: 10,
+        marginVertical: 5,
+        paddingHorizontal: 30,
+        paddingVertical: 20,
         borderRadius: 30,
         backgroundColor: colors.white,
         flexDirection: 'column',
@@ -546,16 +568,15 @@ margin: 5,
         backgroundColor: colors.sheridanNavyLight,
     },
   title: {
-    fontSize: 32,
-    fontWeight: '300',
+    fontSize: 28,
+    fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 15
+    margin: 15,
+    color: colors.sheridanNavy,
   },
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: colors.backgroundLightBlue,
-    margin: 0,
+    backgroundColor: colors.backgroundLightGrey,
   },
     card: {
         width: 220,

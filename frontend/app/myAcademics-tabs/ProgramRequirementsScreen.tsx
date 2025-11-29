@@ -173,9 +173,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: colors.backgroundLightBlue,
-    margin: 0,
+    backgroundColor: colors.backgroundLightGrey,
   },
   title: {
     fontSize: 30,

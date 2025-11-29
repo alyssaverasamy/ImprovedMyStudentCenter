@@ -10,6 +10,7 @@ import {
     TouchableOpacity,
     FlatList,
     Alert,
+    ActivityIndicator,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -20,6 +21,7 @@ import { StudentEnrollment } from "@/interfaces/StudentEnrollment.interface";
 import { Overlay } from "react-native-elements";
 import { useIsFocused } from "@react-navigation/native";
 import CustomBackButton from "@/components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
 export default function DropClassScreen() {
     // Get studentID from context
@@ -33,6 +35,8 @@ export default function DropClassScreen() {
     const [visible, setVisible] = useState(false);
 
     const [selectedClass, setSelectedClass] = useState<StudentEnrollment>();
+
+    const [loading, setLoading] = useState(true);
 
     const toggleOverlay = () => {
         setVisible(!visible);
@@ -53,6 +57,7 @@ export default function DropClassScreen() {
             return;
         }
         try {
+            setLoading(true);
             const response = await Axios.get(`${api}/student/${studentID}/enrollment`, {
                 params: { student_id: studentID }, // Pass student_id as a query parameter
             });
@@ -60,6 +65,7 @@ export default function DropClassScreen() {
             console.log("fetched enrollment data:", response.data.data);
 
             setEnrollmentData(response.data.data);
+            setLoading(false);
         } catch (error) {
             console.error("error fetching enrollment data:", error);
         }
@@ -79,52 +85,51 @@ export default function DropClassScreen() {
     }) => {
         return (
             <TouchableOpacity onPress={() => {
-                setSelectedClass(item);
-                toggleOverlay();
-            }}>
-                <View style={styles.classHistoryItem}>
-                    <View style={styles.classContent}>
-                        <View style={styles.textContainer}>
-                            <Text>
-                                {item.section.id || "N/A"} - {item.section.class.id || "N/A"} - {item.section.class.course.name || "N/A"}
-                            </Text>
-                        </View>
-                    </View>
-                </View>
-            </TouchableOpacity>
+                            setSelectedClass(item);
+                            toggleOverlay();
+                        }}>
+                            <View style={styles.classItem}>
+                                    <View style={styles.textContainer}>
+                                      <View style={styles.classContent}>
+                                        <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
+                                        <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
+                                      </View>
+                                      <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
+                                    </View>
+                                  </View>
+                        </TouchableOpacity>
         );
     };
 
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton text="Course Enrollment" />
+            <CustomBackButton/>
+{ loading
+                ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+                :
+            <><Text style={styles.title}>Drop a Class</Text><FlatList data={enrollmentData}
+                    renderItem={renderClassItem} /><Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
+                        <View style={styles.overlayTitle}>
+                            <Text>drop {selectedClass?.section.class.course.id} - {selectedClass?.section.class.course.name}?</Text>
+                            <TouchableOpacity onPress={async () => {
+                                const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
+                                    data: {
+                                        section_id: selectedClass?.section.id,
+                                        class_id: selectedClass?.section.class.id
+                                    }
+                                });
+                                showAlert();
+                                toggleOverlay();
+                            } } style={styles.overlayButtonConfirm}>
+                                <Text style={styles.overlayButtonConfirmText}>drop class</Text></TouchableOpacity>
+                            <TouchableOpacity onPress={() => toggleOverlay()} style={styles.overlayButtonCancel}>
+                                <Text style={styles.overlayButtonCancelText}>cancel</Text>
+                            </TouchableOpacity>
 
-            <Text style={styles.title}>Drop a Class</Text>
-            <FlatList data={enrollmentData}
-                renderItem={renderClassItem}
-            />
-            <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-                <View style={styles.overlayTitle}>
-                    <Text>drop {selectedClass?.section.class.course.id} - {selectedClass?.section.class.course.name}?</Text>
-                    <TouchableOpacity onPress={async () => {
-                        const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
-                            data: {
-                                section_id: selectedClass?.section.id,
-                                class_id: selectedClass?.section.class.id
-
-                            }
-                        });
-                        showAlert();
-                        toggleOverlay();
-                    }} style={styles.overlayButtonConfirm}>
-                        <Text style={styles.overlayButtonConfirmText}>drop class</Text></TouchableOpacity>
-                    <TouchableOpacity onPress={() => toggleOverlay()} style={styles.overlayButtonCancel}>
-                        <Text style={styles.overlayButtonCancelText}>cancel</Text>
-                    </TouchableOpacity>
-
-                </View>
-            </Overlay>
+                        </View>
+                    </Overlay></>
+}
         </SafeAreaView>
     );
 }
@@ -148,57 +153,15 @@ const styles = StyleSheet.create({
     },
     container: {
         flex: 1,
-        padding: 20,
-        backgroundColor: "#f9f9f9",
-        margin: 0,
+        backgroundColor: colors.backgroundLightGrey,
     },
-    backButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 10,
-    },
-    chevron: {
-        fontSize: 20,
-        color: "#007AFF",
-        marginRight: 5,
-        marginLeft: 15,
-    },
-    backText: {
-        fontSize: 16,
-        color: "#007AFF",
-    },
-    title: {
-        fontSize: 24,
-        fontWeight: "bold",
-        marginBottom: 20,
-        textAlign: "center",
-    },
-    termHeader: {
-        fontSize: 20,
-        fontWeight: "bold",
-        marginTop: 0,
-        marginBottom: 10,
-        marginHorizontal: 15,
-        backgroundColor: "#f9f9f9",
-    },
-    classHistoryItem: {
-        marginBottom: 15,
-        marginHorizontal: 15,
-        padding: 15,
-        borderWidth: 1,
-        borderColor: "#ddd",
-        borderRadius: 5,
-        backgroundColor: "#fff",
-    },
-    classContent: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        alignItems: "center",
-    },
-    textContainer: {
-        flex: 1,
-        marginRight: 10,
-    },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    margin: 15,
+    color: colors.sheridanNavy,
+  },
     statusImage: {
         width: 24,
         height: 24,
@@ -246,4 +209,59 @@ const styles = StyleSheet.create({
     color: '#f32f2f' ,
 
   },
+spinner: {
+        flex: 1,
+        alignSelf: "center",
+    },
+    spinnerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems:'center'
+    },
+        classHistoryItem: {
+        marginBottom: 15,
+        marginHorizontal: 15,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#ddd",
+        borderRadius: 5,
+        backgroundColor: "#fff",
+    },
+    classContent: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    textContainer: {
+        flex: 1,
+        marginRight: 10,
+    },
+    courseName: {
+    fontSize: 18, 
+    fontWeight: '600', 
+    color: colors.sheridanNavy
+  },
+  courseCode: {
+    fontSize: 16, 
+    fontWeight: '500', 
+    color: colors.sheridanBlue,
+  },
+  lightText: {
+    color: '#666'
+  },
+  
+    classItem: {
+      marginBottom: 15,
+      marginHorizontal: 10,
+      padding: 20,
+      borderRadius: 30,
+      backgroundColor: "#fff",
+      flexDirection: "row",
+      alignItems: "center",
+      shadowColor: colors.sheridanNavy,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      elevation: 5,
+    },
 });
