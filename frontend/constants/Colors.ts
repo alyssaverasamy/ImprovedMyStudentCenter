@@ -49,7 +49,7 @@ export const colors = {
   lightGreenTint: "#EBF0BC",
   sheridanNavy: "#0B335E",
   sheridanNavyLight: "#0A466F",
-  backgroundLightBlue: "#F5FAFF",
+  backgroundLightGrey: "#f2f27",
 
 
 }

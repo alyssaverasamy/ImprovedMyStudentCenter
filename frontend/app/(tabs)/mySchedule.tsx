@@ -18,6 +18,7 @@ import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from "expo-media-library";
 import * as Print from "expo-print";
 import { shareAsync } from "expo-sharing";
+import { colors } from "@/constants/Colors";
 
 
 interface Schedule {
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 10,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: colors.backgroundLightGrey,
   },
   backButton: {
     flexDirection: "row",

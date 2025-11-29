@@ -22,6 +22,7 @@ import {
     CurrentClass,
     Evaluation,
 } from "../../services/addGradesService";
+import { colors } from "@/constants/Colors";
 
 export default function AddGradesScreen() {
     const { studentID } = useUser();
@@ -331,7 +332,7 @@ export default function AddGradesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f2f2f7",
+        backgroundColor: colors.backgroundLightGrey,
     },
     streamlinedHeader: {
         paddingHorizontal: 16,

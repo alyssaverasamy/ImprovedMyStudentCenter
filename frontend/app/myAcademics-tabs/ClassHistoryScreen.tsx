@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import CustomBackButton from "../../components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
 // Defining the type for grouped data (courses grouped by term)
 interface GroupedData {
@@ -144,9 +145,7 @@ const getClassHistory = async () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: "#f9f9f9",
-    margin: 0,
+    backgroundColor: colors.backgroundLightGrey,
   },
   title: {
     fontSize: 24,

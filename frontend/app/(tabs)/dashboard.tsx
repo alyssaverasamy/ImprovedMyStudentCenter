@@ -602,7 +602,7 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: colors.backgroundLightGrey,
   },
   header: {
     backgroundColor: "#0B335E", // Oxford Navy

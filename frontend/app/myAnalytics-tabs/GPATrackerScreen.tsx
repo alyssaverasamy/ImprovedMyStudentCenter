@@ -15,6 +15,7 @@ import { api } from "../../constants/apiLinks";
 import { TermGPA } from "@/interfaces/TermGPA.interface";
 import GPATrackerGraph from "@/components/GPATrackerGraph";
 import CustomBackButton from "../../components/CustomBackButton";
+import { colors } from "@/constants/Colors";
 
 export default function GPATrackerScreen() {
     const { studentID } = useUser(); // Get the student ID from context
@@ -175,8 +176,7 @@ export default function GPATrackerScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 20,
-        backgroundColor: "#f2f2f7",
+        backgroundColor: colors.backgroundLightGrey,
     },
     title: {
         fontSize: 28,
