@@ -214,20 +214,23 @@ const closeModal = () => {
                 </Text>
 
                 {classes.length === 0 ? (
-                  <View style={styles.noClassCard}>
-                    <Text style={styles.noClassText}>No classes scheduled</Text>
-                  </View>
-                ) : (
-                  classes.map((c, idx) => (
-                    <View key={idx} style={styles.listItem}>
-                      <Text style={styles.courseName}>{c.course_name}</Text>
-                      <Text style={styles.courseInfo}>{c.course_id}</Text>
-                      <Text style={styles.courseTime}>
-                        {c.start_time} – {c.end_time}
-                      </Text>
-                    </View>
-                  ))
-                )}
+  <View style={styles.noClassCard}>
+    <Text style={styles.noClassText}>No classes scheduled</Text>
+  </View>
+) : (
+  classes
+    .sort((a, b) => a.start_time.localeCompare(b.start_time))
+    .map((c, idx) => (
+      <View key={idx} style={styles.listItem}>
+        <Text style={styles.courseName}>{c.course_name}</Text>
+        <Text style={styles.courseInfo}>{c.course_id}</Text>
+        <Text style={styles.courseTime}>
+          {c.start_time} – {c.end_time}
+        </Text>
+      </View>
+    ))
+)}
+
               </View>
             );
           })}
