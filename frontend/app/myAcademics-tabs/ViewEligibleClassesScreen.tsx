@@ -392,7 +392,7 @@ export default function ViewEligibleClassesScreen() {
                         data={classes}
                         renderItem={renderClassItem}>
                     </FlatList>
-                    <Modal visible={visible} animationType={'slide'}>
+                    <Overlay isVisible={visible} fullScreen={true} onBackdropPress={toggleOverlay}>
                         {overlayLoading
                             ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner}/></View></View>
                             : <View style={styles.overlay}>
@@ -403,7 +403,7 @@ export default function ViewEligibleClassesScreen() {
                                     <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
                                     <Text style={styles.courseCode}>{selectedClass.courseName}</Text>
                                 </View><FlatList data={selectedClass.sections} renderItem={renderSectionItem}/>
-                            </View>}</Modal>
+                            </View>}</Overlay>
                 </View>
             }
         </SafeAreaView>
@@ -547,6 +547,7 @@ const styles = StyleSheet.create({
         elevation: 5,
     },
     sectionItem: {
+        width: '90%',
         margin: 5,
         padding: 20,
         borderRadius: 30,
@@ -554,6 +555,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        alignSelf: 'center',
         flex: 1,
         shadowColor: colors.sheridanNavy,
         shadowOffset: { width: 0, height: 2 },
