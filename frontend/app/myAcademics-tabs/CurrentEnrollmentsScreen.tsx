@@ -117,18 +117,18 @@ export default function CurrentEnrollmentsScreen() {
 
     return (
       <View>
-      <View style={styles.classItem}>
-        <View style={styles.textContainer}>
-          <View style={styles.classContent}>
-            <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
-            <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
+        <View style={styles.classItem}>
+          <View style={styles.textContainer}>
+            <View style={styles.classContent}>
+              <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
+              <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
+            </View>
+            <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
+            <FlatList data={item.times} renderItem={renderTimeItem} />
           </View>
-          <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
-          <FlatList data={item.times} renderItem={renderTimeItem} />
-        </View>
         </View>
 
-      { sections[sections.length-1] != item ? <View style={styles.accentLine}/> : null}
+        {sections[sections.length - 1] != item ? <View style={styles.accentLine} /> : null}
       </View>
     );
   };
@@ -136,19 +136,19 @@ export default function CurrentEnrollmentsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <CustomBackButton/>
-      { loading
-                ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
-                :
-      <><Text style={styles.title}>Current Enrollments</Text>
-      { sections.length > 0 
-      ?
-      <View style={styles.classContainer}><FlatList
-          data={sections}
-          renderItem={renderClassItem}/></View>
-      : <Text style={styles.noClasses}>No current classes found.</Text>
-      }
-          </>
+      <CustomBackButton />
+      {loading
+        ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+        :
+        <><Text style={styles.title}>Current Enrollments</Text>
+          {sections.length > 0
+            ?
+            <View style={styles.classContainer}><FlatList
+              data={sections}
+              renderItem={renderClassItem} /></View>
+            : <Text style={styles.noClasses}>No current classes found.</Text>
+          }
+        </>
 
       }
     </SafeAreaView>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.backgroundLightGrey,
   },
-    accentLine: {
+  accentLine: {
     width: '90%',
     height: 2,
     backgroundColor: colors.sheridanBlueLight,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     flexGrow: 0,
   },
-    classItem: {
+  classItem: {
     marginVertical: 15,
     marginHorizontal: 8,
     flexDirection: "row",
@@ -205,18 +205,18 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
   },
-    courseName: {
-    fontSize: 18, 
-    fontWeight: '600', 
+  courseName: {
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.sheridanNavy
   },
   courseCode: {
-    fontSize: 16, 
-    fontWeight: '500', 
+    fontSize: 16,
+    fontWeight: '500',
     color: colors.sheridanBlue,
   },
 
-      timeText: {
+  timeText: {
     fontSize: 14,
     fontWeight: '400',
     color: colors.darkGrey,
@@ -225,19 +225,19 @@ const styles = StyleSheet.create({
   lightText: {
     color: '#666'
   },
-      spinner: {
-        flex: 1,
-        alignSelf: "center",
-    },
-    spinnerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems:'center'
-    },
-    noClasses: {
-        textAlign: "center",
-        fontSize: 16,
-        color: "#999",
-        marginTop: 50,
-    },
+  spinner: {
+    flex: 1,
+    alignSelf: "center",
+  },
+  spinnerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  noClasses: {
+    textAlign: "center",
+    fontSize: 16,
+    color: "#999",
+    marginTop: 50,
+  },
 });

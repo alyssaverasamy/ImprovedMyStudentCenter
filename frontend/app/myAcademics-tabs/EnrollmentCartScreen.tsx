@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   FlatList,
   Alert,
+  Modal,
 } from "react-native";
 import Axios, { AxiosResponse } from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -101,7 +102,7 @@ export default function EnrollmentCartScreen() {
 
   useEffect(() => {
     if (isVisible) {
-    getEnrollmentCart();
+      getEnrollmentCart();
     }
   }, [isVisible]);
 
@@ -130,17 +131,17 @@ export default function EnrollmentCartScreen() {
           }}
           style={styles.removeIcon}
         >
-          <FontAwesome name="trash" size={20} style={styles.trashIcon}/>
+          <FontAwesome name="trash" size={20} style={styles.trashIcon} />
         </TouchableOpacity>
-                <View style={styles.textContainer}>
-                  <View style={styles.classContent}>
-                    <Text style={styles.courseCode}>{item.courseCode || "N/A"}</Text>
-                    <Text style={styles.lightText}>{item.sectionID || "N/A"} - {item.classID || "N/A"}</Text>
-                  </View>
-                  <Text style={styles.courseName}>{item.courseName || "N/A"}</Text>
-                  <FlatList data={item.meetingTimes} renderItem={renderTimeItem} />
-                </View>
-              </View>
+        <View style={styles.textContainer}>
+          <View style={styles.classContent}>
+            <Text style={styles.courseCode}>{item.courseCode || "N/A"}</Text>
+            <Text style={styles.lightText}>{item.sectionID || "N/A"} - {item.classID || "N/A"}</Text>
+          </View>
+          <Text style={styles.courseName}>{item.courseName || "N/A"}</Text>
+          <FlatList data={item.meetingTimes} renderItem={renderTimeItem} />
+        </View>
+      </View>
     );
   };
 
@@ -153,21 +154,21 @@ export default function EnrollmentCartScreen() {
 
     return (
       <>
-      <View style={styles.sectionItemConfirm}>
-        <View style={styles.sectionInfo}>
-          <View style={styles.courseIDContainer}>
-            <Text style={{ fontWeight: 400, fontSize: 16}}>{item.courseCode}</Text>
-            <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {item.sectionID} - {item.classID}</Text>
-          </View>
-          <Text style={{ fontWeight: 500, fontSize: 16 }}>
-            {item.courseName}
-          </Text>
-          <View>
-            <FlatList data={item.meetingTimes} renderItem={renderTimeItem}></FlatList>
+        <View style={styles.sectionItemConfirm}>
+          <View style={styles.sectionInfo}>
+            <View style={styles.courseIDContainer}>
+              <Text style={{ fontWeight: 400, fontSize: 16 }}>{item.courseCode}</Text>
+              <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {item.sectionID} - {item.classID}</Text>
+            </View>
+            <Text style={{ fontWeight: 500, fontSize: 16 }}>
+              {item.courseName}
+            </Text>
+            <View>
+              <FlatList data={item.meetingTimes} renderItem={renderTimeItem}></FlatList>
+            </View>
           </View>
         </View>
-      </View>
-      { cart[cart.length-1] != item ? <View style={styles.accentLine}/> : null}</>
+        {cart[cart.length - 1] != item ? <View style={styles.accentLine} /> : null}</>
     );
   };
 
@@ -187,11 +188,11 @@ export default function EnrollmentCartScreen() {
       console.log(response);
     }
     if (failure.length > 0) {
-      console.log("alert: section(s) could not be enrolled. error: ", failure.substring(0,failure.length-1));
-      Alert.alert('Error', `The following sections could not be enrolled: ${failure.substring(0,failure.length-1)}`,  [{ text: "ok" }]);
+      console.log("alert: section(s) could not be enrolled. error: ", failure.substring(0, failure.length - 1));
+      Alert.alert('Error', `The following sections could not be enrolled: ${failure.substring(0, failure.length - 1)}`, [{ text: "ok" }]);
     } else {
       console.log("alert: cart checked out. enrolled in sections: ", success);
-      Alert.alert('Success', 'You have been enrolled!',  [{ text: "ok" }]);
+      Alert.alert('Success', 'You have been enrolled!', [{ text: "ok" }]);
     }
     getEnrollmentCart();
   }
@@ -203,16 +204,16 @@ export default function EnrollmentCartScreen() {
       Alert.alert('success', 'section removed from cart', [{ text: "ok" }]);
     } else {
       console.log("alert: section could not be removed. error: ", response);
-      Alert.alert('Error', 'Section could not be removed',  [{ text: "ok" }]); 
+      Alert.alert('Error', 'Section could not be removed', [{ text: "ok" }]);
     }
-    
+
   };
 
   // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
   const formatTime = (input: string) => {
     if (parseInt(input.substring(0, 2)) < 12) {
       return `${input.substring(0, 5)}AM`;
-    } else if (parseInt(input.substring(0, 2)) == 12){
+    } else if (parseInt(input.substring(0, 2)) == 12) {
       return `${input.substring(0, 5)}PM`;
     } else {
       return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
@@ -233,7 +234,7 @@ export default function EnrollmentCartScreen() {
     if (cart.length > 0) {
       toggleOverlay();
     } else {
-      Alert.alert('Empty Cart', 'Your cart is empty! Add some classes and try again.',  [{ text: "ok" }]); 
+      Alert.alert('Empty Cart', 'Your cart is empty! Add some classes and try again.', [{ text: "ok" }]);
     }
   }
 
@@ -241,33 +242,40 @@ export default function EnrollmentCartScreen() {
     <SafeAreaView style={styles.container}>
 
       <CustomBackButton />
-      { loading
-                      ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
-                      :
+      {loading
+        ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+        :
 
-      <><Text style={styles.title}>Enrollment Cart</Text>
-      { cart.length > 0 
-      ? 
-      <><FlatList data={cart} renderItem={renderClassItem}/><Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
+        <><Text style={styles.title}>Enrollment Cart</Text>
+          {cart.length > 0
+            ?
+            <><FlatList data={cart} renderItem={renderClassItem} /><Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
               <TouchableOpacity style={styles.classSearchButton}>
                 <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
               </TouchableOpacity>
             </Link><TouchableOpacity style={styles.checkoutButton} onPress={checkValidCart}>
                 <Text style={[styles.buttonText, styles.confirmButtonText]}>checkout</Text>
-              </TouchableOpacity><Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} backdropStyle={{}}>
-                <Text style={styles.overlayText}>Confirm Enrollment</Text>
-                <FlatList data={cart} renderItem={renderClassItemConfirm} style={{ marginBottom: 30 }}></FlatList>
-                <TouchableOpacity onPress={() => { enroll(); toggleOverlay(); } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Enroll</Text></TouchableOpacity>
-                <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.alertRed }]}>Cancel</Text></TouchableOpacity>
-              </Overlay></>
-        : <><Text style={styles.noClasses}>Your cart is empty.</Text><View style={{ flexDirection: 'column', justifyContent: 'flex-end', flexGrow: 1, marginBottom: 40}}>
-          <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
-          <TouchableOpacity style={styles.classSearchButton}>
-              <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
-            </TouchableOpacity></Link></View></>
-        }
+              </TouchableOpacity>
+              <Modal visible={visible} animationType="slide" transparent={true}>
+                <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                  <View style={styles.modalContainer}>
+                    <View style={styles.overlay}>
+                      <Text style={styles.overlayText}>Confirm Enrollment</Text>
+                      <FlatList data={cart} renderItem={renderClassItemConfirm} style={{ marginBottom: 30 }}></FlatList>
+                      <TouchableOpacity onPress={() => { enroll(); toggleOverlay(); }} style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Enroll</Text></TouchableOpacity>
+                      <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.alertRed }]}>Cancel</Text></TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              </Modal></>
+            : <><Text style={styles.noClasses}>Your cart is empty.</Text><View style={{ flexDirection: 'column', justifyContent: 'flex-end', flexGrow: 1, marginBottom: 40 }}>
+              <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
+                <TouchableOpacity style={styles.classSearchButton}>
+                  <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
+                </TouchableOpacity></Link></View></>
+          }
         </>
-}
+      }
     </SafeAreaView>
   );
 }
@@ -299,7 +307,8 @@ const styles = StyleSheet.create({
     padding: 30,
     borderRadius: 40,
     flexDirection: 'column',
-    alignItems: 'center'
+    alignItems: 'center',
+    backgroundColor: colors.white,
   },
   button: {
     alignItems: 'center',
@@ -370,7 +379,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.backgroundLightGrey,
   },
-    timeText: {
+  timeText: {
     fontSize: 14,
     fontWeight: '400',
     color: colors.darkGrey,
@@ -505,8 +514,8 @@ const styles = StyleSheet.create({
     width: 150,
     borderRadius: 40,
     margin: 10,
-    borderColor: colors.alertRed, 
-    borderWidth: 2, 
+    borderColor: colors.alertRed,
+    borderWidth: 2,
     backgroundColor: '#fff',
 
   },
@@ -519,10 +528,10 @@ const styles = StyleSheet.create({
   overlayButtonCancelText: {
     fontSize: 16,
     fontWeight: '500',
-    color: colors.alertRed ,
+    color: colors.alertRed,
 
   },
-    classItem: {
+  classItem: {
     marginBottom: 15,
     marginHorizontal: 15,
     padding: 20,
@@ -536,32 +545,38 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-    courseName: {
-    fontSize: 18, 
-    fontWeight: '600', 
+  courseName: {
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.sheridanNavy
   },
   courseCode: {
-    fontSize: 16, 
-    fontWeight: '500', 
+    fontSize: 16,
+    fontWeight: '500',
     color: colors.sheridanBlue,
   },
   lightText: {
     color: '#666'
   },
   spinner: {
-        flex: 1,
-        alignSelf: "center",
-    },
-    spinnerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems:'center'
-    },
-        noClasses: {
-        textAlign: "center",
-        fontSize: 16,
-        color: "#999",
-        marginTop: 50,
-    },
+    flex: 1,
+    alignSelf: "center",
+  },
+  spinnerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  noClasses: {
+    textAlign: "center",
+    fontSize: 16,
+    color: "#999",
+    marginTop: 50,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+  },
 });

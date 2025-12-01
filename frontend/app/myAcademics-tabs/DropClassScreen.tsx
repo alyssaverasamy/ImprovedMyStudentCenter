@@ -11,6 +11,7 @@ import {
     FlatList,
     Alert,
     ActivityIndicator,
+    Modal,
 } from "react-native";
 import Axios from "axios";
 import { ClassHistory } from "../../interfaces/ClassHistory.interface";
@@ -85,7 +86,7 @@ export default function DropClassScreen() {
 
     useEffect(() => {
         if (isVisible) {
-        getCurrentEnrollments();
+            getCurrentEnrollments();
         }
     }, [isVisible]);
 
@@ -97,99 +98,105 @@ export default function DropClassScreen() {
     }) => {
         return (
             <TouchableOpacity onPress={() => {
-                            setSelectedClass(item);
-                            toggleOverlay();
-                        }}>
-                            <View style={styles.classItem}>
-                                    <View style={styles.textContainer}>
-                                      <View style={styles.classContent}>
-                                        <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
-                                        <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
-                                      </View>
-                                      <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
-                                    </View>
-                                  </View>
-                        </TouchableOpacity>
+                setSelectedClass(item);
+                toggleOverlay();
+            }}>
+                <View style={styles.classItem}>
+                    <View style={styles.textContainer}>
+                        <View style={styles.classContent}>
+                            <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
+                            <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
+                        </View>
+                        <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
+                    </View>
+                </View>
+            </TouchableOpacity>
         );
     };
 
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton/>
-{ loading
+            <CustomBackButton />
+            {loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
-            <><Text style={styles.title}>Drop a Class</Text>
-            { enrollmentData.length > 0
-            ?
-            <><FlatList data={enrollmentData}
-                            renderItem={renderClassItem} /><Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-                                <Text style={styles.overlayText}>Are you sure you want to drop this class?</Text>
-                                <View style={styles.sectionItemConfirm}>
-                                    <View style={styles.sectionInfo}>
-                                        <View style={styles.courseIDContainer}>
-                                            <Text style={{ fontWeight: 400, fontSize: 16 }}>{selectedClass?.section.class.course.id}</Text>
-                                            <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {selectedClass?.section.id} - {selectedClass?.section.class.id}</Text>
-                                        </View>
-                                        <Text style={{ fontWeight: 500, fontSize: 16 }}>
-                                            {selectedClass?.section.class.course.name}
-                                        </Text>
-                                    </View>
-                                </View>
-                                <TouchableOpacity onPress={dropClass} style={[styles.overlayButton, { backgroundColor: colors.alertRed, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Drop</Text></TouchableOpacity>
-                                <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.sheridanBlue, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.sheridanBlue }]}>Cancel</Text></TouchableOpacity>
-                            </Overlay></>
-                              : <Text style={styles.noClasses}>No current classes found.</Text> }
-                    </>
-}
+                <><Text style={styles.title}>Drop a Class</Text>
+                    {enrollmentData.length > 0
+                        ?
+                        <><FlatList data={enrollmentData}
+                            renderItem={renderClassItem} />
+                            <Modal visible={visible} animationType="slide" transparent={true}>
+                                <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                                    <View style={styles.modalContainer}>
+                                        <View style={styles.overlay}>
+                                            <Text style={styles.overlayText}>Are you sure you want to drop this class?</Text>
+                                            <View style={styles.sectionItemConfirm}>
+                                                <View style={styles.sectionInfo}>
+                                                    <View style={styles.courseIDContainer}>
+                                                        <Text style={{ fontWeight: 400, fontSize: 16 }}>{selectedClass?.section.class.course.id}</Text>
+                                                        <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {selectedClass?.section.id} - {selectedClass?.section.class.id}</Text>
+                                                    </View>
+                                                    <Text style={{ fontWeight: 500, fontSize: 16 }}>
+                                                        {selectedClass?.section.class.course.name}
+                                                    </Text>
+                                                </View>
+                                            </View>
+                                            <TouchableOpacity onPress={dropClass} style={[styles.overlayButton, { backgroundColor: colors.alertRed, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Drop</Text></TouchableOpacity>
+                                            <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.sheridanBlue, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.sheridanBlue }]}>Cancel</Text></TouchableOpacity>
+                                        </View></View></View>
+                            </Modal></>
+                        : <Text style={styles.noClasses}>No current classes found.</Text>}
+                </>
+            }
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-      sectionInfo: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-  },
+    sectionInfo: {
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+    },
     container: {
         flex: 1,
         backgroundColor: colors.backgroundLightGrey,
     },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    margin: 15,
-    color: colors.sheridanNavy,
-  },
+    title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        margin: 15,
+        color: colors.sheridanNavy,
+    },
     courseIDContainer: {
-    flexDirection: 'row',
-    alignItems: 'center'
-  },
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
     sectionItemConfirm: {
         marginVertical: 20,
-    marginHorizontal: 10,
-    flexDirection: "row",
-    alignItems: "center",
-  },
+        marginHorizontal: 10,
+        flexDirection: "row",
+        alignItems: "center",
+    },
     overlay: {
         width: '85%',
         padding: 40,
         borderRadius: 40,
         flexDirection: 'column',
-        alignItems: 'center'
+        alignItems: 'center',
+        backgroundColor: colors.white,
     },
-spinner: {
+    spinner: {
         flex: 1,
         alignSelf: "center",
     },
     spinnerContainer: {
         flex: 1,
         justifyContent: 'center',
-        alignItems:'center'
+        alignItems: 'center'
     },
-        classHistoryItem: {
+    classHistoryItem: {
         marginBottom: 15,
         marginHorizontal: 15,
         padding: 15,
@@ -208,54 +215,60 @@ spinner: {
         marginRight: 10,
     },
     courseName: {
-    fontSize: 18, 
-    fontWeight: '600', 
-    color: colors.sheridanNavy
-  },
-  courseCode: {
-    fontSize: 16, 
-    fontWeight: '500', 
-    color: colors.sheridanBlue,
-  },
-  lightText: {
-    color: '#666'
-  },
-  
-    classItem: {
-      marginBottom: 15,
-      marginHorizontal: 10,
-      padding: 20,
-      borderRadius: 30,
-      backgroundColor: "#fff",
-      flexDirection: "row",
-      alignItems: "center",
-      shadowColor: colors.sheridanNavy,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 4,
-      elevation: 5,
+        fontSize: 18,
+        fontWeight: '600',
+        color: colors.sheridanNavy
     },
-      overlayButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 15,
-    width: 150,
-    borderRadius: 40,
-    backgroundColor: '#f3f3f3',
-  },
-  overlayButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
+    courseCode: {
+        fontSize: 16,
+        fontWeight: '500',
+        color: colors.sheridanBlue,
+    },
+    lightText: {
+        color: '#666'
+    },
+
+    classItem: {
+        marginBottom: 15,
+        marginHorizontal: 10,
+        padding: 20,
+        borderRadius: 30,
+        backgroundColor: "#fff",
+        flexDirection: "row",
+        alignItems: "center",
+        shadowColor: colors.sheridanNavy,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 5,
+    },
+    overlayButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 15,
+        width: 150,
+        borderRadius: 40,
+        backgroundColor: '#f3f3f3',
+    },
+    overlayButtonText: {
+        fontSize: 18,
+        fontWeight: '600',
+    },
     overlayText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.sheridanNavy,
-  },
-      noClasses: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: colors.sheridanNavy,
+    },
+    noClasses: {
         textAlign: "center",
         fontSize: 16,
         color: "#999",
         marginTop: 50,
     },
+    modalContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+  },
 });

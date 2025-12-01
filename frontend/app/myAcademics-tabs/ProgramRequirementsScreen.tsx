@@ -40,7 +40,7 @@ interface ProgramRequirement {
 
 
 export default function ProgramPlanScreen() {
-   // Get studentID from context
+  // Get studentID from context
   const { studentID } = useUser();
 
   // State to hold grouped class history data
@@ -48,110 +48,110 @@ export default function ProgramPlanScreen() {
 
   const [loading, setLoading] = useState(true);
 
-// Fetch class history data from the backend API
-const getProgramPlan = async () => {
-  if (!studentID) {
-    console.error("student ID is missing");
-    return;
-  }
-  try {
-    setLoading(true);
-    const response = await Axios.get(`${api}/student/${studentID}/program-completion`);
+  // Fetch class history data from the backend API
+  const getProgramPlan = async () => {
+    if (!studentID) {
+      console.error("student ID is missing");
+      return;
+    }
+    try {
+      setLoading(true);
+      const response = await Axios.get(`${api}/student/${studentID}/program-completion`);
 
-    console.log("fetched program completion data:", response.data);
-    const sorted = sortRequirements(response.data.data);
-    setProgramData(sorted);
-    setLoading(sorted == null);
-  } catch (error) {
-    console.error("error fetching program completion data:", error);
-  }
-};
+      console.log("fetched program completion data:", response.data);
+      const sorted = sortRequirements(response.data.data);
+      setProgramData(sorted);
+      setLoading(sorted == null);
+    } catch (error) {
+      console.error("error fetching program completion data:", error);
+    }
+  };
 
-const sortRequirements = (data: ProgramRequirement[]): ProgramRequirement[] => {
-  return data
-  .sort((a, b) => a.semester_code - b.semester_code);
-}
+  const sortRequirements = (data: ProgramRequirement[]): ProgramRequirement[] => {
+    return data
+      .sort((a, b) => a.semester_code - b.semester_code);
+  }
 
   useEffect(() => {
     getProgramPlan();
   }, []);
 
-  
+
   const renderRequirementItem = ({
     item,
-}: {
+  }: {
     item: ProgramRequirement;
-}) => {
+  }) => {
 
     return (
-        <View style={styles.requirementItem}>
-          {/* <Image style={styles.statusIcon} source={item.fulfilled ? require("../../assets/images/completed.png") : require("../../assets/images/in-progress.png")}></Image> */}
-          <List.Accordion
-        title={item.requirement_type}
-        description={item.desc}
-        style={styles.accordion}
-        //left={props => <List.Icon {...props} color={item.fulfilled ? colors.sheridanBlue : colors.sheridanPink} icon={item.fulfilled ? "check" : "cards-diamond"} />}
-        left={props => <Image style={styles.requirementStatusIcon} source={item.num_taken >= item.num_required ? require("../../assets/images/check_circle.png") : require("../../assets/images/diamond.png")}></Image>}
-        titleNumberOfLines={3}
-        descriptionNumberOfLines={5}
-        titleStyle={styles.accordionTitle}
+      <View style={styles.requirementItem}>
+        {/* <Image style={styles.statusIcon} source={item.fulfilled ? require("../../assets/images/completed.png") : require("../../assets/images/in-progress.png")}></Image> */}
+        <List.Accordion
+          title={item.requirement_type}
+          description={item.desc}
+          style={styles.accordion}
+          //left={props => <List.Icon {...props} color={item.fulfilled ? colors.sheridanBlue : colors.sheridanPink} icon={item.fulfilled ? "check" : "cards-diamond"} />}
+          left={props => <Image style={styles.requirementStatusIcon} source={item.num_taken >= item.num_required ? require("../../assets/images/check_circle.png") : require("../../assets/images/diamond.png")}></Image>}
+          titleNumberOfLines={3}
+          descriptionNumberOfLines={5}
+          titleStyle={styles.accordionTitle}
         >
-        <FlatList data={item.eligible_courses} renderItem={renderClassItem}/>
-      </List.Accordion>
-        </View>
+          <FlatList data={item.eligible_courses} renderItem={renderClassItem} />
+        </List.Accordion>
+      </View>
     );
-};
+  };
 
   const renderClassItem = ({
     item,
-}: {
+  }: {
     item: Eligible;
-}) => {
+  }) => {
     return (
-        <View style={styles.classHistoryItem}>
-          <Image 
-            style={styles.courseStatusIcon} 
-            source={
-              item.status == "completed" 
-              ? require("../../assets/images/check_circle.png") 
-              : item.status == "in progress" 
-              ? require("../../assets/images/diamond.png")
-              : require("../../assets/images/cancel.png")
-            }
-          />
-          <View style={styles.textContainer}>
+      <View style={styles.classHistoryItem}>
+        <Image
+          style={styles.courseStatusIcon}
+          source={
+            item.status == "completed"
+              ? require("../../assets/images/check_circle.png")
+              : item.status == "in progress"
+                ? require("../../assets/images/diamond.png")
+                : require("../../assets/images/cancel.png")
+          }
+        />
+        <View style={styles.textContainer}>
           <Text>{item.course_id}</Text>
           <Text>{item.course_name}</Text>
-          </View>
         </View>
+      </View>
     );
-};
+  };
 
 
 
   return (
     <SafeAreaView style={styles.container}>
       <CustomBackButton />
-      { loading ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
-      :
-      <View>
-      <Text style={styles.title}>Program Requirements</Text>
-      <FlatList data={programData} renderItem={renderRequirementItem}/></View>
-}
+      {loading ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
+        :
+        <View>
+          <Text style={styles.title}>Program Requirements</Text>
+          <FlatList data={programData} renderItem={renderRequirementItem} /></View>
+      }
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-      spinner: {
-        flex: 1,
-        alignSelf: "center",
-    },
-    spinnerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems:'center'
-    },
+  spinner: {
+    flex: 1,
+    alignSelf: "center",
+  },
+  spinnerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
   accordionTitle: {
     fontSize: 16,
     color: colors.darkGrey,
@@ -192,11 +192,11 @@ const styles = StyleSheet.create({
   classHistoryItem: {
     marginBottom: 15,
     flexDirection: "row",
-    
+
   },
   classContent: {
     flexDirection: "row",
-    justifyContent: "space-between", 
+    justifyContent: "space-between",
     alignItems: "center",
   },
   textContainer: {
@@ -207,18 +207,18 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
   },
-      overlay: {
-        width: '85%',
-        padding: 40,
-        borderRadius: 40,
-        flexDirection: 'column',
-        alignItems: 'center'
-    },
-    overlayTitle: {
-        margin: 15
-    },
+  overlay: {
+    width: '85%',
+    padding: 40,
+    borderRadius: 40,
+    flexDirection: 'column',
+    alignItems: 'center'
+  },
+  overlayTitle: {
+    margin: 15
+  },
 
-    overlayButton: {
+  overlayButton: {
     alignItems: 'center',
     justifyContent: 'center',
     padding: 15,
@@ -248,8 +248,8 @@ const styles = StyleSheet.create({
     width: 150,
     borderRadius: 40,
     margin: 10,
-    borderColor: '#f32f2f', 
-    borderWidth: 2, 
+    borderColor: '#f32f2f',
+    borderWidth: 2,
     backgroundColor: '#fff'
   },
   overlayButtonConfirmText: {

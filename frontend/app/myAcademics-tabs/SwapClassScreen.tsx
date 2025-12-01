@@ -25,37 +25,37 @@ import { colors } from "@/constants/Colors";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 interface Enrollment {
-  times: MeetingTimes[];
-  section: {
-    id: string,
-    class: {
-      id: string,
-      term: {
+    times: MeetingTimes[];
+    section: {
         id: string,
-        start_date: string,
-        end_date: string
-      }
-      course: {
-        id: string,
-        name: string,
-      }
+        class: {
+            id: string,
+            term: {
+                id: string,
+                start_date: string,
+                end_date: string
+            }
+            course: {
+                id: string,
+                name: string,
+            }
 
-    }
-  };
-  //term: Term;
+        }
+    };
+    //term: Term;
 }
 
 interface CartItem {
-  sectionID: string;
-  classID: string;
-  courseCode: string;
-  courseName: string;
-  meetingTimes: MeetingTimes[];
+    sectionID: string;
+    classID: string;
+    courseCode: string;
+    courseName: string;
+    meetingTimes: MeetingTimes[];
 }
 interface MeetingTimes {
-  day: string;
-  start_time: string;
-  end_time: string;
+    day: string;
+    start_time: string;
+    end_time: string;
 };
 
 export default function SwapClassScreen() {
@@ -85,7 +85,7 @@ export default function SwapClassScreen() {
     const toggleConfirmOverlay = () => {
         setVisibleConfirm(!visibleConfirm);
     };
-    
+
 
     const showAlert = () => {
         console.log("alert");
@@ -96,119 +96,119 @@ export default function SwapClassScreen() {
     };
 
     // Fetch class history data from the backend API
-  const getCurrentEnrollments = async () => {
-    if (!studentID) {
-      console.error("Student ID is missing");
-      return;
-    }
-    try {
-      setLoading(true);
-      const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
+    const getCurrentEnrollments = async () => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+        try {
+            setLoading(true);
+            const response = await Axios.get(`${api}/student/${studentID}/enrollment`);
 
-      console.log("Fetched enrollment Data:", response.data.data);
-      const sectionItems: Enrollment[] = [];
-      for (let item of response.data.data) {
+            console.log("Fetched enrollment Data:", response.data.data);
+            const sectionItems: Enrollment[] = [];
+            for (let item of response.data.data) {
 
-        // fetches class times
-        let times = await Axios.get(`${api}/course/times?section_id=${item.section.id}&class_id=${item.section.class.id}`);
+                // fetches class times
+                let times = await Axios.get(`${api}/course/times?section_id=${item.section.id}&class_id=${item.section.class.id}`);
 
-        sectionItems.push({
-          section: item.section,
-          times: times.data.data
-        })
-      }
-      setEnrollmentData(sectionItems);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching enrollment data:", error);
-    }
-  };
+                sectionItems.push({
+                    section: item.section,
+                    times: times.data.data
+                })
+            }
+            setEnrollmentData(sectionItems);
+            setLoading(false);
+        } catch (error) {
+            console.error("Error fetching enrollment data:", error);
+        }
+    };
 
     useEffect(() => {
         if (isVisible) {
-            
-    getCurrentEnrollments();
-        getEnrollmentCart();
+
+            getCurrentEnrollments();
+            getEnrollmentCart();
         }
-        
-        
+
+
     }, [isVisible]);
 
     // fetches sections in cart
-  const getEnrollmentCart = async () => {
-    if (!studentID) {
-      console.error("Student ID is missing");
-      return;
-    }
-    try {
-        setLoading(true);
-      const response = await Axios.get(`${api}/student/${studentID}/cart`);
+    const getEnrollmentCart = async () => {
+        if (!studentID) {
+            console.error("Student ID is missing");
+            return;
+        }
+        try {
+            setLoading(true);
+            const response = await Axios.get(`${api}/student/${studentID}/cart`);
 
-      console.log("Fetched enrollment Data:", response.data.data);
-      const cartItems: CartItem[] = [];
-      for (let item of response.data.data) {
+            console.log("Fetched enrollment Data:", response.data.data);
+            const cartItems: CartItem[] = [];
+            for (let item of response.data.data) {
 
-        // fetches class times
-        let times = await Axios.get(`${api}/course/times`, {
-          params: {
-            section_id: item.section_id,
-            class_id: item.class_id
-          }
-        });
+                // fetches class times
+                let times = await Axios.get(`${api}/course/times`, {
+                    params: {
+                        section_id: item.section_id,
+                        class_id: item.class_id
+                    }
+                });
 
-        cartItems.push({
-          sectionID: item.section_id,
-          classID: item.class_id,
-          courseCode: item.section.class.course.id,
-          courseName: item.section.class.course.name,
-          meetingTimes: times.data.data
-        })
-      }
-      setCart(cartItems);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching enrollment data:", error);
-    }
-  };
-
-  const checkValidCart = () => {
-      if (cart.length > 0) {
-        toggleCartOverlay();
-      } else {
-        Alert.alert('Empty Cart', 'Your enrollment cart is empty! To swap classes, ensure you have an eligible class in your cart to swap to.',  [{ text: "ok" }]); 
-      }
-    }
-
-  const formatTime = (input: string) => {
-    if (parseInt(input.substring(0, 2)) < 12) {
-      return `${input.substring(0, 5)}AM`;
-    } else if (parseInt(input.substring(0, 2)) == 12){
-      return `${input.substring(0, 5)}PM`;
-    } else {
-      return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
-    }
-  };
-  
-    const capitalize = (input: string) => {
-      return input.charAt(0).toUpperCase() + input.slice(1);
+                cartItems.push({
+                    sectionID: item.section_id,
+                    classID: item.class_id,
+                    courseCode: item.section.class.course.id,
+                    courseName: item.section.class.course.name,
+                    meetingTimes: times.data.data
+                })
+            }
+            setCart(cartItems);
+            setLoading(false);
+        } catch (error) {
+            console.error("Error fetching enrollment data:", error);
+        }
     };
-  
+
+    const checkValidCart = () => {
+        if (cart.length > 0) {
+            toggleCartOverlay();
+        } else {
+            Alert.alert('Empty Cart', 'Your enrollment cart is empty! To swap classes, ensure you have an eligible class in your cart to swap to.', [{ text: "ok" }]);
+        }
+    }
+
+    const formatTime = (input: string) => {
+        if (parseInt(input.substring(0, 2)) < 12) {
+            return `${input.substring(0, 5)}AM`;
+        } else if (parseInt(input.substring(0, 2)) == 12) {
+            return `${input.substring(0, 5)}PM`;
+        } else {
+            return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
+        }
+    };
+
+    const capitalize = (input: string) => {
+        return input.charAt(0).toUpperCase() + input.slice(1);
+    };
+
     const renderTimeItem = ({ item }: { item: MeetingTimes }) => {
-      return (
-        <Text style={styles.timeText}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
-      )
+        return (
+            <Text style={styles.timeText}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+        )
     }
 
     const renderDropTimeItem = ({ item }: { item: MeetingTimes }) => {
-      return (
-        <Text style={[styles.timeText, {color: colors.alertRed}]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
-      )
+        return (
+            <Text style={[styles.timeText, { color: colors.alertRed }]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+        )
     }
 
     const renderAddTimeItem = ({ item }: { item: MeetingTimes }) => {
-      return (
-        <Text style={[styles.timeText, {color: colors.sheridanNavy}]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
-      )
+        return (
+            <Text style={[styles.timeText, { color: colors.sheridanNavy }]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+        )
     }
 
     const renderClassDropItem = ({
@@ -222,15 +222,15 @@ export default function SwapClassScreen() {
                 checkValidCart();
             }}>
                 <View style={styles.classItem}>
-                        <View style={styles.textContainer}>
-                          <View style={styles.classContent}>
+                    <View style={styles.textContainer}>
+                        <View style={styles.classContent}>
                             <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
                             <Text style={styles.lightText}>{item.section.id || "N/A"} - {item.section.class.id || "N/A"}</Text>
-                          </View>
-                          <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
-                          <FlatList data={item.times} renderItem={renderTimeItem} />
                         </View>
-                      </View>
+                        <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
+                        <FlatList data={item.times} renderItem={renderTimeItem} />
+                    </View>
+                </View>
             </TouchableOpacity>
         );
     };
@@ -247,15 +247,15 @@ export default function SwapClassScreen() {
                 toggleConfirmOverlay();
             }}>
                 <View style={styles.classItem}>
-                        <View style={styles.textContainer}>
-                          <View style={styles.classContent}>
+                    <View style={styles.textContainer}>
+                        <View style={styles.classContent}>
                             <Text style={styles.courseCode}>{item.courseCode || "N/A"}</Text>
                             <Text style={styles.lightText}>{item.sectionID || "N/A"} - {item.classID || "N/A"}</Text>
-                          </View>
-                          <Text style={styles.courseName}>{item.courseName || "N/A"}</Text>
-                          <FlatList data={item.meetingTimes} renderItem={renderTimeItem} />
                         </View>
-                      </View>
+                        <Text style={styles.courseName}>{item.courseName || "N/A"}</Text>
+                        <FlatList data={item.meetingTimes} renderItem={renderTimeItem} />
+                    </View>
+                </View>
             </TouchableOpacity>
         );
     };
@@ -264,13 +264,13 @@ export default function SwapClassScreen() {
     return (
         <SafeAreaView style={styles.container}>
             <CustomBackButton />
-            { loading
+            {loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
-            <><Text style={styles.title}>Swap a Class</Text>
-            { enrollmentData.length > 0 
-            ?
-            <><FlatList data={enrollmentData}
+                <><Text style={styles.title}>Swap a Class</Text>
+                    {enrollmentData.length > 0
+                        ?
+                        <><FlatList data={enrollmentData}
                             renderItem={renderClassDropItem} /><Modal visible={visibleConfirm} animationType="slide" transparent={true}>
                                 <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
                                     <View style={styles.modalContainer}>
@@ -321,7 +321,7 @@ export default function SwapClassScreen() {
                                                 //refreshes the list of enrollments
                                                 getCurrentEnrollments();
                                                 getEnrollmentCart();
-                                            } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10, marginTop: 40 }]}>
+                                            }} style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10, marginTop: 40 }]}>
                                                 <Text style={styles.overlayButtonConfirmText}>Swap</Text></TouchableOpacity>
                                             <TouchableOpacity onPress={() => toggleConfirmOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginBottom: 40 }]}>
                                                 <Text style={styles.overlayButtonCancelText}>Cancel</Text>
@@ -342,10 +342,10 @@ export default function SwapClassScreen() {
                                     </View>
                                 </View>
                             </Modal></>
-                    : <Text style={styles.noClasses}>You are not currently enrolled in any classes.</Text>
-                        }
-                    </>
-}
+                        : <Text style={styles.noClasses}>You are not currently enrolled in any classes.</Text>
+                    }
+                </>
+            }
         </SafeAreaView>
     );
 }
@@ -401,152 +401,152 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: colors.white,
     },
-      overlay: {
+    overlay: {
         flexDirection: 'column',
         width: '85%',
         alignSelf: 'center',
-    borderRadius: 40,
-    backgroundColor: colors.white,
+        borderRadius: 40,
+        backgroundColor: colors.white,
 
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-  },
+    },
+    modalContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+    },
 
     overlayTitleContainer: {
         margin: 15
     },
 
-      overlayButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 15,
-    width: 150,
-    borderRadius: 40,
-    backgroundColor: colors.white,
-    alignSelf: 'center',
-  },
-  overlayButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
+    overlayButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 15,
+        width: 150,
+        borderRadius: 40,
+        backgroundColor: colors.white,
+        alignSelf: 'center',
+    },
+    overlayButtonText: {
+        fontSize: 18,
+        fontWeight: '600',
+    },
     overlayText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.sheridanNavy,
-    margin: 15,
-  },
-      overlayTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: colors.sheridanNavy,
-    margin: 30,
-    textAlign: 'center',
-  },
+        fontSize: 18,
+        fontWeight: '600',
+        color: colors.sheridanNavy,
+        margin: 15,
+    },
+    overlayTitle: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: colors.sheridanNavy,
+        margin: 30,
+        textAlign: 'center',
+    },
 
 
-  overlayButtonConfirmText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.white
-  },
-  overlayButtonCancelText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.alertRed
-  },
+    overlayButtonConfirmText: {
+        fontSize: 16,
+        fontWeight: '500',
+        color: colors.white
+    },
+    overlayButtonCancelText: {
+        fontSize: 16,
+        fontWeight: '500',
+        color: colors.alertRed
+    },
     courseName: {
-    fontSize: 18, 
-    fontWeight: '600', 
-    color: colors.sheridanNavy
-  },
-  courseCode: {
-    fontSize: 16, 
-    fontWeight: '500', 
-    color: colors.sheridanBlue,
-  },
-  lightText: {
-    color: '#666'
-  },
+        fontSize: 18,
+        fontWeight: '600',
+        color: colors.sheridanNavy
+    },
+    courseCode: {
+        fontSize: 16,
+        fontWeight: '500',
+        color: colors.sheridanBlue,
+    },
+    lightText: {
+        color: '#666'
+    },
 
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    margin: 15,
-    color: colors.sheridanNavy,
-  },
-  
+    title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        margin: 15,
+        color: colors.sheridanNavy,
+    },
+
     classItem: {
-      marginBottom: 15,
-      marginHorizontal: 10,
-      padding: 20,
-      borderRadius: 30,
-      backgroundColor: "#fff",
-      flexDirection: "row",
-      alignItems: "center",
-      shadowColor: colors.sheridanNavy,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.2,
-      shadowRadius: 4,
-      elevation: 5,
+        marginBottom: 15,
+        marginHorizontal: 10,
+        padding: 20,
+        borderRadius: 30,
+        backgroundColor: "#fff",
+        flexDirection: "row",
+        alignItems: "center",
+        shadowColor: colors.sheridanNavy,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 5,
     },
-      
+
     classItemDrop: {
-      marginBottom: 15,
-      marginHorizontal: 10,
-      padding: 20,
-      borderRadius: 30,
-      borderWidth: 2,
-      borderColor: colors.alertRed,
-      backgroundColor: "#fff",
-      flexDirection: "row",
-      alignItems: "center",
+        marginBottom: 15,
+        marginHorizontal: 10,
+        padding: 20,
+        borderRadius: 30,
+        borderWidth: 2,
+        borderColor: colors.alertRed,
+        backgroundColor: "#fff",
+        flexDirection: "row",
+        alignItems: "center",
     },
-spinner: {
+    spinner: {
         flex: 1,
         alignSelf: "center",
     },
     spinnerContainer: {
         flex: 1,
         justifyContent: 'center',
-        alignItems:'center'
+        alignItems: 'center'
     },
-        timeText: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: colors.darkGrey,
-  },
+    timeText: {
+        fontSize: 14,
+        fontWeight: '400',
+        color: colors.darkGrey,
+    },
     backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 20,
-    backgroundColor: '#0B335E',
-    alignSelf: 'flex-start',
-    marginLeft: 10,
-    marginTop: 5,
-    //marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  backText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-  },
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: 20,
+        backgroundColor: '#0B335E',
+        alignSelf: 'flex-start',
+        marginLeft: 10,
+        marginTop: 5,
+        //marginBottom: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
+    },
+    backText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+        fontWeight: '700',
+    },
     noClasses: {
         textAlign: "center",
         fontSize: 16,
         color: "#999",
         marginTop: 50,
     },
-  
+
 });

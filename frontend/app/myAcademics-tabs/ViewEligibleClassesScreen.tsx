@@ -11,6 +11,7 @@ import {
     TouchableOpacity,
     Button,
     Alert,
+    Modal,
 } from "react-native";
 import { Overlay } from "react-native-elements"
 import Axios from "axios";
@@ -167,7 +168,7 @@ export default function ViewEligibleClassesScreen() {
         console.log(alert);
         Alert.alert('Error', `Could not add ${section.courseID} ${section.courseName} - ${section.sectionID} - ${section.classID} to enrollment cart.`,
             [
-                { text: "ok"},
+                { text: "ok" },
             ]
         )
     }
@@ -176,7 +177,7 @@ export default function ViewEligibleClassesScreen() {
         console.log("alert");
         Alert.alert('course conflict', 'Are you sure you want to add this course to your cart? It conflicts with one of your enrolled classes',
             [
-                { text: "yes", onPress: async () => addToCart(section)},
+                { text: "yes", onPress: async () => addToCart(section) },
                 { text: "no" }
             ]
         )
@@ -199,15 +200,15 @@ export default function ViewEligibleClassesScreen() {
     // meeting time formatting
 
     // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
-  const formatTime = (input: string) => {
-    if (parseInt(input.substring(0, 2)) < 12) {
-      return `${input.substring(0, 5)}AM`;
-    } else if (parseInt(input.substring(0, 2)) == 12){
-      return `${input.substring(0, 5)}PM`;
-    } else {
-      return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
-    }
-  };
+    const formatTime = (input: string) => {
+        if (parseInt(input.substring(0, 2)) < 12) {
+            return `${input.substring(0, 5)}AM`;
+        } else if (parseInt(input.substring(0, 2)) == 12) {
+            return `${input.substring(0, 5)}PM`;
+        } else {
+            return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
+        }
+    };
 
     const capitalize = (input: string) => {
         return input.charAt(0).toUpperCase() + input.slice(1);
@@ -215,9 +216,9 @@ export default function ViewEligibleClassesScreen() {
 
     const setSelectedClassWithConflictCheck = async (selectedClass: EligibleClass) => {
         let sections = [];
-        for(let section of selectedClass.sections) {
+        for (let section of selectedClass.sections) {
             let response = await Axios.get(`${api}/student/${studentID}/conflict?section_id=${section.sectionID}&class_id=${section.classID}`);
-            if(response.data.data && response.data.data.conflict) {
+            if (response.data.data && response.data.data.conflict) {
                 sections.push({
                     sectionID: section.sectionID,
                     classID: section.classID,
@@ -230,7 +231,7 @@ export default function ViewEligibleClassesScreen() {
                 })
             } else {
                 sections.push(section);
-            } 
+            }
         }
         setSelectedClass({
             courseName: selectedClass.courseName,
@@ -261,7 +262,7 @@ export default function ViewEligibleClassesScreen() {
                 </View> */}
                 </View>
             </TouchableOpacity>
-                    
+
         );
     };
 
@@ -273,7 +274,7 @@ export default function ViewEligibleClassesScreen() {
 
     const renderConflictTimeItem = ({ item }: { item: MeetingTimes }) => {
         return (
-            <Text style={[styles.timeText, {color: colors.alertRed} ]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+            <Text style={[styles.timeText, { color: colors.alertRed }]}>{capitalize(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
         )
     }
 
@@ -309,19 +310,19 @@ export default function ViewEligibleClassesScreen() {
 
                     <View style={styles.conflictSeparator} />
                     <View style={styles.conflictSectionItem}>
-                        <FontAwesome name="exclamation-circle" size={20} style={{color: colors.alertRed, marginRight: 20}} />
-                    <View style={[styles.sectionInfo, {flex: 2}]}>
-                        <Text style={[styles.sectionText, { color: colors.alertRed }]}>
-                            time conflict!
-                        </Text>
-                        <Text style={{ color: colors.alertRed }}>
-                             {item.conflict.course_id} - {item.conflict.course_name}
-                        </Text>
-                        <View>
-                            <FlatList data={item.conflict.times} renderItem={renderConflictTimeItem}></FlatList>
+                        <FontAwesome name="exclamation-circle" size={20} style={{ color: colors.alertRed, marginRight: 20 }} />
+                        <View style={[styles.sectionInfo, { flex: 2 }]}>
+                            <Text style={[styles.sectionText, { color: colors.alertRed }]}>
+                                time conflict!
+                            </Text>
+                            <Text style={{ color: colors.alertRed }}>
+                                {item.conflict.course_id} - {item.conflict.course_name}
+                            </Text>
+                            <View>
+                                <FlatList data={item.conflict.times} renderItem={renderConflictTimeItem}></FlatList>
+                            </View>
                         </View>
                     </View>
-</View>
                 </View>
             )
 
@@ -381,32 +382,28 @@ export default function ViewEligibleClassesScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <CustomBackButton/>
+            <CustomBackButton />
             {loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
                 <View style={styles.container}>
-                        <Text style={styles.title}>Class Search</Text>
+                    <Text style={styles.title}>Class Search</Text>
                     <FlatList
                         data={classes}
                         renderItem={renderClassItem}>
                     </FlatList>
-                    <Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} fullScreen={true}>
+                    <Modal visible={visible} animationType={'slide'} presentationStyle="fullScreen">
                         {overlayLoading
-                            ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View></View>
-                            : <View>
+                            ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner}/></View></View>
+                            : <View style={styles.overlay}>
                                 <TouchableOpacity style={styles.backButton} onPress={toggleOverlay}>
-     <FontAwesome name="arrow-left" size={10} color={'#fff'} style={{marginRight: 5}}/><Text style={styles.backText}>Class Search</Text>
-    </TouchableOpacity>
+                                    <FontAwesome name="arrow-left" size={10} color={'#fff'} style={{ marginRight: 5 }}/><Text style={styles.backText}>Class Search</Text>
+                                </TouchableOpacity>
                                 <View style={styles.overlayTitleContainer}>
                                     <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
                                     <Text style={styles.courseCode}>{selectedClass.courseName}</Text>
-                                </View><FlatList data={selectedClass.sections} renderItem={renderSectionItem} />
-                                </View>
-                            
-                        }
-
-                    </Overlay>
+                                </View><FlatList data={selectedClass.sections} renderItem={renderSectionItem}/>
+                            </View>}</Modal>
                 </View>
             }
         </SafeAreaView>
@@ -416,18 +413,18 @@ export default function ViewEligibleClassesScreen() {
 
 const styles = StyleSheet.create({
     conflictSectionContainer: {
-margin: 5,
+        margin: 5,
         padding: 20,
         borderRadius: 30,
         backgroundColor: colors.white,
         flexDirection: 'column',
         alignItems: 'center',
         flex: 1,
-    shadowColor: colors.sheridanNavy,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 5,
+        shadowColor: colors.sheridanNavy,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 5,
     },
     conflictSectionItem: {
         flexDirection: 'row',
@@ -437,44 +434,44 @@ margin: 5,
         width: "100%",
     },
     conflictSeparator: {
-    width: "80%",
-    height: 2,
-    backgroundColor: colors.alertRed, // Pacific Blue accent line
-    borderRadius: 2,
-    marginVertical: 5
+        width: "80%",
+        height: 2,
+        backgroundColor: colors.alertRed, // Pacific Blue accent line
+        borderRadius: 2,
+        marginVertical: 5
     },
     sectionText: {
         fontSize: 14,
         fontWeight: '600',
         color: colors.sheridanNavy
     },
-  cancelButtonText: {
-    fontSize: 20,
-    lineHeight: 21,
-    fontWeight: '500',
-    letterSpacing: 0.25,
-    color: colors.sheridanBlue,
-  },
-  timeText: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: colors.darkGrey,
-  },
-  cancelButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 20,
-    paddingHorizontal: 40,
-    borderRadius: 100,
-    backgroundColor: colors.white,
-    margin: 20,
-    elevation: 1,
-    borderWidth: 2,
-    borderColor: colors.sheridanBlue,
-  },
-      cartIcon: {
-    color: colors.white,
-  },
+    cancelButtonText: {
+        fontSize: 20,
+        lineHeight: 21,
+        fontWeight: '500',
+        letterSpacing: 0.25,
+        color: colors.sheridanBlue,
+    },
+    timeText: {
+        fontSize: 14,
+        fontWeight: '400',
+        color: colors.darkGrey,
+    },
+    cancelButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 20,
+        paddingHorizontal: 40,
+        borderRadius: 100,
+        backgroundColor: colors.white,
+        margin: 20,
+        elevation: 1,
+        borderWidth: 2,
+        borderColor: colors.sheridanBlue,
+    },
+    cartIcon: {
+        color: colors.white,
+    },
     conflict: {
         color: colors.darkRed,
     },
@@ -485,30 +482,30 @@ margin: 5,
     spinnerContainer: {
         flex: 1,
         justifyContent: 'center',
-        alignItems:'center'
+        alignItems: 'center'
     },
-  backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 20,
-    backgroundColor: '#0B335E',
-    alignSelf: 'flex-start',
-    marginLeft: 10,
-    marginTop: 5,
-    //marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  backText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-  },
+    backButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: 20,
+        backgroundColor: '#0B335E',
+        alignSelf: 'flex-start',
+        marginLeft: 10,
+        marginTop: 5,
+        //marginBottom: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        elevation: 2,
+    },
+    backText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+        fontWeight: '700',
+    },
     overlay: {
         display: 'flex',
         flexDirection: 'column',
@@ -543,11 +540,11 @@ margin: 5,
         backgroundColor: colors.white,
         flexDirection: 'column',
         alignItems: 'flex-start',
-    shadowColor: colors.sheridanNavy,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 5,
+        shadowColor: colors.sheridanNavy,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 5,
     },
     sectionItem: {
         margin: 5,
@@ -558,11 +555,11 @@ margin: 5,
         justifyContent: 'space-between',
         alignItems: 'center',
         flex: 1,
-    shadowColor: colors.sheridanNavy,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 5,
+        shadowColor: colors.sheridanNavy,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 5,
     },
     sectionInfo: {
         flexDirection: 'column',
@@ -574,17 +571,17 @@ margin: 5,
         borderRadius: 40,
         backgroundColor: colors.sheridanNavyLight,
     },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    margin: 15,
-    color: colors.sheridanNavy,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: colors.backgroundLightGrey,
-  },
+    title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        margin: 15,
+        color: colors.sheridanNavy,
+    },
+    container: {
+        flex: 1,
+        backgroundColor: colors.backgroundLightGrey,
+    },
     card: {
         width: 220,
         padding: 16,

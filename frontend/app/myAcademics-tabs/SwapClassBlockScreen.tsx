@@ -201,17 +201,17 @@ export default function SwapClassBlockScreen() {
     }
   };
 
-      const renderDropTimeItem = ({ item }: { item: ClassTimes }) => {
-        return (
-          <Text style={[styles.timeText, {color: colors.alertRed, fontSize: 12}]}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
-        )
-      }
-  
-      const renderAddTimeItem = ({ item }: { item: ClassTimes }) => {
-        return (
-          <Text style={[styles.timeText, {color: colors.sheridanNavy, fontSize: 12}]}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
-        )
-      }
+  const renderDropTimeItem = ({ item }: { item: ClassTimes }) => {
+    return (
+      <Text style={[styles.timeText, { color: colors.alertRed, fontSize: 12 }]}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+    )
+  }
+
+  const renderAddTimeItem = ({ item }: { item: ClassTimes }) => {
+    return (
+      <Text style={[styles.timeText, { color: colors.sheridanNavy, fontSize: 12 }]}>{capitalizeFirstLetter(item.day)} {formatTime(item.start_time)} - {formatTime(item.end_time)}</Text>
+    )
+  }
 
   const renderClassBlockItem = ({
     item,
@@ -220,10 +220,10 @@ export default function SwapClassBlockScreen() {
   }) => {
     return (
       <View style={styles.classContainer}>
-        <TouchableOpacity onPress={() => { toggleOverlay(); setSelectedBlock(item);}}>
-        <Text style={styles.blockIDText}>{item.block_id}</Text>
+        <TouchableOpacity onPress={() => { toggleOverlay(); setSelectedBlock(item); }}>
+          <Text style={styles.blockIDText}>{item.block_id}</Text>
           <FlatList data={item.sections} renderItem={renderClassBlockSectionItem}></FlatList>
-          </TouchableOpacity>
+        </TouchableOpacity>
       </View>
     );
   };
@@ -255,16 +255,16 @@ export default function SwapClassBlockScreen() {
   }: {
     item: CurrentBlockSection;
   }) => {
-      return (
-        <View style={[styles.textContainer, {marginBottom: 5}]}>
-                                    <View style={styles.classContent}>
-                                        <Text style={[styles.courseCode, { color: colors.alertRed, fontSize: 14 }]}>{item.course_id || "N/A"}</Text>
-                                        <Text style={[styles.lightText, { color: colors.alertRed, fontSize: 14 }]}>{item.section_id || "N/A"} - {item.class_id || "N/A"}</Text>
-                                    </View>
-                                    <Text style={[styles.courseName, { color: colors.alertRed, fontSize: 14 }]}>{item.course_name || "N/A"}</Text>
-                                    <FlatList data={item.times} renderItem={renderDropTimeItem} />
-                                </View>
-      )
+    return (
+      <View style={[styles.textContainer, { marginBottom: 5 }]}>
+        <View style={styles.classContent}>
+          <Text style={[styles.courseCode, { color: colors.alertRed, fontSize: 14 }]}>{item.course_id || "N/A"}</Text>
+          <Text style={[styles.lightText, { color: colors.alertRed, fontSize: 14 }]}>{item.section_id || "N/A"} - {item.class_id || "N/A"}</Text>
+        </View>
+        <Text style={[styles.courseName, { color: colors.alertRed, fontSize: 14 }]}>{item.course_name || "N/A"}</Text>
+        <FlatList data={item.times} renderItem={renderDropTimeItem} />
+      </View>
+    )
   }
 
   const renderBlockAddSection = ({
@@ -272,19 +272,19 @@ export default function SwapClassBlockScreen() {
   }: {
     item: Section;
   }) => {
-      return (
-        <View style={[styles.textContainer, {marginBottom: 5}]}>
-                                    <View style={styles.classContent}>
-                                        <Text style={[styles.courseCode, { color: colors.sheridanNavy, fontSize: 14 }]}>{item.class.course.id || "N/A"}</Text>
-                                        <Text style={[styles.lightText, { color: colors.sheridanNavy, fontSize: 14 }]}>{item.section_id || "N/A"} - {item.class_id || "N/A"}</Text>
-                                    </View>
-                                    <Text style={[styles.courseName, { color: colors.sheridanNavy, fontSize: 14 }]}>{item.class.course.name || "N/A"}</Text>
-                                    <FlatList data={item.times} renderItem={renderAddTimeItem} />
-                                </View>
-      )
+    return (
+      <View style={[styles.textContainer, { marginBottom: 5 }]}>
+        <View style={styles.classContent}>
+          <Text style={[styles.courseCode, { color: colors.sheridanNavy, fontSize: 14 }]}>{item.class.course.id || "N/A"}</Text>
+          <Text style={[styles.lightText, { color: colors.sheridanNavy, fontSize: 14 }]}>{item.section_id || "N/A"} - {item.class_id || "N/A"}</Text>
+        </View>
+        <Text style={[styles.courseName, { color: colors.sheridanNavy, fontSize: 14 }]}>{item.class.course.name || "N/A"}</Text>
+        <FlatList data={item.times} renderItem={renderAddTimeItem} />
+      </View>
+    )
   }
 
-  
+
 
   const renderCurrentBlockSectionItem = ({
     item,
@@ -319,52 +319,52 @@ export default function SwapClassBlockScreen() {
             <><TouchableOpacity style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, flexDirection: 'row' }]} onPress={toggleCurrentBlockModal}>
               <Text style={[styles.overlayButtonText, { color: colors.white, fontSize: 14 }]}>Current Block: {currentBlock?.section_id}</Text><FontAwesome name='chevron-right' size={15} style={{ marginLeft: 8, color: colors.sheridanBlueLight }}></FontAwesome>
             </TouchableOpacity>
-         
-                <Modal visible={visibleCurrent} animationType="slide" transparent={true}>
-                  <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
-                    <View style={styles.modalContainer}>
-                      <View style={styles.overlay}>
-                        <TouchableOpacity style={{ alignSelf: 'flex-start', paddingTop: 10, paddingLeft: 10 }} onPress={toggleCurrentBlockModal}><FontAwesome name='times' size={20} style={{ color: colors.sheridanNavyLight50 }}></FontAwesome></TouchableOpacity>
-                        <Text style={[styles.overlayTitle, { marginTop: 0 }]}>Current Block</Text>
-                        <View style={styles.classContainer}>
-                          <Text style={styles.blockIDText}>{currentBlock.section_id}</Text>
-                          <View style={styles.classItem}>
-                            <FlatList data={currentBlock.classes} renderItem={renderCurrentBlockSectionItem}></FlatList>
-                          </View>
+
+              <Modal visible={visibleCurrent} animationType="slide" transparent={true}>
+                <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                  <View style={styles.modalContainer}>
+                    <View style={styles.overlay}>
+                      <TouchableOpacity style={{ alignSelf: 'flex-start', paddingTop: 10, paddingLeft: 10 }} onPress={toggleCurrentBlockModal}><FontAwesome name='times' size={20} style={{ color: colors.sheridanNavyLight50 }}></FontAwesome></TouchableOpacity>
+                      <Text style={[styles.overlayTitle, { marginTop: 0 }]}>Current Block</Text>
+                      <View style={styles.classContainer}>
+                        <Text style={styles.blockIDText}>{currentBlock.section_id}</Text>
+                        <View style={styles.classItem}>
+                          <FlatList data={currentBlock.classes} renderItem={renderCurrentBlockSectionItem}></FlatList>
                         </View>
                       </View>
                     </View>
                   </View>
-                </Modal>
-                <Text style={[styles.title, { fontSize: 20 }]}>Available Class Blocks</Text>
-                <FlatList data={blocks} renderItem={renderClassBlockItem}></FlatList>
-       
+                </View>
+              </Modal>
+              <Text style={[styles.title, { fontSize: 20 }]}>Available Class Blocks</Text>
+              <FlatList data={blocks} renderItem={renderClassBlockItem}></FlatList>
+
               <Modal visible={visible} animationType="slide" transparent={true}>
-                        <View style={{backgroundColor: colors.sheridanNavyLight50, flex:1, justifyContent:'center'}}>
-                            <View style={styles.modalContainer}>
-                        <View style={styles.overlay}>
-                            <Text style={styles.overlayTitle}>Would you like to swap these blocks?</Text>
-                            <View style={[styles.classItemDrop, {marginBottom: 0}]}>
-                                <FlatList data={currentBlock?.classes} renderItem={renderBlockDropSection}></FlatList>
-                            </View>
-                            <FontAwesome name="arrow-down" size={20} style={{alignSelf: 'center', marginVertical: 20, color: colors.sheridanNavy}}></FontAwesome>
-                            <View style={[styles.classItemDrop, {marginBottom: 0, borderColor: colors.sheridanNavy}]}>
-                                <FlatList data={selectedBlock?.sections} renderItem={renderBlockAddSection}></FlatList>
-                            </View>
-                            
-                            <TouchableOpacity onPress={async () => {
-                              swapBlocks();
-                  
-                            } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10, marginTop: 40, width: 150 }]}>
-                                <Text style={styles.overlayButtonConfirmText}>Swap</Text></TouchableOpacity>
-                            <TouchableOpacity onPress={() => toggleOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginBottom: 40, width: 150 }]}>
-                                <Text style={styles.overlayButtonCancelText}>Cancel</Text>
-                            </TouchableOpacity>
-</View>
-</View>
-                        </View>
-                    </Modal> 
-                    </>
+                <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                  <View style={styles.modalContainer}>
+                    <View style={styles.overlay}>
+                      <Text style={styles.overlayTitle}>Would you like to swap these blocks?</Text>
+                      <View style={[styles.classItemDrop, { marginBottom: 0 }]}>
+                        <FlatList data={currentBlock?.classes} renderItem={renderBlockDropSection}></FlatList>
+                      </View>
+                      <FontAwesome name="arrow-down" size={20} style={{ alignSelf: 'center', marginVertical: 20, color: colors.sheridanNavy }}></FontAwesome>
+                      <View style={[styles.classItemDrop, { marginBottom: 0, borderColor: colors.sheridanNavy }]}>
+                        <FlatList data={selectedBlock?.sections} renderItem={renderBlockAddSection}></FlatList>
+                      </View>
+
+                      <TouchableOpacity onPress={async () => {
+                        swapBlocks();
+
+                      }} style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10, marginTop: 40, width: 150 }]}>
+                        <Text style={styles.overlayButtonConfirmText}>Swap</Text></TouchableOpacity>
+                      <TouchableOpacity onPress={() => toggleOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginBottom: 40, width: 150 }]}>
+                        <Text style={styles.overlayButtonCancelText}>Cancel</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              </Modal>
+            </>
             : <Text style={styles.noClasses}>No class blocks found.</Text>}</>
       }
     </SafeAreaView>
@@ -478,12 +478,12 @@ const styles = StyleSheet.create({
     margin: 5,
     color: colors.sheridanNavy,
   },
-    noClasses: {
-        textAlign: "center",
-        fontSize: 16,
-        color: "#999",
-        marginTop: 50,
-    },
+  noClasses: {
+    textAlign: "center",
+    fontSize: 16,
+    color: "#999",
+    marginTop: 50,
+  },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -497,18 +497,18 @@ const styles = StyleSheet.create({
     margin: 30,
     textAlign: 'center',
   },
-      classItemDrop: {
-      marginBottom: 15,
-      marginHorizontal: 10,
-      padding: 20,
-      borderRadius: 30,
-      borderWidth: 2,
-      borderColor: colors.alertRed,
-      backgroundColor: "#fff",
-      flexDirection: "row",
-      alignItems: "center",
-    },
-      overlayButtonConfirmText: {
+  classItemDrop: {
+    marginBottom: 15,
+    marginHorizontal: 10,
+    padding: 20,
+    borderRadius: 30,
+    borderWidth: 2,
+    borderColor: colors.alertRed,
+    backgroundColor: "#fff",
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  overlayButtonConfirmText: {
     fontSize: 16,
     fontWeight: '500',
     color: colors.white
