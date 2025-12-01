@@ -392,7 +392,7 @@ export default function ViewEligibleClassesScreen() {
                         data={classes}
                         renderItem={renderClassItem}>
                     </FlatList>
-                    <Modal visible={visible} animationType={'slide'} presentationStyle="fullScreen">
+                    <Modal visible={visible} animationType={'slide'}>
                         {overlayLoading
                             ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner}/></View></View>
                             : <View style={styles.overlay}>
