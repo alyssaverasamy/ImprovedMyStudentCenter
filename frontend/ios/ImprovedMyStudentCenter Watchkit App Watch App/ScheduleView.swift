@@ -14,7 +14,7 @@ struct ScheduleView: View {
     // Fixed weekday order
     let orderedDays: [String] = [
         "monday", "tuesday", "wednesday",
-        "thursday", "friday", "saturday", "sunday"
+        "thursday", "friday",
     ]
 
     var body: some View {
@@ -32,23 +32,42 @@ struct ScheduleView: View {
                     ForEach(orderedDays, id: \.self) { day in
                         let itemsForDay = schedule.filter { $0.day.lowercased() == day }
 
-                        Section(header: Text(day.capitalized).font(.headline)) {
+                        Section(header: Text(day.capitalized).font(.headline)
+                          .foregroundColor(.black)
+                          .padding(6)
+                          .frame(maxWidth: .infinity, alignment: .leading)
+                          .background(Color.white)
+                          .cornerRadius(10)
+                          .padding(.vertical, 4)) {
                             if itemsForDay.isEmpty {
                                 Text("No classes scheduled")
                                     .foregroundColor(.gray)
                             } else {
-                                ForEach(itemsForDay.sorted(by: { $0.startTime < $1.startTime })) { item in
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(item.courseName)
-                                            .font(.headline)
+                              ForEach(itemsForDay.sorted(by: { $0.startTime < $1.startTime })) { item in
+                                VStack(alignment: .leading, spacing: 6) {
 
-                                        Text("Time: \(formatTime(item.startTime)) - \(formatTime(item.endTime))")
-                                            .font(.footnote)
+                                    Text(item.courseName)
+                                        .font(.headline)
+                                        .foregroundColor(.white)
 
-                                        Text("Section: \(item.sectionID)")
-                                            .font(.footnote)
-                                    }
+                                    Text("Time: \(formatTime(item.startTime)) - \(formatTime(item.endTime))")
+                                        .font(.caption)
+                                        .foregroundColor(.white.opacity(0.9))
+
+                                    Text("Section: \(item.sectionID)")
+                                        .font(.caption2)
+                                        .foregroundColor(.white.opacity(0.8))
                                 }
+                                .padding()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .fill(Color(red: 0/255, green: 63/255, blue: 115/255)) // Your dashboard blue
+                                )
+                                .padding(.vertical, 4)
+
+                              }
+
                             }
                         }
                     }
