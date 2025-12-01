@@ -210,10 +210,12 @@ export default function EnrollmentCartScreen() {
 
   // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
   const formatTime = (input: string) => {
-    if (parseInt(input.substring(0, 2)) <= 11) {
+    if (parseInt(input.substring(0, 2)) < 12) {
       return `${input.substring(0, 5)}AM`;
+    } else if (parseInt(input.substring(0, 2)) == 12){
+      return `${input.substring(0, 5)}PM`;
     } else {
-      return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
+      return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
     }
   };
 
@@ -243,19 +245,28 @@ export default function EnrollmentCartScreen() {
                       ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                       :
 
-      <><Text style={styles.title}>Enrollment Cart</Text><FlatList data={cart} renderItem={renderClassItem}></FlatList><Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
+      <><Text style={styles.title}>Enrollment Cart</Text>
+      { cart.length > 0 
+      ? 
+      <><FlatList data={cart} renderItem={renderClassItem}/><Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
+              <TouchableOpacity style={styles.classSearchButton}>
+                <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
+              </TouchableOpacity>
+            </Link><TouchableOpacity style={styles.checkoutButton} onPress={checkValidCart}>
+                <Text style={[styles.buttonText, styles.confirmButtonText]}>checkout</Text>
+              </TouchableOpacity><Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} backdropStyle={{}}>
+                <Text style={styles.overlayText}>Confirm Enrollment</Text>
+                <FlatList data={cart} renderItem={renderClassItemConfirm} style={{ marginBottom: 30 }}></FlatList>
+                <TouchableOpacity onPress={() => { enroll(); toggleOverlay(); } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Enroll</Text></TouchableOpacity>
+                <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.alertRed }]}>Cancel</Text></TouchableOpacity>
+              </Overlay></>
+        : <><Text style={styles.noClasses}>Your cart is empty.</Text><View style={{ flexDirection: 'column', justifyContent: 'flex-end', flexGrow: 1, marginBottom: 40}}>
+          <Link href='/myAcademics-tabs/ViewEligibleClassesScreen' asChild>
           <TouchableOpacity style={styles.classSearchButton}>
-            <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
-          </TouchableOpacity>
-        </Link><TouchableOpacity style={styles.checkoutButton} onPress={checkValidCart}>
-            <Text style={[styles.buttonText, styles.confirmButtonText]}>checkout</Text>
-          </TouchableOpacity>
-          <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} backdropStyle={{}}>
-            <Text style={styles.overlayText}>Confirm Enrollment</Text>
-            <FlatList data={cart} renderItem={renderClassItemConfirm} style={{marginBottom: 30}}></FlatList>
-            <TouchableOpacity onPress={() => { enroll(); toggleOverlay(); } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Enroll</Text></TouchableOpacity>
-            <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.alertRed }]}>Cancel</Text></TouchableOpacity>
-          </Overlay></>
+              <Text style={[styles.buttonText, styles.classSearchButtonText]}>class search</Text>
+            </TouchableOpacity></Link></View></>
+        }
+        </>
 }
     </SafeAreaView>
   );
@@ -484,7 +495,7 @@ const styles = StyleSheet.create({
     padding: 15,
     width: 150,
     borderRadius: 40,
-    backgroundColor: '#85AAF5',
+    backgroundColor: colors.sheridanBlue,
     margin: 10,
   },
   overlayButtonCancel: {
@@ -494,7 +505,7 @@ const styles = StyleSheet.create({
     width: 150,
     borderRadius: 40,
     margin: 10,
-    borderColor: '#f32f2f', 
+    borderColor: colors.alertRed, 
     borderWidth: 2, 
     backgroundColor: '#fff',
 
@@ -508,7 +519,7 @@ const styles = StyleSheet.create({
   overlayButtonCancelText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#f32f2f' ,
+    color: colors.alertRed ,
 
   },
     classItem: {
@@ -546,5 +557,11 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems:'center'
+    },
+        noClasses: {
+        textAlign: "center",
+        fontSize: 16,
+        color: "#999",
+        marginTop: 50,
     },
 });

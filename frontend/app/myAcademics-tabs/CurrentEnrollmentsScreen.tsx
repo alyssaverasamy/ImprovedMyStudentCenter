@@ -86,10 +86,12 @@ export default function CurrentEnrollmentsScreen() {
   }
 
   const formatTime = (input: string) => {
-    if (parseInt(input.substring(0, 2)) <= 11) {
+    if (parseInt(input.substring(0, 2)) < 12) {
       return `${input.substring(0, 5)}AM`;
+    } else if (parseInt(input.substring(0, 2)) == 12){
+      return `${input.substring(0, 5)}PM`;
     } else {
-      return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
+      return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
     }
   };
 
@@ -139,10 +141,15 @@ export default function CurrentEnrollmentsScreen() {
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
       <><Text style={styles.title}>Current Enrollments</Text>
-      <FlatList
+      { sections.length > 0 
+      ?
+      <View style={styles.classContainer}><FlatList
           data={sections}
-          renderItem={renderClassItem} 
-          style={styles.classContainer}/></>
+          renderItem={renderClassItem}/></View>
+      : <Text style={styles.noClasses}>No current classes found.</Text>
+      }
+          </>
+
       }
     </SafeAreaView>
   );
@@ -226,5 +233,11 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems:'center'
+    },
+    noClasses: {
+        textAlign: "center",
+        fontSize: 16,
+        color: "#999",
+        marginTop: 50,
     },
 });

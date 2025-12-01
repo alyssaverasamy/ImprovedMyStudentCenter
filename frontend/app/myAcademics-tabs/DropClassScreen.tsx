@@ -120,24 +120,27 @@ export default function DropClassScreen() {
 { loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
-            <><Text style={styles.title}>Drop a Class</Text><FlatList data={enrollmentData}
-                    renderItem={renderClassItem} />
-                    <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
+            <><Text style={styles.title}>Drop a Class</Text>
+            { enrollmentData.length > 0
+            ?
+            <><FlatList data={enrollmentData}
+                            renderItem={renderClassItem} /><Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
                                 <Text style={styles.overlayText}>Are you sure you want to drop this class?</Text>
                                 <View style={styles.sectionItemConfirm}>
-                                        <View style={styles.sectionInfo}>
-                                          <View style={styles.courseIDContainer}>
-                                            <Text style={{ fontWeight: 400, fontSize: 16}}>{selectedClass?.section.class.course.id}</Text>
+                                    <View style={styles.sectionInfo}>
+                                        <View style={styles.courseIDContainer}>
+                                            <Text style={{ fontWeight: 400, fontSize: 16 }}>{selectedClass?.section.class.course.id}</Text>
                                             <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {selectedClass?.section.id} - {selectedClass?.section.class.id}</Text>
-                                          </View>
-                                          <Text style={{ fontWeight: 500, fontSize: 16 }}>
-                                            {selectedClass?.section.class.course.name}
-                                          </Text>
                                         </View>
-                                      </View>
+                                        <Text style={{ fontWeight: 500, fontSize: 16 }}>
+                                            {selectedClass?.section.class.course.name}
+                                        </Text>
+                                    </View>
+                                </View>
                                 <TouchableOpacity onPress={dropClass} style={[styles.overlayButton, { backgroundColor: colors.alertRed, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Drop</Text></TouchableOpacity>
                                 <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.sheridanBlue, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.sheridanBlue }]}>Cancel</Text></TouchableOpacity>
-                              </Overlay>
+                            </Overlay></>
+                              : <Text style={styles.noClasses}>No current classes found.</Text> }
                     </>
 }
         </SafeAreaView>
@@ -249,4 +252,10 @@ spinner: {
     fontWeight: '600',
     color: colors.sheridanNavy,
   },
+      noClasses: {
+        textAlign: "center",
+        fontSize: 16,
+        color: "#999",
+        marginTop: 50,
+    },
 });

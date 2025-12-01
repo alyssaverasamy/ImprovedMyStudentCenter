@@ -179,13 +179,15 @@ export default function SwapClassScreen() {
       }
     }
 
-    const formatTime = (input: string) => {
-      if (parseInt(input.substring(0, 2)) <= 11) {
-        return `${input.substring(0, 5)}AM`;
-      } else {
-        return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
-      }
-    };
+  const formatTime = (input: string) => {
+    if (parseInt(input.substring(0, 2)) < 12) {
+      return `${input.substring(0, 5)}AM`;
+    } else if (parseInt(input.substring(0, 2)) == 12){
+      return `${input.substring(0, 5)}PM`;
+    } else {
+      return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
+    }
+  };
   
     const capitalize = (input: string) => {
       return input.charAt(0).toUpperCase() + input.slice(1);
@@ -265,83 +267,83 @@ export default function SwapClassScreen() {
             { loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
-            <><Text style={styles.title}>Swap a Class</Text><FlatList data={enrollmentData}
-                    renderItem={renderClassDropItem} />
-                    
-                    <Modal visible={visibleConfirm} animationType="slide" transparent={true}>
-                        <View style={{backgroundColor: colors.sheridanNavyLight50, flex:1, justifyContent:'center'}}>
-                            <View style={styles.modalContainer}>
-                        <View style={styles.overlay}>
-                            <Text style={styles.overlayTitle}>Would you like to swap these classes?</Text>
-                            <View style={[styles.classItemDrop, {marginBottom: 0}]}>
-                                <View style={styles.textContainer}>
-                                    <View style={styles.classContent}>
-                                        <Text style={[styles.courseCode, { color: colors.alertRed }]}>{selectedClassDrop?.section.class.course.id || "N/A"}</Text>
-                                        <Text style={[styles.lightText, { color: colors.alertRed }]}>{selectedClassDrop?.section.id || "N/A"} - {selectedClassDrop?.section.class.id || "N/A"}</Text>
+            <><Text style={styles.title}>Swap a Class</Text>
+            { enrollmentData.length > 0 
+            ?
+            <><FlatList data={enrollmentData}
+                            renderItem={renderClassDropItem} /><Modal visible={visibleConfirm} animationType="slide" transparent={true}>
+                                <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                                    <View style={styles.modalContainer}>
+                                        <View style={styles.overlay}>
+                                            <Text style={styles.overlayTitle}>Would you like to swap these classes?</Text>
+                                            <View style={[styles.classItemDrop, { marginBottom: 0 }]}>
+                                                <View style={styles.textContainer}>
+                                                    <View style={styles.classContent}>
+                                                        <Text style={[styles.courseCode, { color: colors.alertRed }]}>{selectedClassDrop?.section.class.course.id || "N/A"}</Text>
+                                                        <Text style={[styles.lightText, { color: colors.alertRed }]}>{selectedClassDrop?.section.id || "N/A"} - {selectedClassDrop?.section.class.id || "N/A"}</Text>
+                                                    </View>
+                                                    <Text style={[styles.courseName, { color: colors.alertRed }]}>{selectedClassDrop?.section.class.course.name || "N/A"}</Text>
+                                                    <FlatList data={selectedClassDrop?.times} renderItem={renderDropTimeItem} />
+                                                </View>
+                                            </View>
+                                            <FontAwesome name="arrow-down" size={20} style={{ alignSelf: 'center', marginVertical: 20, color: colors.sheridanNavy }}></FontAwesome>
+                                            <View style={[styles.classItemDrop, { borderColor: colors.sheridanNavy }]}>
+                                                <View style={styles.textContainer}>
+                                                    <View style={styles.classContent}>
+                                                        <Text style={[styles.courseCode, { color: colors.sheridanNavy }]}>{selectedClassAdd?.courseCode || "N/A"}</Text>
+                                                        <Text style={[styles.lightText, { color: colors.sheridanNavy }]}>{selectedClassAdd?.sectionID || "N/A"} - {selectedClassAdd?.classID || "N/A"}</Text>
+                                                    </View>
+                                                    <Text style={[styles.courseName, { color: colors.sheridanNavy }]}>{selectedClassAdd?.courseName || "N/A"}</Text>
+                                                    <FlatList data={selectedClassAdd?.meetingTimes} renderItem={renderAddTimeItem} />
+                                                </View>
+                                            </View>
+
+                                            <TouchableOpacity onPress={async () => {
+
+                                                const dropResponse = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
+                                                    data: {
+                                                        section_id: selectedClassDrop?.section.id,
+                                                        class_id: selectedClassDrop?.section.class.id
+                                                    }
+                                                });
+
+                                                const enrollResponse = await Axios.post(`${api}/student/${studentID}/enrollment`,
+                                                    {
+                                                        section_id: selectedClassAdd?.sectionID,
+                                                        class_id: selectedClassAdd?.classID
+                                                    }
+                                                );
+
+                                                console.log("drop: ", dropResponse);
+                                                console.log("enroll: ", enrollResponse);
+                                                toggleConfirmOverlay();
+                                                showAlert();
+                                                //refreshes the list of enrollments
+                                                getCurrentEnrollments();
+                                                getEnrollmentCart();
+                                            } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10, marginTop: 40 }]}>
+                                                <Text style={styles.overlayButtonConfirmText}>Swap</Text></TouchableOpacity>
+                                            <TouchableOpacity onPress={() => toggleConfirmOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginBottom: 40 }]}>
+                                                <Text style={styles.overlayButtonCancelText}>Cancel</Text>
+                                            </TouchableOpacity>
+                                        </View>
                                     </View>
-                                    <Text style={[styles.courseName, { color: colors.alertRed }]}>{selectedClassDrop?.section.class.course.name || "N/A"}</Text>
-                                    <FlatList data={selectedClassDrop?.times} renderItem={renderDropTimeItem} />
                                 </View>
-                            </View>
-                            <FontAwesome name="arrow-down" size={20} style={{alignSelf: 'center', marginVertical: 20, color: colors.sheridanNavy}}></FontAwesome>
-                            <View style={[styles.classItemDrop, {borderColor: colors.sheridanNavy}]}>
-                                <View style={styles.textContainer}>
-                                    <View style={styles.classContent}>
-                                        <Text style={[styles.courseCode, { color: colors.sheridanNavy }]}>{selectedClassAdd?.courseCode || "N/A"}</Text>
-                                        <Text style={[styles.lightText, { color: colors.sheridanNavy }]}>{selectedClassAdd?.sectionID || "N/A"} - {selectedClassAdd?.classID || "N/A"}</Text>
+                            </Modal><Modal visible={visibleCart} animationType="slide" transparent={true}>
+                                <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                                    <View style={styles.modalContainer}>
+                                        <View style={styles.overlay}>
+                                            <Text style={styles.overlayTitle}>Please select a class to swap to from your enrollment cart:</Text>
+                                            <FlatList data={cart} renderItem={renderEnrollmentCartItem} style={{ flexGrow: 0 }} />
+                                            <TouchableOpacity onPress={() => toggleCartOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginVertical: 20 }]}>
+                                                <Text style={styles.overlayButtonCancelText}>Cancel</Text>
+                                            </TouchableOpacity>
+                                        </View>
                                     </View>
-                                    <Text style={[styles.courseName, { color: colors.sheridanNavy }]}>{selectedClassAdd?.courseName || "N/A"}</Text>
-                                    <FlatList data={selectedClassAdd?.meetingTimes} renderItem={renderAddTimeItem} />
                                 </View>
-                            </View>
-                            
-                            <TouchableOpacity onPress={async () => {
-
-                                const dropResponse = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
-                                    data: {
-                                        section_id: selectedClassDrop?.section.id,
-                                        class_id: selectedClassDrop?.section.class.id
-                                    }
-                                });
-
-                                const enrollResponse = await Axios.post(`${api}/student/${studentID}/enrollment`,
-                                    {
-                                        section_id: selectedClassAdd?.sectionID,
-                                        class_id: selectedClassAdd?.classID
-                                    }
-                                );
-
-                                console.log("drop: ", dropResponse);
-                                console.log("enroll: ", enrollResponse);
-                                toggleConfirmOverlay();
-                                showAlert();
-                                //refreshes the list of enrollments
-                                getCurrentEnrollments();
-                                getEnrollmentCart();
-                            } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10, marginTop: 40 }]}>
-                                <Text style={styles.overlayButtonConfirmText}>Swap</Text></TouchableOpacity>
-                            <TouchableOpacity onPress={() => toggleConfirmOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginBottom: 40 }]}>
-                                <Text style={styles.overlayButtonCancelText}>Cancel</Text>
-                            </TouchableOpacity>
-</View>
-</View>
-                        </View>
-                    </Modal> 
-                    
-                    
-                    <Modal visible={visibleCart} animationType="slide" transparent={true}>
-                        <View style={{backgroundColor: colors.sheridanNavyLight50, flex:1, justifyContent:'center'}}>
-                        <View style={styles.modalContainer}>
-                        <View style={styles.overlay}>
-                        <Text style={styles.overlayTitle}>Please select a class to swap to from your enrollment cart:</Text>
-                        <FlatList data={cart} renderItem={renderEnrollmentCartItem} style={{ flexGrow: 0 }} />
-                        <TouchableOpacity onPress={() => toggleCartOverlay()} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white, marginVertical: 20}]}>
-                                <Text style={styles.overlayButtonCancelText}>Cancel</Text>
-                            </TouchableOpacity>
-                            </View>
-                            </View>
-                            </View>
-                    </Modal>
+                            </Modal></>
+                    : <Text style={styles.noClasses}>You are not currently enrolled in any classes.</Text>
+                        }
                     </>
 }
         </SafeAreaView>
@@ -540,4 +542,11 @@ spinner: {
     fontSize: 14,
     fontWeight: '700',
   },
+    noClasses: {
+        textAlign: "center",
+        fontSize: 16,
+        color: "#999",
+        marginTop: 50,
+    },
+  
 });

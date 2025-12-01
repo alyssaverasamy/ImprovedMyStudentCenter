@@ -120,7 +120,6 @@ export default function ViewEligibleClassesScreen() {
             return [];
         }
 
-        // groups sections into their corresponding courses
         const eligibleClasses: EligibleClass[] = [];
 
         for (let item of classes) {
@@ -200,13 +199,15 @@ export default function ViewEligibleClassesScreen() {
     // meeting time formatting
 
     // formats from database return string in format 'HH:MM:SS' to 'HH:MM AM/PM'
-    const formatTime = (input: string) => {
-        if (parseInt(input.substring(0, 2)) <= 11) {
-            return `${input.substring(0, 5)}AM`;
-        } else {
-            return `${parseInt(input.substring(0, 2)) - 11}${input.substring(2, 5)}PM`
-        }
-    };
+  const formatTime = (input: string) => {
+    if (parseInt(input.substring(0, 2)) < 12) {
+      return `${input.substring(0, 5)}AM`;
+    } else if (parseInt(input.substring(0, 2)) == 12){
+      return `${input.substring(0, 5)}PM`;
+    } else {
+      return `${parseInt(input.substring(0, 2)) - 12}${input.substring(2, 5)}PM`
+    }
+  };
 
     const capitalize = (input: string) => {
         return input.charAt(0).toUpperCase() + input.slice(1);

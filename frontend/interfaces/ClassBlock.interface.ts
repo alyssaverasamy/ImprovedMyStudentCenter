@@ -1,3 +1,5 @@
+import { ClassTimes } from "./StudentEnrollment.interface"
+
 export interface ClassBlock {
     block_id: string,
     sections: Section[],
@@ -11,6 +13,7 @@ export interface Section {
     capacity: number,
     type: string,
     enrollment_status: string,
+    times: ClassTimes[],
     class: {
         id: string,
         term: string,
