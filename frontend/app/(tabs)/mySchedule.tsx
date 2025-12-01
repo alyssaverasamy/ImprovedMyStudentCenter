@@ -9,17 +9,13 @@ import {
   Pressable,
 } from "react-native";
 import Axios from "axios";
-import { router } from "expo-router";
 import { useUser } from "../../services/UserContext";
 import { api } from "../../constants/apiLinks";
 import CustomBackButton from "../../components/CustomBackButton";
 import { captureRef } from "react-native-view-shot";
-import * as FileSystem from "expo-file-system";
 import * as MediaLibrary from "expo-media-library";
-import * as Print from "expo-print";
 import { shareAsync } from "expo-sharing";
 import { colors } from "@/constants/Colors";
-
 
 interface Schedule {
   day: string;
@@ -28,120 +24,100 @@ interface Schedule {
   course_id: string;
   course_name: string;
 }
-// Time slots and days for calendar view
+
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+const DAY_LABELS = ["M", "T", "W", "T", "F"];
+
 const TIME_SLOTS = [
-  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00",
+  "08:00","09:00","10:00","11:00",
+  "12:00","13:00","14:00","15:00",
+  "16:00","17:00","18:00","19:00","20:00"
 ];
+
+const PASTEL_COLORS = [
+  "#A5C9FF",
+  "#FFD972",
+  "#C6A8FF",
+  "#9DE8C0",
+  "#FF9BB2",
+  "#D3D6DB",
+];
+
+const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
+
+const H_PADDING = 12;
+
+// header area (back button, title, toggle)
+const HEADER_HEIGHT = SCREEN_HEIGHT * 0.42;
+// time slots panel width
+const TIME_COL_WIDTH = SCREEN_WIDTH * 0.17;
+// total width available to the grid (subtracting left & right padding + time column)
+const GRID_WIDTH = SCREEN_WIDTH - H_PADDING * 2 - TIME_COL_WIDTH;
+// width for each day column
+const DAY_WIDTH = GRID_WIDTH / DAYS.length;
+// calculate hour row height responsively
+const ROW_HEIGHT = (SCREEN_HEIGHT - HEADER_HEIGHT - 60) / TIME_SLOTS.length;
+
 
 export default function MySchedule() {
   const { studentID } = useUser();
   const [schedule, setSchedule] = useState<Schedule[]>([]);
   const [view, setView] = useState("calendar");
+
   const calendarRef = useRef(null);
   const listRef = useRef(null);
+  const [selectedClass, setSelectedClass] = useState<Schedule | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
 
   const getSchedule = async () => {
     try {
       const response = await Axios.get(`${api}/student/${studentID}/schedule`);
-      const scheduleData = response.data.schedule.schedule;
-
-      if (Array.isArray(scheduleData)) {
-        setSchedule(scheduleData);
-      } else {
-        console.error("Invalid schedule format", scheduleData);
-      }
+      setSchedule(response.data.schedule.schedule || []);
     } catch (error) {
       console.error("Error fetching schedule", error);
     }
   };
 
-  const exportCalendarToImage = async () => {
-  try {
-    const uri = await captureRef(calendarRef, {
-      format: "png",
-      quality: 1,
-    });
-
-    const permission = await MediaLibrary.requestPermissionsAsync();
-    if (permission.granted) {
-      await MediaLibrary.saveToLibraryAsync(uri);
+  const exportCalendar = async () => {
+    try {
+      const uri = await captureRef(calendarRef, { format: "png", quality: 1 });
+      const permission = await MediaLibrary.requestPermissionsAsync();
+      if (permission.granted) await MediaLibrary.saveToLibraryAsync(uri);
+      await shareAsync(uri);
+    } catch (err) {
+      console.error("Failed to export calendar:", err);
     }
+  };
 
-    // ✅ This shows the same iOS share sheet you saw in your screenshot
-    await shareAsync(uri);
-  } catch (err) {
-    console.error("Failed to export calendar image:", err);
-  }
-};
-
-
-const exportListViewAsImage = async () => {
-  try {
-    const uri = await captureRef(listRef, {
-      format: "png",
-      quality: 1,
-    });
-
-    const permission = await MediaLibrary.requestPermissionsAsync();
-    if (permission.granted) {
-      await MediaLibrary.saveToLibraryAsync(uri);
+  const exportList = async () => {
+    try {
+      const uri = await captureRef(listRef, { format: "png", quality: 1 });
+      const permission = await MediaLibrary.requestPermissionsAsync();
+      if (permission.granted) await MediaLibrary.saveToLibraryAsync(uri);
+      await shareAsync(uri);
+    } catch (err) {
+      console.error("Failed to export list:", err);
     }
+  };
 
-    await shareAsync(uri);
-  } catch (err) {
-    console.error("Failed to export list image:", err);
-  }
+  const openClassModal = (classItem: Schedule) => {
+  setSelectedClass(classItem);
+  setModalVisible(true);
 };
 
-const formatTime = (time: string) => {
-  const [hour, minute] = time.split(":");
-  const hourNum = parseInt(hour, 10);
-  const ampm = hourNum >= 12 ? "PM" : "AM";
-  const hourFormatted = ((hourNum + 11) % 12 + 1); // Convert to 12-hour
-  return `${hourFormatted}:${minute} ${ampm}`;
+const closeModal = () => {
+  setModalVisible(false);
+  setSelectedClass(null);
 };
-
 
   useEffect(() => {
     getSchedule();
   }, [studentID]);
 
-  const renderScheduleBlocks = () => {
-    return schedule.map((item, index) => {
-      const dayIndex = DAYS.indexOf(item.day);
-      const startTimeIndex = TIME_SLOTS.indexOf(item.start_time.slice(0, 5));
-      const endTimeIndex = TIME_SLOTS.indexOf(item.end_time.slice(0, 5));
-      const duration = endTimeIndex - startTimeIndex;
-
-      if (dayIndex !== -1 && startTimeIndex !== -1 && endTimeIndex !== -1) {
-        return (
-          <View
-            key={index}
-            style={[
-              styles.scheduleBlock,
-              {
-                top: dayIndex * 80 + 50,
-                left: startTimeIndex * 70 + 120,
-                width: duration * 70,
-              },
-            ]}
-          >
-            <Text style={styles.blockText}>{item.course_name}</Text>
-            <Text style={styles.blockText}>{item.course_id}</Text>
-            <Text style={styles.blockText}>{item.start_time} - {item.end_time}</Text>
-          </View>
-        );
-      }
-      return null;
-    });
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <CustomBackButton />
-
-      <Text style={styles.title}>mySchedule</Text>
+      <Text style={styles.title}>Your Weekly Class Schedule</Text>
 
       <View style={styles.toggleContainer}>
         <Pressable
@@ -150,6 +126,7 @@ const formatTime = (time: string) => {
         >
           <Text style={[view === "calendar" && styles.selectedText]}>Calendar View</Text>
         </Pressable>
+
         <Pressable
           onPress={() => setView("list")}
           style={[styles.toggleOption, view === "list" && styles.selected]}
@@ -159,108 +136,135 @@ const formatTime = (time: string) => {
       </View>
 
       {view === "calendar" && (
-  <ScrollView horizontal style={styles.calendarContainer} contentContainerStyle={{ flexGrow: 1 }}>
-    <View ref={calendarRef} collapsable={false}>
-     <View style={styles.calendarGrid}>
-  {/* Render day labels */}
-  {DAYS.map((day, index) => (
-    <View
-      key={index}
-      style={[styles.dayRow, { top: index * 80 + 50 }]}
-    >
-      <Text style={styles.dayLabel}>
-        {day.charAt(0).toUpperCase() + day.slice(1)}
-      </Text>
-    </View>
-  ))}
+        <View style={styles.calendarWrapper}>
+          <View ref={calendarRef} collapsable={false} style={styles.calendarRoot}>
 
-  {/* Render vertical time lines */}
-  {TIME_SLOTS.map((_, index) => (
-    <View
-      key={`line-${index}`}
-      style={{
-        position: "absolute",
-        left: index * 70 + 120,
-        top: 0,
-        bottom: 0,
-        width: 1,
-        backgroundColor: "#e0e0e0",
-        zIndex: 1,
-      }}
-    />
-  ))}
-
-  {/* Renders vertical lines for clarity */}
-  {TIME_SLOTS.map((time, index) => (
-    <View
-      key={index}
-      style={[styles.timeColumn, { left: index * 70 + 120, zIndex: 2 }]}
-    >
-      <Text style={styles.timeLabel}>{time}</Text>
-    </View>
-  ))}
-
-  {/* Render class blocks */}
-  {renderScheduleBlocks()}
-</View>
-
-    </View>
-  </ScrollView>
-)}
-
-
-{view === "list" && (
-  <ScrollView style={styles.listContainer} contentContainerStyle={{ flexGrow: 1 }}>
-    <View collapsable={false} ref={listRef}>
-      {DAYS.map((day, index) => {
-        const classesForDay = schedule
-          .filter((item) => item.day.toLowerCase() === day)
-          .sort((a, b) => a.start_time.localeCompare(b.start_time));
-
-        return (
-          <View key={index} style={{ marginBottom: 20 }}>
-            <Text style={styles.dayHeader}>
-              {day.charAt(0).toUpperCase() + day.slice(1)}
-            </Text>
-
-            {classesForDay.length === 0 ? (
-              <View style={styles.noClassCard}>
-                <Text style={styles.noClassText}>No classes scheduled</Text>
-              </View>
-            ) : (
-              classesForDay.map((item, idx) => (
-                <View key={idx} style={styles.listItem}>
-                  <Text style={styles.courseName}>{item.course_name}</Text>
-                  <Text style={styles.courseInfo}>{item.course_id}</Text>
-                  <Text style={styles.courseTime}>
-                    Time: {formatTime(item.start_time)} – {formatTime(item.end_time)}
+            <View style={styles.timeColumn}>
+              <View style={{ height: 40 }} />
+              {TIME_SLOTS.map((time, i) => (
+                <View key={i} style={[styles.timeRow, { height: ROW_HEIGHT }]}>
+                  <Text style={styles.timeText}>
+                    {parseInt(time) % 12 || 12} {parseInt(time) < 12 ? "AM" : "PM"}
                   </Text>
                 </View>
-              ))
-            )}
+              ))}
+            </View>
+
+            <View style={styles.gridContainer}>
+              <View style={styles.dayHeaderRow}>
+                {DAY_LABELS.map((label, i) => (
+                  <View key={i} style={[styles.dayHeaderBox, { width: DAY_WIDTH - 5 }]}>
+                    <Text style={styles.dayHeaderText}>{label}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <View style={styles.gridRow}>
+                {DAYS.map((day, dayIndex) => (
+                  <View key={dayIndex} style={[styles.dayColumn, { width: DAY_WIDTH }]}>
+                    {TIME_SLOTS.map((_, i) => (
+                      <View
+                        key={i}
+                        style={[styles.gridCell, { height: ROW_HEIGHT }]}
+                      />
+                    ))}
+
+                    {schedule
+                      .filter((c) => c.day === day)
+                      .map((c, idx) => {
+                        const startIndex = TIME_SLOTS.indexOf(c.start_time.slice(0, 5));
+                        const endIndex = TIME_SLOTS.indexOf(c.end_time.slice(0, 5));
+                        const height = (endIndex - startIndex) * ROW_HEIGHT;
+
+                        return (
+                          <Pressable
+  key={idx}
+  onPress={() => openClassModal(c)}
+  style={[
+    styles.classBlock,
+    {
+      top: startIndex * ROW_HEIGHT,
+      height,
+      backgroundColor:
+        PASTEL_COLORS[(idx + dayIndex) % PASTEL_COLORS.length],
+    },
+  ]}
+>
+       
+                            <Text style={styles.blockText}>{c.course_id}</Text>
+                          </Pressable>
+                        );
+                      })}
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
-        );
-      })}
+        </View>
+      )}
+
+      {view === "list" && (
+        <ScrollView ref={listRef} style={styles.listContainer}>
+          {DAYS.map((day, index) => {
+            const classes = schedule.filter((c) => c.day === day);
+            return (
+              <View key={index} style={{ marginBottom: 20 }}>
+                <Text style={styles.dayHeaderList}>
+                  {day.charAt(0).toUpperCase() + day.slice(1)}
+                </Text>
+
+                {classes.length === 0 ? (
+  <View style={styles.noClassCard}>
+    <Text style={styles.noClassText}>No classes scheduled</Text>
+  </View>
+) : (
+  classes
+    .sort((a, b) => a.start_time.localeCompare(b.start_time))
+    .map((c, idx) => (
+      <View key={idx} style={styles.listItem}>
+        <Text style={styles.courseName}>{c.course_name}</Text>
+        <Text style={styles.courseInfo}>{c.course_id}</Text>
+        <Text style={styles.courseTime}>
+          {c.start_time} – {c.end_time}
+        </Text>
+      </View>
+    ))
+)}
+
+              </View>
+            );
+          })}
+        </ScrollView>
+      )}
+
+      {modalVisible && selectedClass && (
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalCard}>
+      <Text style={styles.modalTitle}>{selectedClass.course_name}</Text>
+
+      <Text style={styles.modalDetail}>Course Code: {selectedClass.course_id}</Text>
+      <Text style={styles.modalDetail}>
+        Time: {selectedClass.start_time} – {selectedClass.end_time}
+      </Text>
+      <Text style={styles.modalDetail}>
+        Day: {selectedClass.day.charAt(0).toUpperCase() + selectedClass.day.slice(1)}
+      </Text>
+
+      <Pressable style={styles.modalCloseButton} onPress={closeModal}>
+        <Text style={styles.modalCloseText}>Close</Text>
+      </Pressable>
     </View>
-  </ScrollView>
+  </View>
 )}
 
 
-
-
-
-
- <View style={styles.exportContainer}>
-  <Pressable onPress={view === "list" ? exportListViewAsImage : exportCalendarToImage}>
-    <Text style={styles.exportText}>
-      Save {view === "list" ? "List" : "Calendar"} View as Image
-    </Text>
-  </Pressable>
-</View>
-
-
-
-
+      <View style={styles.exportContainer}>
+        <Pressable onPress={view === "calendar" ? exportCalendar : exportList}>
+          <Text style={styles.exportText}>
+            Save {view === "calendar" ? "Calendar" : "List"} View as Image
+          </Text>
+        </Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -271,25 +275,12 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: colors.backgroundLightGrey,
   },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  chevron: {
-    fontSize: 20,
-    color: "#007AFF",
-    marginRight: 5,
-  },
-  backText: {
-    fontSize: 16,
-    color: "#007AFF",
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginBottom: 20,
+    title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    margin: 15,
+    color: colors.sheridanNavy,
   },
   toggleContainer: {
     flexDirection: "row",
@@ -297,12 +288,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   toggleOption: {
-    fontSize: 16,
     padding: 10,
     marginHorizontal: 5,
     borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 5,
+    borderColor: "#ccc",
+    borderRadius: 6,
     backgroundColor: "#fff",
   },
   selected: {
@@ -310,152 +300,185 @@ const styles = StyleSheet.create({
   },
   selectedText: {
     color: "#fff",
+    fontWeight: "600",
   },
-  calendarContainer: {
-    position: "relative",
-    height: Dimensions.get("window").height * 0.7,
+  calendarWrapper: {
+    height: SCREEN_HEIGHT - HEADER_HEIGHT,
+    width: "100%",
+    marginLeft: -25,
   },
-  calendarGrid: {
-  position: "relative",
-  width: TIME_SLOTS.length * 70 + 150, 
-  height: DAYS.length * 90 + 50,
-  paddingBottom: 20,
+  calendarRoot: {
+  flexDirection: "row",
+  width: "100%",
+  paddingHorizontal: H_PADDING,
 },
 
-timeLabel: {
-  fontSize: 12,
-  textAlign: "center",
-  color: "#444",
+  timeColumn: {
+    width: TIME_COL_WIDTH,
+    alignItems: "flex-end",
+    paddingRight: 6,
+  },
+  timeRow: {
+    justifyContent: "center",
+  },
+  timeText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#444",
+  },
+  gridContainer: {
+    flexDirection: "column",
+    flex: 1,
+  },
+  dayHeaderRow: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  marginBottom: 8,
 },
 
-timeColumn: {
-  position: "absolute",
-  width: 70,
-  justifyContent: "center",
-  top: 0,
-},
-
-  dayRow: {
-    position: "absolute",
-    left: 0,
-    flexDirection: "row",
+  dayHeaderBox: {
+    height: 35,
+    backgroundColor: "#003E7C",
+    justifyContent: "center",
     alignItems: "center",
-    height: 80,
+    borderRadius: 8,
   },
-  dayLabel: {
-  fontSize: 16,
-  fontWeight: "bold",
-  color: "#fff",
-  backgroundColor: "#6C5CE7",
-  paddingVertical: 6,
-  paddingHorizontal: 12,
-  borderRadius: 12,
-  overflow: "hidden",
-  minWidth: 100,
-  textAlign: "center",
-  marginLeft: 10,
-  elevation: 2,
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.2,
-  shadowRadius: 1.41,
-  flexShrink: 0, // ⬅️ prevents text from wrapping
+  dayHeaderText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#fff",
+  },
+  gridRow: {
+  flexDirection: "row",
+  marginLeft: -6,  
 },
-scheduleBlock: {
+  dayColumn: {
+    borderLeftWidth: 1,
+    borderLeftColor: "#ddd",
+    position: "relative",
+    
+  },
+  gridCell: {
+    borderBottomWidth: 1,
+    borderBottomColor: "#e5e5e5",
+  },
+  classBlock: {
   position: "absolute",
-  height: 60,
-  borderRadius: 10,
-  backgroundColor: "#1e90ff",
+  left: 2,          
+  right: 2,         
+  borderRadius: 14,
+  paddingVertical: 6,
+  paddingHorizontal: 6,
   justifyContent: "center",
-  alignItems: "center",
-  padding: 6,
-  borderLeftWidth: 4,
-  borderLeftColor: "#004a99", // deeper blue
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 3.84,
-  zIndex: 3,
-},
-blockText: {
-  color: "#fff",
-  fontSize: 11,
-  textAlign: "center",
 },
 
+  blockText: {
+    fontSize: 10.5,
+    textAlign: "center",
+    fontWeight: "600",
+    color: "#003060",
+  },
   listContainer: {
     flex: 1,
     marginTop: 20,
   },
+  dayHeaderList: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 8,
+    marginLeft: 10,
+  },
   listItem: {
-    marginBottom: 15,
     padding: 15,
+    marginHorizontal: 10,
     borderWidth: 1,
     borderColor: "#ddd",
-    borderRadius: 5,
+    borderRadius: 10,
     backgroundColor: "#fff",
+    marginBottom: 12,
   },
   courseName: {
-    fontSize: 18,
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: "600",
   },
   courseInfo: {
     fontSize: 14,
-    color: "#555",
-    marginVertical: 5,
+    color: "#666",
+    marginVertical: 3,
+  },
+  courseTime: {
+    fontSize: 13,
+    color: "#777",
+  },
+  noClassCard: {
+    marginHorizontal: 10,
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: "#f1f1f1",
+  },
+  noClassText: {
+    fontSize: 14,
+    color: "#888",
   },
   exportContainer: {
-    marginTop: 20,
     padding: 15,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 5,
     backgroundColor: "#fff",
+    borderRadius: 10,
+    marginTop: 15,
     alignItems: "center",
   },
   exportText: {
     fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 5,
+    fontWeight: "700",
   },
-  exportSubText: {
-    fontSize: 14,
-    color: "#777",
-  },
-  courseDetails: {
-    flex: 1,
-  },
-  courseTime: {
-    fontSize: 12,
-    color: "#777",
-    fontStyle: "italic",
-  },
-  rightArrowContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-    paddingLeft: 10,
-  },
-  arrow: {
-    fontSize: 20,
-    color: "#007AFF", // Arrow color to match theme
-  },
-  dayHeader: {
-  fontSize: 18,
-  fontWeight: "bold",
-  marginBottom: 5,
-  marginLeft: 5,
+  modalOverlay: {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  backgroundColor: "rgba(0,0,0,0.35)",
+  justifyContent: "center",
+  alignItems: "center",
+  zIndex: 10,
 },
 
-noClassCard: {
-  backgroundColor: "#f0f0f0",
-  padding: 10,
+modalCard: {
+  width: "85%",
+  backgroundColor: "#fff",
+  borderRadius: 16,
+  padding: 20,
+  shadowColor: "#000",
+  shadowOpacity: 0.2,
+  shadowRadius: 10,
+  elevation: 5,
+},
+
+modalTitle: {
+  fontSize: 20,
+  fontWeight: "700",
+  marginBottom: 10,
+  textAlign: "center",
+},
+
+modalDetail: {
+  fontSize: 16,
+  marginBottom: 6,
+  textAlign: "center",
+},
+
+modalCloseButton: {
+  marginTop: 15,
+  backgroundColor: "#003E7C",
+  paddingVertical: 10,
   borderRadius: 8,
-  marginHorizontal: 5,
 },
 
-noClassText: {
-  fontSize: 14,
-  color: "#888",
+modalCloseText: {
+  color: "#fff",
+  fontSize: 16,
+  fontWeight: "600",
+  textAlign: "center",
 },
 
 });

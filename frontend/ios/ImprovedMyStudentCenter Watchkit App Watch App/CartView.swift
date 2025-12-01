@@ -15,61 +15,67 @@ struct CartView: View {
 
     @AppStorage("studentID") var studentID: String = ""
 
-    var totalCredits: Double {
-        Double(cartItems.count) * 3.0
-    }
-
     var body: some View {
-        VStack {
-            if isLoading {
-                ProgressView("Loading Cart…")
-            } else if let error = errorMessage {
-                Text("❌ \(error)").foregroundColor(.red)
-            } else {
-                if cartItems.isEmpty {
+        ScrollView {
+            VStack(spacing: 12) {
+
+  
+                Text("My Cart")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color(red: 0/255, green: 63/255, blue: 115/255))
+                    )
+                    .padding(.horizontal)
+
+
+                if isLoading {
+                    ProgressView("Loading Cart…")
+
+                } else if let error = errorMessage {
+                    Text("❌ \(error)")
+                        .foregroundColor(.red)
+
+                } else if cartItems.isEmpty {
                     Text("Your cart is empty.")
+                        .foregroundColor(.gray)
+
                 } else {
-                    List {
+
+                    LazyVStack(spacing: 10) {
                         ForEach(cartItems) { item in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-
-                                    Text(item.sectionInfo.classInfo.course.name)
-                                        .font(.headline)
-
-                                    Text("Course ID: \(item.sectionInfo.classInfo.course.id)")
-                                        .font(.caption)
-
-                                    Text("Class ID: \(item.classID)")
-                                        .font(.caption2)
-                                }
-
-                                Spacer()
-
-                                // 🗑 Delete button
-                                Button {
-                                    deleteCartItem(item)
-                                } label: {
-                                    Image(systemName: "trash")
-                                        .foregroundColor(.red)
-                                }
+                            CartItemCard(item: item) {
+                                deleteCartItem(item)
                             }
+                            .padding(.horizontal)
                         }
                     }
                 }
 
-                Button("Checkout") {
+
+                Button {
                     checkoutCart()
+                } label: {
+                    Text("Checkout")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.white)
+                        .cornerRadius(12)
+                        .foregroundColor(.black)
                 }
+                .padding(.horizontal)
+                .padding(.top, 6)
                 .disabled(cartItems.isEmpty)
-                .buttonStyle(.borderedProminent)
-                .padding(.top, 8)
+                .opacity(cartItems.isEmpty ? 0.4 : 1.0)
+
             }
+            .padding(.bottom, 12)
         }
-        .onAppear {
-            loadCart()
-        }
-        .navigationTitle("My Cart")
+        .onAppear { loadCart() }
         .alert(isPresented: $showConfirmation) {
             Alert(
                 title: Text("Checkout Successful"),
@@ -79,9 +85,7 @@ struct CartView: View {
         }
     }
 
-    // -------------------------------------------------------------
-    // Load Cart
-    // -------------------------------------------------------------
+
     private func loadCart() {
         guard !studentID.isEmpty else {
             errorMessage = "Missing student ID"
@@ -103,9 +107,6 @@ struct CartView: View {
         }
     }
 
-    // -------------------------------------------------------------
-    // Delete Single Cart Item
-    // -------------------------------------------------------------
     private func deleteCartItem(_ item: CartItem) {
         guard let url = URL(string:
             "http://localhost:5050/student/\(studentID)/cart?section_id=\(item.sectionID)&class_id=\(item.classID)"
@@ -116,37 +117,24 @@ struct CartView: View {
 
         URLSession.shared.dataTask(with: request) { _, _, error in
             DispatchQueue.main.async {
-                if let error = error {
-                    print("❌ Delete failed:", error)
+                if error != nil {
+                    print("❌ Delete failed:", error ?? "")
                     return
                 }
-
-                // Remove from local array
                 self.cartItems.removeAll { $0.id == item.id }
             }
         }.resume()
     }
 
-    // -------------------------------------------------------------
-    // Checkout → Enroll All Items
-    // -------------------------------------------------------------
     private func checkoutCart() {
-        guard !studentID.isEmpty else {
-            errorMessage = "Missing student ID"
-            return
-        }
-
-        let items = cartItems
-
-        // enroll sequentially
         Task {
-            for item in items {
+            for item in cartItems {
                 await enroll(item: item)
             }
 
             DispatchQueue.main.async {
-                self.showConfirmation = true
-                self.cartItems = []
+                showConfirmation = true
+                cartItems.removeAll()
             }
         }
     }
@@ -166,10 +154,57 @@ struct CartView: View {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         do {
-            let (_, _) = try await URLSession.shared.data(for: request)
-            print("✅ Enrolled:", item.classID)
+            let _ = try await URLSession.shared.data(for: request)
         } catch {
             print("❌ Enrollment failed:", error)
         }
     }
 }
+
+struct CartItemCard: View {
+    let item: CartItem
+    let onDelete: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+          
+          Text(item.sectionInfo.classInfo.course.name)
+              .font(.headline)
+              .foregroundColor(.white)
+              .fixedSize(horizontal: false, vertical: true)
+
+
+          
+          HStack(alignment: .top) {
+            Text("Course ID: \(item.sectionInfo.classInfo.course.id)")
+                .foregroundColor(.white.opacity(0.9))
+                .font(.caption)
+
+              //Spacer()
+
+              Button(action: onDelete) {
+                  Image(systemName: "trash")
+                      .foregroundColor(.white)
+                      .font(.system(size: 12))
+              }
+          }
+
+
+            Text("Class ID: \(item.classID)")
+                .foregroundColor(.white.opacity(0.8))
+                .font(.caption2)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(Color(red: 0/255, green: 63/255, blue: 115/255))
+        )
+        .padding(.vertical, 4)
+    }
+}
+
+
+
+
+

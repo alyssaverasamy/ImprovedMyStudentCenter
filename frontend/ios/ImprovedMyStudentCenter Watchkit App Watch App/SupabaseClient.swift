@@ -11,14 +11,13 @@ class SupabaseClient {
     static let shared = SupabaseClient()
     private init() {}
 
-    // 🔧 Change this to your local IP if simulator can’t reach localhost:
-    // Example: "http://192.168.0.105:5050"
+
     private let baseURL = "http://localhost:5050"
 
-    // This key isn’t needed by your Node backend but we’ll keep it for future Supabase calls
+   
     private let supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqYWZxcGdjdmF1b3BnZmJudG9zIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1ODE1Mjk3NiwiZXhwIjoyMDczNzI4OTc2fQ.DsIi-OsydeOmhDdMQ--ugBJ3vmmpU2T0I3FfbAhsm8M"
 
-    // MARK: - LOGIN
+   
     func login(studentID: String, password: String) async throws -> LoginResponse? {
         guard let url = URL(string: "\(baseURL)/student/login") else {
             throw URLError(.badURL)
@@ -54,7 +53,7 @@ class SupabaseClient {
             return nil
         }
 
-        // Decode your backend’s actual response shape
+    
         do {
             let result = try JSONDecoder().decode(LoginResponse.self, from: data)
             print("✅ Decoded login response: \(result)")
@@ -87,7 +86,7 @@ class SupabaseClient {
           }
 
           do {
-              // Decode nested structure
+              // Decoding nested structure
               let decoded = try JSONDecoder().decode(ScheduleResponse.self, from: data)
               let schedule = decoded.schedule.schedule
               print("✅ Schedule fetched successfully (\(schedule.count) items)")
@@ -126,12 +125,12 @@ class SupabaseClient {
           }
 
           do {
-              // Raw response logging
+              
               if let raw = String(data: data, encoding: .utf8) {
                   print("📨 Raw cart response: \(raw)")
               }
 
-              // Decode expected shape: { data: [CartItem] }
+              
               let decoded = try JSONDecoder().decode(CartResponse.self, from: data)
               let cartItems = decoded.data
               print("✅ Cart fetched successfully (\(cartItems.count) items)")

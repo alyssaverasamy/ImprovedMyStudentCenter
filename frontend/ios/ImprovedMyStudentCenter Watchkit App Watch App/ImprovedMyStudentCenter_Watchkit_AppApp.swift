@@ -12,7 +12,7 @@ import WatchKit
 struct ImprovedMyStudentCenter_Watch_AppApp: App {
     var body: some Scene {
         WindowGroup { ContentView() }
-        // Register the scene for pushes with this category:
+      
         WKNotificationScene(controller: NotificationController.self, category: "SCHEDULE_UPDATE")
     }
 }
