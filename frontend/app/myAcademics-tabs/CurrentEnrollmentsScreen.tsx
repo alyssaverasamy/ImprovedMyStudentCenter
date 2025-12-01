@@ -114,9 +114,8 @@ export default function CurrentEnrollmentsScreen() {
   }) => {
 
     return (
-      
+      <View>
       <View style={styles.classItem}>
-        {/* <View style={styles.accentLine}/> */}
         <View style={styles.textContainer}>
           <View style={styles.classContent}>
             <Text style={styles.courseCode}>{item.section.class.course.id || "N/A"}</Text>
@@ -125,6 +124,9 @@ export default function CurrentEnrollmentsScreen() {
           <Text style={styles.courseName}>{item.section.class.course.name || "N/A"}</Text>
           <FlatList data={item.times} renderItem={renderTimeItem} />
         </View>
+        </View>
+
+      { sections[sections.length-1] != item ? <View style={styles.accentLine}/> : null}
       </View>
     );
   };
@@ -136,9 +138,11 @@ export default function CurrentEnrollmentsScreen() {
       { loading
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
-      <><Text style={styles.title}>Current Enrollments</Text><FlatList
+      <><Text style={styles.title}>Current Enrollments</Text>
+      <FlatList
           data={sections}
-          renderItem={renderClassItem} /></>
+          renderItem={renderClassItem} 
+          style={styles.classContainer}/></>
       }
     </SafeAreaView>
   );
@@ -150,11 +154,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundLightGrey,
   },
     accentLine: {
-    width: 4,
-    height: "90%",
-    backgroundColor: colors.sheridanBlue,
+    width: '90%',
+    height: 2,
+    backgroundColor: colors.sheridanBlueLight,
     borderRadius: 2,
-    marginRight: 16,
+    alignSelf: 'center',
   },
   title: {
     fontSize: 28,
@@ -164,19 +168,26 @@ const styles = StyleSheet.create({
     color: colors.sheridanNavy,
   },
 
-  classItem: {
+  classContainer: {
     marginBottom: 15,
     marginHorizontal: 10,
     padding: 20,
     borderRadius: 30,
     backgroundColor: "#fff",
-    flexDirection: "row",
-    alignItems: "center",
+    //flexDirection: "row",
+    //alignItems: "center",
     shadowColor: colors.sheridanNavy,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 5,
+    flexGrow: 0,
+  },
+    classItem: {
+    marginVertical: 15,
+    marginHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
   },
   classContent: {
     flexDirection: "row",

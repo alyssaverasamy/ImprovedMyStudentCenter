@@ -164,13 +164,14 @@ export default function ViewEligibleClassesScreen() {
         return eligibleClasses;
     };
 
-    // alert for adding section result
-    const showAlert = () => {
-        console.log("alert");
-        Alert.alert('success', 'section added to cart',
-            [{ text: "ok", onPress: () => router.back()}]
+    const showFailedAlert = (section: EligibleSection) => {
+        console.log(alert);
+        Alert.alert('Error', `Could not add ${section.courseID} ${section.courseName} - ${section.sectionID} - ${section.classID} to enrollment cart.`,
+            [
+                { text: "ok"},
+            ]
         )
-    };
+    }
 
     const showConflictAlert = (section: EligibleSection) => {
         console.log("alert");
@@ -187,7 +188,12 @@ export default function ViewEligibleClassesScreen() {
             section_id: section.sectionID,
             class_id: section.classID
         });
-        showAlert();
+        if (response.data.data) {
+            toggleOverlay();
+            router.back();
+        } else {
+            showFailedAlert(section);
+        }
     }
 
 
@@ -273,7 +279,7 @@ export default function ViewEligibleClassesScreen() {
 
     const renderSectionItem = ({ item }: { item: EligibleSection }) => {
         console.log("section: ", item);
-        if (item.conflict != null) {
+        if (item.conflict != null && !item.enrolled && !item.in_cart) {
             return (
                 <View style={styles.conflictSectionContainer}>
                     <View style={styles.conflictSectionItem}>
@@ -379,7 +385,7 @@ export default function ViewEligibleClassesScreen() {
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
                 <View style={styles.container}>
-                        <Text style={styles.title}>Add To Cart</Text>
+                        <Text style={styles.title}>Class Search</Text>
                     <FlatList
                         data={classes}
                         renderItem={renderClassItem}>
@@ -389,9 +395,9 @@ export default function ViewEligibleClassesScreen() {
                             ? <View style={styles.container}><View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View></View>
                             : <View>
                                 <TouchableOpacity style={styles.backButton} onPress={toggleOverlay}>
-     <FontAwesome name="arrow-left" size={10} color={'#fff'} style={{marginRight: 5}}/><Text style={styles.backText}>All Classes</Text>
+     <FontAwesome name="arrow-left" size={10} color={'#fff'} style={{marginRight: 5}}/><Text style={styles.backText}>Class Search</Text>
     </TouchableOpacity>
-                                <View style={styles.overlayTitle}>
+                                <View style={styles.overlayTitleContainer}>
                                     <Text style={styles.courseTitle}>{selectedClass.courseCode}</Text>
                                     <Text style={styles.courseCode}>{selectedClass.courseName}</Text>
                                 </View><FlatList data={selectedClass.sections} renderItem={renderSectionItem} />
@@ -510,7 +516,7 @@ margin: 5,
         backgroundColor: colors.backgroundLightGrey,
     },
 
-    overlayTitle: {
+    overlayTitleContainer: {
         margin: 15
     },
 

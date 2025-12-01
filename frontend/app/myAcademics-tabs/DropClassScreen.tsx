@@ -44,7 +44,7 @@ export default function DropClassScreen() {
 
     const showAlert = () => {
         console.log("alert");
-        Alert.alert('success', 'class dropped',
+        Alert.alert('Success', 'Your class has been dropped.',
             [{ text: "ok" }]
         );
 
@@ -70,6 +70,18 @@ export default function DropClassScreen() {
             console.error("error fetching enrollment data:", error);
         }
     };
+
+    const dropClass = async () => {
+        const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
+            data: {
+                section_id: selectedClass?.section.id,
+                class_id: selectedClass?.section.class.id
+            }
+        });
+        getCurrentEnrollments();
+        showAlert();
+        toggleOverlay();
+    }
 
     useEffect(() => {
         if (isVisible) {
@@ -109,48 +121,34 @@ export default function DropClassScreen() {
                 ? <View style={styles.spinnerContainer}><ActivityIndicator size="large" color={colors.sheridanPink} style={styles.spinner} /></View>
                 :
             <><Text style={styles.title}>Drop a Class</Text><FlatList data={enrollmentData}
-                    renderItem={renderClassItem} /><Overlay style={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-                        <View style={styles.overlayTitle}>
-                            <Text>drop {selectedClass?.section.class.course.id} - {selectedClass?.section.class.course.name}?</Text>
-                            <TouchableOpacity onPress={async () => {
-                                const response = await Axios.delete(`${api}/student/${studentID}/enrollment`, {
-                                    data: {
-                                        section_id: selectedClass?.section.id,
-                                        class_id: selectedClass?.section.class.id
-                                    }
-                                });
-                                showAlert();
-                                toggleOverlay();
-                            } } style={styles.overlayButtonConfirm}>
-                                <Text style={styles.overlayButtonConfirmText}>drop class</Text></TouchableOpacity>
-                            <TouchableOpacity onPress={() => toggleOverlay()} style={styles.overlayButtonCancel}>
-                                <Text style={styles.overlayButtonCancelText}>cancel</Text>
-                            </TouchableOpacity>
-
-                        </View>
-                    </Overlay></>
+                    renderItem={renderClassItem} />
+                    <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
+                                <Text style={styles.overlayText}>Are you sure you want to drop this class?</Text>
+                                <View style={styles.sectionItemConfirm}>
+                                        <View style={styles.sectionInfo}>
+                                          <View style={styles.courseIDContainer}>
+                                            <Text style={{ fontWeight: 400, fontSize: 16}}>{selectedClass?.section.class.course.id}</Text>
+                                            <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {selectedClass?.section.id} - {selectedClass?.section.class.id}</Text>
+                                          </View>
+                                          <Text style={{ fontWeight: 500, fontSize: 16 }}>
+                                            {selectedClass?.section.class.course.name}
+                                          </Text>
+                                        </View>
+                                      </View>
+                                <TouchableOpacity onPress={dropClass} style={[styles.overlayButton, { backgroundColor: colors.alertRed, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Drop</Text></TouchableOpacity>
+                                <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.sheridanBlue, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.sheridanBlue }]}>Cancel</Text></TouchableOpacity>
+                              </Overlay>
+                    </>
 }
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    button: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 20,
-        paddingHorizontal: 40,
-        borderRadius: 100,
-        backgroundColor: '#fff',
-        margin: 20,
-        elevation: 1
-    },
-    buttonText: {
-        fontSize: 20,
-        lineHeight: 21,
-        fontWeight: '300',
-        letterSpacing: 0.25,
-    },
+      sectionInfo: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
     container: {
         flex: 1,
         backgroundColor: colors.backgroundLightGrey,
@@ -162,10 +160,16 @@ const styles = StyleSheet.create({
     margin: 15,
     color: colors.sheridanNavy,
   },
-    statusImage: {
-        width: 24,
-        height: 24,
-    },
+    courseIDContainer: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+    sectionItemConfirm: {
+        marginVertical: 20,
+    marginHorizontal: 10,
+    flexDirection: "row",
+    alignItems: "center",
+  },
     overlay: {
         width: '85%',
         padding: 40,
@@ -173,42 +177,6 @@ const styles = StyleSheet.create({
         flexDirection: 'column',
         alignItems: 'center'
     },
-    overlayTitle: {
-        margin: 15
-    },
-      overlayButtonConfirm: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 15,
-    width: 150,
-    borderRadius: 40,
-    backgroundColor: '#85AAF5',
-    margin: 10,
-  },
-  overlayButtonCancel: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 15,
-    width: 150,
-    borderRadius: 40,
-    margin: 10,
-    borderColor: '#f32f2f', 
-    borderWidth: 2, 
-    backgroundColor: '#fff',
-
-  },
-  overlayButtonConfirmText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#fff',
-
-  },
-  overlayButtonCancelText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#f32f2f' ,
-
-  },
 spinner: {
         flex: 1,
         alignSelf: "center",
@@ -264,4 +232,21 @@ spinner: {
       shadowRadius: 4,
       elevation: 5,
     },
+      overlayButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    width: 150,
+    borderRadius: 40,
+    backgroundColor: '#f3f3f3',
+  },
+  overlayButtonText: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+    overlayText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.sheridanNavy,
+  },
 });

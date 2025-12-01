@@ -125,7 +125,6 @@ export default function EnrollmentCartScreen() {
                 class_id: item.classID
               }
             });
-            showRemoveAlert(response);
             getEnrollmentCart();
 
           }}
@@ -153,13 +152,14 @@ export default function EnrollmentCartScreen() {
   }) => {
 
     return (
-      <View style={[styles.sectionItem, { padding: 3 }]}>
+      <>
+      <View style={styles.sectionItemConfirm}>
         <View style={styles.sectionInfo}>
           <View style={styles.courseIDContainer}>
-            <Text style={{ fontWeight: 400, fontSize: 16 }}>{item.courseCode}</Text>
-            <Text style={{ paddingLeft: 10, fontWeight: 300 }}> {item.sectionID} - {item.classID}</Text>
+            <Text style={{ fontWeight: 400, fontSize: 16}}>{item.courseCode}</Text>
+            <Text style={{ paddingLeft: 10, fontWeight: 400, color: colors.darkGrey }}> {item.sectionID} - {item.classID}</Text>
           </View>
-          <Text style={{ fontWeight: 400, fontSize: 16 }}>
+          <Text style={{ fontWeight: 500, fontSize: 16 }}>
             {item.courseName}
           </Text>
           <View>
@@ -167,6 +167,7 @@ export default function EnrollmentCartScreen() {
           </View>
         </View>
       </View>
+      { cart[cart.length-1] != item ? <View style={styles.accentLine}/> : null}</>
     );
   };
 
@@ -192,6 +193,7 @@ export default function EnrollmentCartScreen() {
       console.log("alert: cart checked out. enrolled in sections: ", success);
       Alert.alert('Success', 'You have been enrolled!',  [{ text: "ok" }]);
     }
+    getEnrollmentCart();
   }
 
   // alert for removing section
@@ -247,11 +249,12 @@ export default function EnrollmentCartScreen() {
           </TouchableOpacity>
         </Link><TouchableOpacity style={styles.checkoutButton} onPress={checkValidCart}>
             <Text style={[styles.buttonText, styles.confirmButtonText]}>checkout</Text>
-          </TouchableOpacity><Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay}>
-            <Text>are you sure you want to enroll in the following classes?</Text>
-            <FlatList data={cart} renderItem={renderClassItemConfirm}></FlatList>
-            <TouchableOpacity onPress={() => { enroll(); toggleOverlay(); } } style={[styles.overlayButton, { backgroundColor: '#85AAF5' }]}><Text style={[styles.overlayButtonText, { color: '#fff' }]}>yes, enroll</Text></TouchableOpacity>
-            <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: '#f32f2f', borderWidth: 2, backgroundColor: '#fff' }]}><Text style={[styles.overlayButtonText, { color: '#f32f2f' }]}>cancel</Text></TouchableOpacity>
+          </TouchableOpacity>
+          <Overlay overlayStyle={styles.overlay} isVisible={visible} onBackdropPress={toggleOverlay} backdropStyle={{}}>
+            <Text style={styles.overlayText}>Confirm Enrollment</Text>
+            <FlatList data={cart} renderItem={renderClassItemConfirm} style={{marginBottom: 30}}></FlatList>
+            <TouchableOpacity onPress={() => { enroll(); toggleOverlay(); } } style={[styles.overlayButton, { backgroundColor: colors.sheridanBlue, marginBottom: 10 }]}><Text style={[styles.overlayButtonText, { color: colors.white }]}>Enroll</Text></TouchableOpacity>
+            <TouchableOpacity onPress={toggleOverlay} style={[styles.overlayButton, { borderColor: colors.alertRed, borderWidth: 2, backgroundColor: colors.white }]}><Text style={[styles.overlayButtonText, { color: colors.alertRed }]}>Cancel</Text></TouchableOpacity>
           </Overlay></>
 }
     </SafeAreaView>
@@ -259,6 +262,20 @@ export default function EnrollmentCartScreen() {
 }
 
 const styles = StyleSheet.create({
+  accentLine: {
+    width: '100%',
+    height: 1,
+    marginVertical: 10,
+    backgroundColor: '#c2c2c2ff',
+    borderRadius: 2,
+    alignSelf: 'center',
+  },
+  overlayText: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: colors.sheridanNavy,
+    marginBottom: 20,
+  },
   trashIcon: {
     color: colors.alertRed,
   },
@@ -268,7 +285,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     width: '85%',
-    padding: 40,
+    padding: 30,
     borderRadius: 40,
     flexDirection: 'column',
     alignItems: 'center'
@@ -333,11 +350,10 @@ const styles = StyleSheet.create({
     width: 150,
     borderRadius: 40,
     backgroundColor: '#f3f3f3',
-    margin: 10,
   },
   overlayButtonText: {
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 18,
+    fontWeight: '600',
   },
   container: {
     flex: 1,
@@ -451,6 +467,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 5,
+  },
+  sectionItemConfirm: {
+    marginHorizontal: 10,
+    flexDirection: "row",
+    alignItems: "center",
   },
   sectionInfo: {
     flexDirection: 'column',

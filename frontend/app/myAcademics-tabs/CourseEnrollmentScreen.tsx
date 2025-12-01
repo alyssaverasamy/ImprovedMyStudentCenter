@@ -4,15 +4,16 @@ import { Link, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomBackButton from '@/components/CustomBackButton';
 import { colors } from '@/constants/Colors';
+import { FontAwesome } from '@expo/vector-icons';
 
 
 export default function CourseEnrollmentScreen() {
   const cards: { title: string; description: string; link: Href; color: string; icon: string }[] = [
-    { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: colors.darkBlue, icon: '📘' },
-    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: colors.darkGreen, icon: '📋' },
-    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/SwapClassScreen', color: colors.darkYellow, icon: '📊' },
-    { title: 'Swap Class Blocks', description: 'Swap to a different class block', link: '/myAcademics-tabs/SwapClassBlockScreen', color: colors.darkPurple, icon: '📊' },
-    { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/DropClassScreen', color: colors.darkRed, icon: '📜' },
+    { title: 'Current Enrollments', description: 'View your current classes', link: '/myAcademics-tabs/CurrentEnrollmentsScreen', color: colors.darkBlue, icon: 'calendar' },
+    { title: 'Add a Class', description: 'Edit and checkout your enrollment cart', link: '/myAcademics-tabs/EnrollmentCartScreen', color: colors.darkGreen, icon: 'shopping-cart' },
+    { title: 'Swap a Class', description: 'Swap one of your classes for a new one', link: '/myAcademics-tabs/SwapClassScreen', color: colors.darkYellow, icon: 'refresh' },
+    { title: 'Swap Class Blocks', description: 'Swap to a different class block', link: '/myAcademics-tabs/SwapClassBlockScreen', color: colors.darkPurple, icon: 'random' },
+    { title: 'Drop a Class', description: 'Drop one of your classes ', link: '/myAcademics-tabs/DropClassScreen', color: colors.darkRed, icon: 'trash' },
   ];
 
   return (
@@ -25,7 +26,15 @@ export default function CourseEnrollmentScreen() {
             <Link href={card.link} asChild key={index}>
                 <TouchableOpacity style={{ ...styles.card}}>
                 <View style={styles.cardContent}>
-                    {/* <Text style={styles.icon}>{card.icon}</Text> */}
+                  <View style={styles.iconBackground}>
+                    <FontAwesome name={
+                      card.icon == 'calendar' ? 'calendar'
+                      : card.icon == 'shopping-cart' ? 'shopping-cart'
+                      : card.icon == 'refresh' ? 'refresh'
+                      : card.icon == 'random' ? 'random'
+                      : card.icon == 'trash' ? 'trash'
+                      : undefined
+                      } style={styles.icon} size={25} /></View>
                     <View style={styles.textContainer}>
                     <Text
                         style={{
@@ -53,6 +62,16 @@ export default function CourseEnrollmentScreen() {
 }
 
 const styles = StyleSheet.create({
+  iconBackground: {
+    marginRight: 15,
+    backgroundColor: colors.sheridanBlueLight,
+    padding: 15,
+    borderRadius: 10,
+
+  },
+  icon: {
+    color: colors.sheridanBlue,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.backgroundLightGrey,
@@ -83,17 +102,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  icon: {
-    fontSize: 40,
-    marginRight: 16, // Space between the icon and the text
-  },
   textContainer: {
     flex: 1,
   },
   cardTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: colors.sheridanBlue,
+    color: colors.sheridanNavy,
   },
   cardDescription: {
     marginTop: 3,

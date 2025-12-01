@@ -5,7 +5,7 @@ export interface ClassBlock {
 }
 
 export interface Section {
-    id: string,
+    section_id: string,
     class_id: string,
     num_enrolled_students: number,
     capacity: number,
