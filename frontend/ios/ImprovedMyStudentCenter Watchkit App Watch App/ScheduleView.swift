@@ -11,7 +11,7 @@ struct ScheduleView: View {
     @State private var schedule: [ScheduleItem] = []
     @State private var errorMessage: String?
 
-    // Fixed weekday order
+   
     let orderedDays: [String] = [
         "monday", "tuesday", "wednesday",
         "thursday", "friday",

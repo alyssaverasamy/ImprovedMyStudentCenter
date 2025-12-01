@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   gridRow: {
   flexDirection: "row",
-  marginLeft: -6,   // <-- IMPORTANT: shifts columns left
+  marginLeft: -6,  
 },
   dayColumn: {
     borderLeftWidth: 1,
@@ -361,8 +361,8 @@ const styles = StyleSheet.create({
   },
   classBlock: {
   position: "absolute",
-  left: 2,          // smaller margin
-  right: 2,         // gives more width
+  left: 2,          
+  right: 2,         
   borderRadius: 14,
   paddingVertical: 6,
   paddingHorizontal: 6,
