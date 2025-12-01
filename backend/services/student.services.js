@@ -270,7 +270,7 @@ export const getCurrentClassBlockData = async (student_id) => {
                 for (let course of class_block.data) {
                     for (let enrolled of enrollment.data) {
                         if (enrolled.section.class.course.id == course.course_id) {
-                            current_block.push({ course_id: course.course_id, class_id: enrolled.section.class.id, requirement_type: course.requirement_type, section_id: enrolled.section.id });
+                            current_block.push({ course_id: course.course_id, class_id: enrolled.section.class.id, requirement_type: course.requirement_type, section_id: enrolled.section.id, course_name: enrolled.section.class.course.name });
                         }
                     }
                 }
@@ -360,7 +360,7 @@ export const getAllClassBlockData = async (student_id) => {
     let found = false;
 
     if (program.data) {
-        if (current_block.data.section_id) {
+        if (current_block.data) {
 
             data = [];
 
@@ -407,7 +407,7 @@ export const getAllClassBlockData = async (student_id) => {
 export const updateClassBlockData = async (student_id, new_block_id) => {
 
     const current_block = await getCurrentClassBlockData(student_id);
-    let enrollResponse, deleteResponse = null;
+    let enrollResponse, deleteResponse, cartResponse, cartDeleteResponse = null;
     let classes_swapped = [];
 
 
@@ -415,10 +415,18 @@ export const updateClassBlockData = async (student_id, new_block_id) => {
         for (let section of current_block.data.classes) {
             deleteResponse = await deleteRowFromStudentEnrollment(student_id, section.class_id, section.section_id);
 
-            if (deleteResponse) {
+            if (deleteResponse.data) {
+                cartResponse = await getEnrollmentCartRows(student_id);
+                if (cartResponse.data) {
+                    for (let cartItem of cartResponse.data) {
+                        if (cartItem.section_id == section.section_id && cartItem.class_id == section.class_id) {
+                            cartDeleteResponse == await deleteRowFromCart(student_id, section.section_id, section.class_id);
+                        }
+                    }
+                }
                 enrollResponse = await addRowToStudentEnrollment(student_id, section.class_id, new_block_id);
 
-                if (!enrollResponse) {
+                if (!enrollResponse.data) {
                     for (let dropped of classes_swapped) {
                         enrollResponse = await addRowToStudentEnrollment(student_id, dropped.class_id, dropped.section_id);
                     }
@@ -433,7 +441,6 @@ export const updateClassBlockData = async (student_id, new_block_id) => {
     } else {
         return false;
     }
-
     return true;
 
 }
