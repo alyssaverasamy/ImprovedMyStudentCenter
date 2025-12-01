@@ -482,7 +482,6 @@ export const getProgramCompletionData = async(student_id) => {
                         
                         let eligible_courses = await getCoursesByRequirementData(program_id.data.program_id, requirement.requirement_type);
                         let num_taken = 0;
-
                         if (eligible_courses.data) {
                             let courses = [];
                             for (let course of eligible_courses.data) {

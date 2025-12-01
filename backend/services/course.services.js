@@ -65,8 +65,17 @@ export const getCoursesByRequirementData = async (program_id, requirement_type) 
     let { data, error } = await supabase
     .from("program_requirement")
     .select("course(*)")
-    .eq("program_id", program_id)
+    .in('program_id', [program_id, 'BRDTH'])
     .eq("requirement_type", requirement_type)
+
+    return { data, error };
+}
+
+export const getBreadthElectivesData = async () => {
+    let { data, error } = await supabase
+    .from("course_programs")
+    .select(`*`)
+    .eq("program_id", 'BRDTH')
 
     return { data, error };
 }

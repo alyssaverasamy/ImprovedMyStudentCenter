@@ -41,6 +41,24 @@ export const getOpenClasses = async (req, res) => {
     }
 };
 
+export const getBreadthElectives = async (req, res) => {
+    const { data, error } = await getOpenClassesData();
+
+    if (data) {
+        console.log("open classes: ", data);
+        return res.status(200).json({
+            message: "Found",
+            data,
+        })
+    }
+    else {
+        console.log("error: ", error);
+        return res.status(400).json({
+            message: "Bad request"
+        })
+    }
+}
+
 export const checkSingleSectionConflict = async (req, res) => {
     const section1_id = req.query.section1_id;
     const class1_id = req.query.class1_id;
