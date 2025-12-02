@@ -330,7 +330,7 @@ export default function ViewEligibleClassesScreen() {
               <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
             ) : (
               <TouchableOpacity
-                style={[styles.addButton, { backgroundColor: colors.alertRed }]}
+                style={[styles.addButton, { backgroundColor: colors.alertRed, marginRight: 0 }]}
                 onPress={async () => {
                   showConflictAlert(item);
                   toggleOverlay();
@@ -339,7 +339,7 @@ export default function ViewEligibleClassesScreen() {
                 <FontAwesome
                   name="cart-plus"
                   size={20}
-                  style={styles.cartIcon}
+                  style={[styles.cartIcon, {alignSelf: 'flex-end'}]}
                 />
               </TouchableOpacity>
             )}
@@ -442,8 +442,6 @@ export default function ViewEligibleClassesScreen() {
                     <Modal visible={visible} animationType="slide" transparent={true}>
                         <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
                             <View style={styles.modalContainer}>
-                                
-
                                     {overlayLoading ? (
                                         <View style={styles.container}>
                                             <View style={styles.spinnerContainer}>
@@ -481,12 +479,14 @@ export default function ViewEligibleClassesScreen() {
 
 const styles = StyleSheet.create({
   conflictSectionContainer: {
+    width: '95%',
     margin: 5,
     padding: 20,
     borderRadius: 30,
     backgroundColor: colors.white,
     flexDirection: "column",
     alignItems: "center",
+    alignSelf: 'center',
     flex: 1,
     shadowColor: colors.sheridanNavy,
     shadowOffset: { width: 0, height: 2 },
@@ -498,13 +498,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    flex: 1,
-    width: "100%",
+    width: '95%',
   },
   conflictSeparator: {
-    width: "80%",
+    width: "90%",
     height: 2,
-    backgroundColor: colors.alertRed, // Pacific Blue accent line
+    backgroundColor: colors.alertRed,
     borderRadius: 2,
     marginVertical: 5,
   },
@@ -577,12 +576,11 @@ const styles = StyleSheet.create({
 
     overlay: {
     flexDirection: 'column',
-    width: '95%',
     alignSelf: 'center',
     borderRadius: 40,
     backgroundColor: colors.white,
     padding: 10,
-
+    width: '100%'
     },
   overlayTitleContainer: {
     margin: 15,
@@ -617,7 +615,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   sectionItem: {
-    width: "90%",
+    width: "95%",
     margin: 5,
     padding: 20,
     borderRadius: 30,
@@ -645,17 +643,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginHorizontal: 15,
-    marginTop: -5,
-    marginBottom: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    margin: 15,
     color: colors.sheridanNavy,
   },
   container: {
     flex: 1,
     backgroundColor: colors.backgroundLightGrey,
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight - 20 : 20,
   },
   card: {
     width: 220,
@@ -681,6 +676,8 @@ const styles = StyleSheet.create({
   },
     modalContainer: {
     flex: 1,
+    width: '100%',
+    maxHeight: '95%',
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
