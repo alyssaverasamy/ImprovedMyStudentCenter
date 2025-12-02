@@ -17,6 +17,7 @@ import * as MediaLibrary from "expo-media-library";
 import { shareAsync } from "expo-sharing";
 import { colors } from "@/constants/Colors";
 import { color } from "react-native-elements/dist/helpers";
+import { useIsFocused } from "@react-navigation/core";
 
 interface Schedule {
   day: string;
@@ -64,7 +65,7 @@ export default function MySchedule() {
   const { studentID } = useUser();
   const [schedule, setSchedule] = useState<Schedule[]>([]);
   const [view, setView] = useState("calendar");
-
+  const isVisible = useIsFocused();
   const calendarRef = useRef(null);
   const listRef = useRef(null);
   const [selectedClass, setSelectedClass] = useState<Schedule | null>(null);
@@ -112,8 +113,10 @@ const closeModal = () => {
 };
 
   useEffect(() => {
-    getSchedule();
-  }, [studentID]);
+    if (isVisible) {
+      getSchedule();
+    }
+  }, [isVisible]);
 
   return (
     <SafeAreaView style={styles.container}>
