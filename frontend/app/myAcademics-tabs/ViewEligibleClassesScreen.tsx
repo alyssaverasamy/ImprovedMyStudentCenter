@@ -442,21 +442,21 @@ export default function ViewEligibleClassesScreen() {
                     <Modal visible={visible} animationType="slide" transparent={true}>
                         <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
                             <View style={styles.modalContainer}>
-                                <View style={styles.overlay}>
+                                
 
                                     {overlayLoading ? (
                                         <View style={styles.container}>
                                             <View style={styles.spinnerContainer}>
                                                 <ActivityIndicator
                                                     size="large"
-                                                    color={colors.sheridanPink}
+                                                    color={colors.white}
                                                     style={styles.spinner}
                                                 />
                                             </View>
                                         </View>
                                     ) : (
 
-                                        <>
+                                        <View style={styles.overlay}>
                                             <TouchableOpacity style={{ alignSelf: 'flex-start', paddingTop: 15, paddingLeft: 15 }} onPress={toggleOverlay}><FontAwesome name='times' size={20} style={{ color: colors.sheridanNavyLight50 }}></FontAwesome></TouchableOpacity>
                                             <View style={[styles.overlayTitleContainer, { marginTop: 0 }]}>
                                                 <Text style={styles.courseTitle}>
@@ -468,10 +468,10 @@ export default function ViewEligibleClassesScreen() {
                                             </View><FlatList
                                                 data={selectedClass.sections}
                                                 renderItem={renderSectionItem}
-                                                style={{ marginBottom: 10 }} /></>
+                                                style={{ marginBottom: 10 }} /></View>
 
                                     )}
-                                </View></View></View>
+                                </View></View>
                     </Modal>
                 </View>
             )}
