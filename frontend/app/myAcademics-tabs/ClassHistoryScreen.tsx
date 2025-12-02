@@ -98,31 +98,39 @@ const getClassHistory = async () => {
         return <Text style={styles.termHeader}>{item.title}</Text>;
     }
 
-    const displayGrade = item.grade === 200 ? "S" : item.grade;
+    const displayGrade = item.grade === 200 ? "S" : item.grade == null ? 'N/A' : `${item.grade}%`;
     const courseName = item.class?.course?.name || "Unknown Course";
     const courseId = item.class?.course?.id || "N/A";
 
     const statusImage =
         item.status === "completed"
-            ? require("../../assets/images/completed.png")
+            ? require("../../assets/images/check_circle.png")
             : item.status === "in progress"
-            ? require("../../assets/images/in-progress.png")
+            ? require("../../assets/images/diamond.png")
             : null;
 
     return (
-        <View style={styles.classHistoryItem}>
-            <View style={styles.classContent}>
-                <View style={styles.textContainer}>
-                    <Text>
-                        {courseId} - {courseName}
-                    </Text>
-                    <Text>Grade: {displayGrade || "N/A"}</Text>
-                </View>
-                {statusImage && (
-                    <Image source={statusImage} style={styles.statusImage} />
-                )}
-            </View>
-        </View>
+      <View style={styles.classItem}>
+        <Image
+                  style={styles.courseStatusIcon}
+                  source={statusImage}
+                />
+                          <View style={styles.textContainer}>
+                              <View style={styles.classContent}>
+                                  <Text style={styles.courseCode}>{courseId || "N/A"}</Text>
+                              </View>
+                              <Text style={styles.courseName}>{courseName || "N/A"}</Text>
+                          </View>
+                          { displayGrade === 'N/A' 
+                          ? <Text></Text>
+                          : displayGrade === 'S'
+                          ?  <Text style={[styles.grade, {marginRight: 5}]}>{displayGrade}</Text>
+                          : item.grade < 50
+                          ? <Text style={[styles.grade, {color: colors.alertRed}]}>{displayGrade}</Text>
+                          : <Text style={styles.grade}>{displayGrade}</Text>
+                        }
+                          
+                      </View>
     );
 };
 
@@ -148,19 +156,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundLightGrey,
   },
   title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-    marginTop: 8,
-    textAlign: "center",
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    margin: 15,
+    color: colors.sheridanNavy,
   },
   termHeader: {
     fontSize: 20,
     fontWeight: "bold",
-    marginTop: 0,
+    marginTop: 20,
     marginBottom: 10,
     marginHorizontal: 15,
-    backgroundColor: "#f9f9f9",
+    textAlign: 'center',
+    color: colors.sheridanNavy,
   },
   classHistoryItem: {
     marginBottom: 15,
@@ -183,5 +192,39 @@ const styles = StyleSheet.create({
   statusImage: {
     width: 24,
     height: 24,
+  },
+  classItem: {
+        marginBottom: 8,
+        marginHorizontal: 10,
+        padding: 20,
+        borderRadius: 30,
+        backgroundColor: "#fff",
+        flexDirection: "row",
+        alignItems: "center",
+        
+    },
+        courseName: {
+            fontSize: 16,
+            fontWeight: '600',
+            color: colors.sheridanNavy
+        },
+        courseCode: {
+            fontSize: 16,
+            fontWeight: '500',
+            color: colors.sheridanBlue,
+        },
+        lightText: {
+            color: '#666'
+        },
+          courseStatusIcon: {
+    width: 20,
+    height: 20,
+    marginRight: 20,
+    alignSelf: "center",
+  },
+    grade: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#79B58C',
   },
 });
