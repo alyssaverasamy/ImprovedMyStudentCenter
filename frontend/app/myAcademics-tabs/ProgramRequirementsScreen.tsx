@@ -95,6 +95,7 @@ export default function ProgramPlanScreen() {
           titleNumberOfLines={3}
           descriptionNumberOfLines={5}
           titleStyle={styles.accordionTitle}
+          descriptionStyle={styles.accordionDesc}
         >
           <FlatList data={item.eligible_courses} renderItem={renderClassItem} />
         </List.Accordion>
@@ -120,8 +121,8 @@ export default function ProgramPlanScreen() {
           }
         />
         <View style={styles.textContainer}>
-          <Text>{item.course_id}</Text>
-          <Text>{item.course_name}</Text>
+          <Text style={{color: colors.sheridanBlue, fontWeight: '700', fontSize: 14}}>{item.course_id}</Text>
+          <Text style={{color: colors.sheridanNavy, fontWeight: '500', fontSize: 16}}>{item.course_name}</Text>
         </View>
       </View>
     );
@@ -154,10 +155,16 @@ const styles = StyleSheet.create({
   },
   accordionTitle: {
     fontSize: 16,
-    color: colors.darkGrey,
+    color: colors.sheridanNavy,
+    fontWeight: '900',
   },
   accordion: {
     backgroundColor: colors.white,
+  },
+    accordionDesc: {
+    fontSize: 14,
+    color: colors.darkGrey,
+    fontWeight: '600',
   },
   requirementItem: {
     marginBottom: 15,
@@ -176,10 +183,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundLightGrey,
   },
   title: {
-    fontSize: 30,
-    fontWeight: '300',
+    fontSize: 28,
+    fontWeight: 'bold',
     textAlign: 'center',
-    margin: 15
+    margin: 15,
+    color: colors.sheridanNavy,
   },
   termHeader: {
     fontSize: 20,
