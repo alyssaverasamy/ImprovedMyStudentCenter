@@ -370,124 +370,113 @@ export default function ViewEligibleClassesScreen() {
         </View>
       );
     } else {
-      return (
-        <View style={styles.sectionItem}>
-          <View style={styles.sectionInfo}>
-            <Text style={styles.sectionText}>
-              {item.sectionID} - {item.classID}
-            </Text>
-            <View>
-              <FlatList
-                data={item.meeting_times}
-                renderItem={renderTimeItem}
-              ></FlatList>
-            </View>
-          </View>
+            return (
+                <View style={styles.sectionItem}>
+                    <View style={styles.sectionInfo}>
+                        <Text style={styles.sectionText}>
+                            {item.sectionID} - {item.classID}
+                        </Text>
+                        <View>
+                            <FlatList
+                                data={item.meeting_times}
+                                renderItem={renderTimeItem}
+                            ></FlatList>
+                        </View>
+                    </View>
 
-          {item.in_cart || item.enrolled ? (
-            <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
-          ) : (
-            <TouchableOpacity
-              style={styles.addButton}
-              onPress={async () => {
-                addToCart(item);
-                item.in_cart = true;
-                //cart?.push({ section_id: item.sectionID, class_id: item.classID });
-                toggleOverlay();
-              }}
-            >
-              <FontAwesome name="cart-plus" size={20} style={styles.cartIcon} />
-            </TouchableOpacity>
-          )}
-        </View>
-      );
-    }
-  };
-
-  // fetch data on page load or change
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const cartData = await getCart();
-        const enrolledData = await getEnrolled();
-        const eligible = await getEligibleClasses(cartData, enrolledData);
-
-        setClasses(eligible);
-        setLoading(eligible == null);
-      } catch (error) {
-        console.log(error);
-      }
+                    {item.in_cart || item.enrolled ? (
+                        <Text>{item.in_cart ? "in cart" : "enrolled"} </Text>
+                    ) : (
+                        <TouchableOpacity
+                            style={styles.addButton}
+                            onPress={async () => {
+                                addToCart(item);
+                                item.in_cart = true;
+                                //cart?.push({ section_id: item.sectionID, class_id: item.classID });
+                                toggleOverlay();
+                            }}
+                        >
+                            <FontAwesome name="cart-plus" size={20} style={styles.cartIcon} />
+                        </TouchableOpacity>
+                    )}
+                </View>
+            );
+        }
     };
 
-    fetchData();
-    console.log(classes);
-  }, []);
+    // fetch data on page load or change
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const cartData = await getCart();
+                const enrolledData = await getEnrolled();
+                const eligible = await getEligibleClasses(cartData, enrolledData);
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <CustomBackButton />
-      {loading ? (
-        <View style={styles.spinnerContainer}>
-          <ActivityIndicator
-            size="large"
-            color={colors.sheridanPink}
-            style={styles.spinner}
-          />
-        </View>
-      ) : (
-        <View style={styles.container}>
-          <Text style={styles.title}>Class Search</Text>
-          <FlatList data={classes} renderItem={renderClassItem}></FlatList>
-          <Modal
-            visible={visible}
-            animationType="slide"
-            presentationStyle="fullScreen"
-            onRequestClose={toggleOverlay}
-          >
-            {overlayLoading ? (
-              <View style={styles.container}>
+                setClasses(eligible);
+                setLoading(eligible == null);
+            } catch (error) {
+                console.log(error);
+            }
+        };
+
+        fetchData();
+        console.log(classes);
+    }, []);
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <CustomBackButton />
+            {loading ? (
                 <View style={styles.spinnerContainer}>
-                  <ActivityIndicator
-                    size="large"
-                    color={colors.sheridanPink}
-                    style={styles.spinner}
-                  />
+                    <ActivityIndicator
+                        size="large"
+                        color={colors.sheridanPink}
+                        style={styles.spinner}
+                    />
                 </View>
-              </View>
             ) : (
-              <View style={styles.modalOverlay}>
-                <TouchableOpacity
-                  style={styles.backButton}
-                  onPress={toggleOverlay}
-                >
-                  <FontAwesome
-                    name="arrow-left"
-                    size={10}
-                    color={"#fff"}
-                    style={{ marginRight: 5 }}
-                  />
-                  <Text style={styles.backText}>Class Search</Text>
-                </TouchableOpacity>
-                <View style={styles.overlayTitleContainer}>
-                  <Text style={styles.courseTitle}>
-                    {selectedClass.courseCode}
-                  </Text>
-                  <Text style={styles.courseCode}>
-                    {selectedClass.courseName}
-                  </Text>
+                <View style={styles.container}>
+                    <Text style={styles.title}>Class Search</Text>
+                    <FlatList data={classes} renderItem={renderClassItem}></FlatList>
+                    <Modal visible={visible} animationType="slide" transparent={true}>
+                        <View style={{ backgroundColor: colors.sheridanNavyLight50, flex: 1, justifyContent: 'center' }}>
+                            <View style={styles.modalContainer}>
+                                <View style={styles.overlay}>
+
+                                    {overlayLoading ? (
+                                        <View style={styles.container}>
+                                            <View style={styles.spinnerContainer}>
+                                                <ActivityIndicator
+                                                    size="large"
+                                                    color={colors.sheridanPink}
+                                                    style={styles.spinner}
+                                                />
+                                            </View>
+                                        </View>
+                                    ) : (
+
+                                        <>
+                                            <TouchableOpacity style={{ alignSelf: 'flex-start', paddingTop: 15, paddingLeft: 15 }} onPress={toggleOverlay}><FontAwesome name='times' size={20} style={{ color: colors.sheridanNavyLight50 }}></FontAwesome></TouchableOpacity>
+                                            <View style={[styles.overlayTitleContainer, { marginTop: 0 }]}>
+                                                <Text style={styles.courseTitle}>
+                                                    {selectedClass.courseCode}
+                                                </Text>
+                                                <Text style={styles.courseCode}>
+                                                    {selectedClass.courseName}
+                                                </Text>
+                                            </View><FlatList
+                                                data={selectedClass.sections}
+                                                renderItem={renderSectionItem}
+                                                style={{ marginBottom: 10 }} /></>
+
+                                    )}
+                                </View></View></View>
+                    </Modal>
                 </View>
-                <FlatList
-                  data={selectedClass.sections}
-                  renderItem={renderSectionItem}
-                />
-              </View>
             )}
-          </Modal>
-        </View>
-      )}
-    </SafeAreaView>
-  );
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
@@ -585,20 +574,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
-  overlay: {
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: colors.backgroundLightGrey,
-  },
-  modalOverlay: {
-    flex: 1,
-    flexDirection: "column",
-    backgroundColor: colors.backgroundLightGrey,
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + 30 : 50,
-  },
 
+    overlay: {
+    flexDirection: 'column',
+    width: '95%',
+    alignSelf: 'center',
+    borderRadius: 40,
+    backgroundColor: colors.white,
+    padding: 10,
+
+    },
   overlayTitleContainer: {
     margin: 15,
   },
@@ -693,5 +678,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#333333",
     marginTop: 4,
+  },
+    modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
 });
