@@ -12,6 +12,8 @@ struct CartView: View {
     @State private var isLoading = true
     @State private var errorMessage: String?
     @State private var showConfirmation = false
+    @State private var enrolledCount: Int = 0
+
 
     @AppStorage("studentID") var studentID: String = ""
 
@@ -79,10 +81,11 @@ struct CartView: View {
         .alert(isPresented: $showConfirmation) {
             Alert(
                 title: Text("Checkout Successful"),
-                message: Text("You have been enrolled in \(cartItems.count) classes."),
+                message: Text("You have been enrolled in \(enrolledCount) classes."),
                 dismissButton: .default(Text("OK"))
             )
         }
+
     }
 
 
@@ -126,18 +129,22 @@ struct CartView: View {
         }.resume()
     }
 
-    private func checkoutCart() {
-        Task {
-            for item in cartItems {
-                await enroll(item: item)
-            }
+  private func checkoutCart() {
+      Task {
+          let count = cartItems.count   // save BEFORE removing
+          
+          for item in cartItems {
+              await enroll(item: item)
+          }
 
-            DispatchQueue.main.async {
-                showConfirmation = true
-                cartItems.removeAll()
-            }
-        }
-    }
+          DispatchQueue.main.async {
+              enrolledCount = count      // store the value for the alert
+              showConfirmation = true
+              cartItems.removeAll()
+          }
+      }
+  }
+
 
     private func enroll(item: CartItem) async {
         guard let url = URL(string: "http://localhost:5050/student/\(studentID)/enrollment") else { return }
