@@ -16,6 +16,7 @@ import { captureRef } from "react-native-view-shot";
 import * as MediaLibrary from "expo-media-library";
 import { shareAsync } from "expo-sharing";
 import { colors } from "@/constants/Colors";
+import { color } from "react-native-elements/dist/helpers";
 
 interface Schedule {
   day: string;
@@ -204,38 +205,52 @@ const closeModal = () => {
       )}
 
       {view === "list" && (
-        <ScrollView ref={listRef} style={styles.listContainer}>
-          {DAYS.map((day, index) => {
-            const classes = schedule.filter((c) => c.day === day);
-            return (
-              <View key={index} style={{ marginBottom: 20 }}>
-                <Text style={styles.dayHeaderList}>
-                  {day.charAt(0).toUpperCase() + day.slice(1)}
-                </Text>
+  <ScrollView ref={listRef} style={styles.listContainer}>
+    {DAYS.map((day, index) => {
+      const classes = schedule.filter((c) => c.day === day);
 
-                {classes.length === 0 ? (
-  <View style={styles.noClassCard}>
-    <Text style={styles.noClassText}>No classes scheduled</Text>
-  </View>
-) : (
-  classes
-    .sort((a, b) => a.start_time.localeCompare(b.start_time))
-    .map((c, idx) => (
-      <View key={idx} style={styles.listItem}>
-        <Text style={styles.courseName}>{c.course_name}</Text>
-        <Text style={styles.courseInfo}>{c.course_id}</Text>
-        <Text style={styles.courseTime}>
-          {c.start_time} – {c.end_time}
-        </Text>
-      </View>
-    ))
+      return (
+        <View key={index} style={{ marginBottom: 25 }}>
+          <Text style={styles.daySectionTitle}>
+            {day.charAt(0).toUpperCase() + day.slice(1)}
+          </Text>
+
+          {classes.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>No classes scheduled</Text>
+            </View>
+          ) : (
+            classes
+              .sort((a, b) => a.start_time.localeCompare(b.start_time))
+              .map((c, idx) => (
+                <View key={idx} style={styles.listCard}>
+
+                  <View style={styles.iconWrapper}>
+                    <View
+                      style={[
+                        styles.statusIcon,
+                        { backgroundColor: colors.sheridanNavyLight },
+                      ]}
+                    />
+                  </View>
+
+                  {/* Text Column */}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.courseCode}>{c.course_id}</Text>
+                    <Text style={styles.courseTitle}>{c.course_name}</Text>
+                    <Text style={styles.courseTimeList}>
+                      {c.start_time} – {c.end_time}
+                    </Text>
+                  </View>
+                </View>
+              ))
+          )}
+        </View>
+      );
+    })}
+  </ScrollView>
 )}
 
-              </View>
-            );
-          })}
-        </ScrollView>
-      )}
 
       {modalVisible && selectedClass && (
   <View style={styles.modalOverlay}>
@@ -296,7 +311,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   selected: {
-    backgroundColor: "#007AFF",
+    backgroundColor: colors.sheridanNavy,
   },
   selectedText: {
     color: "#fff",
@@ -480,5 +495,78 @@ modalCloseText: {
   fontWeight: "600",
   textAlign: "center",
 },
+
+daySectionTitle: {
+  fontSize: 22,
+  fontWeight: "700",
+  marginLeft: 12,
+  marginBottom: 10,
+  color: colors.sheridanNavy,
+},
+
+listCard: {
+  flexDirection: "row",
+  alignItems: "center",
+  padding: 18,
+  marginHorizontal: 10,
+  marginBottom: 14,
+  borderRadius: 22,
+  backgroundColor: "#fff",
+  shadowColor: "#000",
+  shadowOpacity: 0.08,
+  shadowRadius: 8,
+  elevation: 3,
+},
+
+iconWrapper: {
+  marginRight: 14,
+},
+
+statusIcon: {
+  width: 20,
+  height: 20,
+  borderRadius: 50,
+  backgroundColor: colors.green,
+},
+
+courseCode: {
+  fontSize: 14,
+  fontWeight: "700",
+  color: colors.sheridanBlue,
+  marginBottom: 2,
+},
+
+courseTitle: {
+  fontSize: 16,
+  fontWeight: "700",
+  color: colors.sheridanNavy,
+  marginBottom: 4,
+},
+
+courseTimeList: {
+  fontSize: 13,
+  color: "#555",
+},
+
+gradeText: {
+  fontSize: 18,
+  fontWeight: "700",
+  color: colors.sheridanBlueLight,
+  marginLeft: 10,
+},
+
+emptyCard: {
+  padding: 15,
+  marginHorizontal: 10,
+  backgroundColor: "#f1f1f1",
+  borderRadius: 16,
+  alignItems: "center",
+},
+
+emptyText: {
+  fontSize: 14,
+  color: "#888",
+},
+
 
 });
