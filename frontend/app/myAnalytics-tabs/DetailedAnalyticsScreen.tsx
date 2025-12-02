@@ -669,7 +669,7 @@ export default function DetailedAnalyticsScreen() {
                                         <Text style={styles.explanationText}>
                                             <Text style={styles.algorithmName}>Algorithm: Technique for Order Preference by Similarity{'\n'}</Text>
                                             For drop class recommendations using normalized decision matrix with criteria:
-                                            GPA impact (40%), schedule flexibility (20%), prerequisite chain (25%), workload (15%).{'\n\n'}
+                                            GPA impact (55%), prerequisite chain (30%), schedule flexibility (10%), workload (5%).{'\n\n'}
                                             <Text style={styles.formulaText}>Steps:{'\n'}</Text>
                                             1. Normalize: xᵢⱼ/√(Σxᵢⱼ²){'\n'}
                                             2. Weight: vᵢⱼ = wⱼ × xᵢⱼ{'\n'}

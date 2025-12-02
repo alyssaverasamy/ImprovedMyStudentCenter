@@ -1,6 +1,7 @@
 // Analytics service functions
 
 import * as ss from 'simple-statistics';
+import { calculateDropClassImpact } from './analyticsCalculation.services.js';
 
 // Default grade values
 const EDUCATION_PRIORS = {
@@ -310,7 +311,7 @@ export class TOPSISAnalyzer {
         this.currentClasses = currentClasses;
         this.targetClassIndex = targetClassIndex;
         this.criteria = ['gpa_impact', 'schedule_flexibility', 'prerequisite_chain', 'workload_reduction'];
-        this.weights = [0.4, 0.2, 0.25, 0.15]; // Importance weights
+        this.weights = [0.55, 0.1, 0.3, 0.05]; // Importance weights - prioritize GPA and course availability
     }
 
     // Main analysis function
@@ -357,11 +358,29 @@ export class TOPSISAnalyzer {
     // Calculate keep scenario
     calculateKeepScenario() {
         const targetClass = this.currentClasses[this.targetClassIndex];
-        const predictor = new BayesianGradePredictor(this.getAllEvaluations(targetClass));
-        const gradeResult = predictor.predict();
+        const evaluations = this.getAllEvaluations(targetClass);
+
+        const completedEvaluations = evaluations.filter(e =>
+            e.grade && e.grade.trim() !== "" && !isNaN(parseFloat(e.grade))
+        );
+
+        let actualGrade = 0;
+        if (completedEvaluations.length > 0) {
+            let completedWeightedSum = 0;
+            let completedTotalWeight = 0;
+
+            completedEvaluations.forEach(evaluation => {
+                const weight = parseFloat(evaluation.weight) || 0;
+                const grade = parseFloat(evaluation.grade) || 0;
+                completedWeightedSum += (weight * grade) / 100;
+                completedTotalWeight += weight;
+            });
+
+            actualGrade = completedTotalWeight > 0 ? (completedWeightedSum / completedTotalWeight) * 100 : 0;
+        }
 
         return [
-            this.calculateGPAImpact(gradeResult.prediction, false), // Keep
+            this.calculateGPAImpact(actualGrade, false),
             this.calculateScheduleFlexibility(false),
             this.calculatePrerequisiteChain(targetClass, false),
             this.calculateWorkloadReduction(false)
@@ -378,15 +397,27 @@ export class TOPSISAnalyzer {
         ];
     }
 
-    // Calculate GPA impact
+    convertToGradePoint(numericalGrade) {
+        if (numericalGrade >= 95) return 4.0;
+        if (numericalGrade >= 85) return 3.8;
+        if (numericalGrade >= 80) return 3.6;
+        if (numericalGrade >= 75) return 3.3;
+        if (numericalGrade >= 70) return 3.0;
+        if (numericalGrade >= 65) return 2.5;
+        if (numericalGrade >= 60) return 2.0;
+        if (numericalGrade >= 55) return 1.5;
+        if (numericalGrade >= 50) return 1.0;
+        return 0.0;
+    }
+
     calculateGPAImpact(predictedGrade, isDrop) {
+        const gradePoints = this.convertToGradePoint(predictedGrade);
+
         if (isDrop) {
-            // Dropping avoids negative impact
-            return predictedGrade < 60 ? 0.8 : 0.3; // Higher if failing avoided
+            return gradePoints < 2.0 ? 0.8 : 0.3;
         }
 
-        // Normalize grade scale
-        return Math.max(0, (predictedGrade - 50) / 50);
+        return Math.min(1.0, gradePoints / 4.0);
     }
 
     // Calculate schedule flexibility
@@ -490,14 +521,35 @@ export class TOPSISAnalyzer {
     // Evaluate criteria
     evaluateCriteria() {
         const targetClass = this.currentClasses[this.targetClassIndex];
-        const predictor = new BayesianGradePredictor(this.getAllEvaluations(targetClass));
-        const gradeResult = predictor.predict();
+        const evaluations = this.getAllEvaluations(targetClass);
+
+        const completedEvaluations = evaluations.filter(e =>
+            e.grade && e.grade.trim() !== "" && !isNaN(parseFloat(e.grade))
+        );
+
+        let actualGrade = 0;
+        let confidence = 0;
+
+        if (completedEvaluations.length > 0) {
+            let completedWeightedSum = 0;
+            let completedTotalWeight = 0;
+
+            completedEvaluations.forEach(evaluation => {
+                const weight = parseFloat(evaluation.weight) || 0;
+                const grade = parseFloat(evaluation.grade) || 0;
+                completedWeightedSum += (weight * grade) / 100;
+                completedTotalWeight += weight;
+            });
+
+            actualGrade = completedTotalWeight > 0 ? (completedWeightedSum / completedTotalWeight) * 100 : 0;
+            confidence = Math.min(95, completedTotalWeight);
+        }
 
         return {
             gpa_impact: {
-                score: this.calculateGPAImpact(gradeResult.prediction, true),
-                predicted_grade: gradeResult.prediction,
-                confidence: gradeResult.confidence
+                score: this.calculateGPAImpact(actualGrade, true),
+                predicted_grade: actualGrade,
+                confidence: confidence
             },
             schedule_flexibility: {
                 score: this.calculateScheduleFlexibility(true),
@@ -954,7 +1006,8 @@ export const calculateAdvancedDropAnalysis = (currentClasses, targetClassIndex) 
     const topsisAnalyzer = new TOPSISAnalyzer(currentClasses, targetClassIndex);
     const topsisResult = topsisAnalyzer.analyze();
 
-    // Get detailed analysis for the target class
+    const dropImpactAnalysis = calculateDropClassImpact(currentClasses, targetClassIndex);
+
     const targetClass = currentClasses[targetClassIndex];
     const evaluations = [
         targetClass.midterm,
@@ -965,16 +1018,14 @@ export const calculateAdvancedDropAnalysis = (currentClasses, targetClassIndex) 
 
     const gradeAnalysis = calculateAdvancedGrade(evaluations);
 
-    // Convert TOPSIS recommendation to DROP/KEEP decision
     const decision = topsisResult.recommendation.includes("DROP") ? "DROP" : "KEEP";
 
-    // Create compatible factors structure with advanced data
     const factors = {
         gpaImpact: {
-            termChange: -0.2, // Estimated from TOPSIS analysis
-            cumulativeChange: -0.1,
-            weight: 0.4, // From TOPSIS weights
-            impact: topsisResult.criteria.gpa_impact?.score > 0.5 ? "POSITIVE" : "NEGATIVE",
+            termChange: dropImpactAnalysis.impact.termGPAChange,
+            cumulativeChange: dropImpactAnalysis.impact.cumulativeGPAChange,
+            weight: 0.55,
+            impact: dropImpactAnalysis.impact.termGPAChange > 0 ? "POSITIVE" : "NEGATIVE",
             advancedScore: topsisResult.criteria.gpa_impact?.score || 0,
             predictedGrade: topsisResult.criteria.gpa_impact?.predicted_grade || 0,
             confidence: topsisResult.criteria.gpa_impact?.confidence || 0
@@ -1026,8 +1077,11 @@ export const calculateAdvancedDropAnalysis = (currentClasses, targetClassIndex) 
         cons.push("Delays graduation timeline");
         cons.push("Loss of credit hours and financial investment");
     } else {
-        cons.push("Risk of poor grade affecting GPA");
-        if (gradeAnalysis.riskAssessment.overallRisk !== "LOW") {
+        const actualGrade = dropImpactAnalysis.targetClass.predictedGrade;
+        if (actualGrade < 65) {
+            cons.push("Risk of poor grade affecting GPA");
+        }
+        if (gradeAnalysis.riskAssessment.overallRisk === "HIGH" || gradeAnalysis.riskAssessment.overallRisk === "CRITICAL") {
             cons.push(`${gradeAnalysis.riskAssessment.overallRisk.toLowerCase()} academic risk level`);
         }
     }
